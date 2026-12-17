@@ -6,10 +6,10 @@ import urllib.parse
 
 FILE_DB = "so_ketoan.json"
 
-# SẾP ĐIỀN THÔNG TIN NGÂN HÀNG CỦA SẾP VÀO 3 DÒNG DƯỚI ĐỂ TẠO QR TỰ ĐỘNG:
-NGAN_HANG = "MB"                 # VD: MB, VCB, TCB, BIDV, ACB, TPB...
-SO_TAI_KHOAN = "0909888999"      # Thay bằng số tài khoản thật của Sếp
-TEN_CHU_TK = "ANGEL AI KING"     # Tên chủ tài khoản không dấu
+# Đọc tự động từ biến môi trường trên Render để bảo mật tuyệt đối
+NGAN_HANG = os.environ.get("BANK_ID", "MB")
+SO_TAI_KHOAN = os.environ.get("BANK_ACCOUNT", "0909888999")
+TEN_CHU_TK = os.environ.get("BANK_NAME", "ANGEL AI KING")
 
 BANG_GIA = {
     "taoanh": 10000,
@@ -34,7 +34,8 @@ def luu_du_lieu(data):
 def tao_link_qr(so_tien, ma_don):
     noi_dung = urllib.parse.quote(f"THANH TOAN {ma_don}")
     ten = urllib.parse.quote(TEN_CHU_TK)
-    return f"https://vietqr.io{NGAN_HANG}-{SO_TAI_KHOAN}-compact2.png?amount={so_tien}&addInfo={noi_dung}&accountName={ten}"
+    h = "img.vietqr"
+    return f"https://{h}.io/image/{NGAN_HANG}-{SO_TAI_KHOAN}-compact2.png?amount={so_tien}&addInfo={noi_dung}&accountName={ten}"
 
 def tao_don_tu_dong(user_id, ten_khach, loai_dv, mo_ta, file_goc=""):
     data = tai_du_lieu()
