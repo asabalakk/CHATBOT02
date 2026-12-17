@@ -46,7 +46,9 @@ def tao_ban_phim(user_id):
         InlineKeyboardButton("✍️ Viết Content", callback_data="btn_content"),
         InlineKeyboardButton("🔐 Mã Hóa 2x2", callback_data="btn_matma"),
         InlineKeyboardButton("🛡️ Mã VIP 3x3", callback_data="btn_matma3"),
-        InlineKeyboardButton("🧾 Đơn Hàng", callback_data="btn_donhang")
+        InlineKeyboardButton("🧾 Đơn Hàng", callback_data="btn_donhang"),
+        types.InlineKeyboardButton("⚖️ Điều Khoản", callback_data="btn_dieukhoan"),
+        types.InlineKeyboardButton("📜 Giấy Phép", callback_data="btn_giayphep")
     )
     if user_id == ADMIN_ID:
         nut_nghi = "🟢 Mở Tiếp Khách" if QUAN_TAM_NGHI else "⏸️ Tạm Nghỉ Quán"
