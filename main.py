@@ -1,8 +1,8 @@
 import os
 import threading
-import requests
 from flask import Flask
 import telebot
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 import phong_mahoa
 import phong_ve
 import phong_tien
@@ -13,9 +13,12 @@ ADMIN_ID = 8824477170
 bot = telebot.TeleBot(TOKEN)
 app = Flask(__name__)
 
+# Bộ nhớ tạm lưu trạng thái bấm nút của từng người (nhẹ, tự xóa khi dùng xong hoặc /reset)
+TRANG_THAI_USER = {}
+
 @app.route("/")
 def keep_alive():
-    return "ANGEL_AI_KING V2 FULL VIP IS RUNNING!"
+    return "ANGEL_AI_KING V2 INLINE UI IS RUNNING!"
 
 def run_web():
     port = int(os.environ.get("PORT", 8080))
@@ -25,34 +28,76 @@ def lay_tham_so(text):
     parts = text.split(maxsplit=1)
     return parts[1].strip() if len(parts) > 1 else ""
 
+def tao_ban_phim(user_id):
+    kb = InlineKeyboardMarkup(row_width=2)
+    kb.add(
+        InlineKeyboardButton("🎨 Vẽ Ảnh AI", callback_data="btn_taoanh"),
+        InlineKeyboardButton("🖼️ Tạo Banner", callback_data="btn_banner"),
+        InlineKeyboardButton("💳 Danh Thiếp", callback_data="btn_danhthiep"),
+        InlineKeyboardButton("💌 Postcard", callback_data="btn_postcard"),
+        InlineKeyboardButton("🔐 Mã Hóa 2x2", callback_data="btn_matma"),
+        InlineKeyboardButton("🛡️ Mã VIP 3x3", callback_data="btn_matma3"),
+        InlineKeyboardButton("🧾 Đơn Hàng", callback_data="btn_donhang")
+    )
+    if user_id == ADMIN_ID:
+        kb.add(
+            InlineKeyboardButton("📊 Doanh Thu (Sếp)", callback_data="btn_doanhthu"),
+            InlineKeyboardButton("🔑 Đổi Khóa (Sếp)", callback_data="btn_doikhoa"),
+            InlineKeyboardButton("🔄 Sang Bot 1 (Sếp)", callback_data="btn_sangbot1")
+        )
+    return kb
+
 @bot.message_handler(commands=["start", "help"])
 def menu(message):
+    TRANG_THAI_USER.pop(message.from_user.id, None)
     text = (
         "👑 *ANGEL_AI_KING V2*\n\n"
-        "🎨 *PHÒNG VẼ & THIẾT KẾ:*\n"
-        "• `/taoanh <mô tả>` - Vẽ ảnh AI 8K\n"
-        "• `/banner <dòng 1 | dòng 2>` - Thiết kế Banner\n"
-        "• `/danhthiep <Tên | Chức vụ | SĐT>` - Tạo Danh thiếp\n"
-        "• `/postcard <Tiêu đề | Lời chúc>` - Tạo Thiệp Postcard\n\n"
-        "🔐 *PHÒNG MÃ HÓA MA TRẬN:*\n"
-        "• `/matma <chữ>` - Mã hóa ma trận 2x2\n"
-        "• `/giaima <mã>` - Giải mã 2x2\n"
-        "• `/matma3 <chữ>` - Mã hóa ma trận 3x3 VIP\n"
-        "• `/giaima3 <mã>` - Giải mã 3x3 VIP\n\n"
-        "🧾 *KHÁCH HÀNG:*\n"
-        "• `/donhang` - Xem đơn hàng của bạn"
+        "👇 *Sếp/bạn chỉ cần chạm vào nút bên dưới để sử dụng ngay* (hoặc gõ lệnh `/` như cũ):"
     )
     if message.from_user.id == ADMIN_ID:
-        text += (
-            "\n\n👑 *MENU RIÊNG CỦA SẾP:*\n"
-            "• `/duyet <mã đơn>` - Duyệt đơn & trả bản gốc cho khách\n"
-            "• `/doanhthu` - Báo cáo kế toán\n"
-            "• `/doimatkhau <số1> <số2> <số3>` - Đổi khóa ma trận 2x2 & 3x3\n"
-            "• `/trangthai` - Xem Bot nào đang cầm quyền\n"
-            "• `/sangbot1` - Tắt V2, trả quyền về Bot 1 (Render)\n"
-            "• `/reset` - Dọn nhẹ bộ nhớ tạm"
-        )
-    bot.reply_to(message, text, parse_mode="Markdown")
+        text += "\n\n🔐 _Đã mở khóa hàng nút quản trị riêng của Sếp._"
+    bot.reply_to(message, text, parse_mode="Markdown", reply_markup=tao_ban_phim(message.from_user.id))
+
+@bot.callback_query_handler(func=lambda call: True)
+def xu_ly_nut_bam(call):
+    uid = call.from_user.id
+    data = call.data
+    bot.answer_callback_query(call.id)
+
+    if data == "btn_donhang":
+        call.message.from_user = call.from_user
+        call.message.text = "/donhang"
+        return phong_tien.xu_ly_tien(bot, call.message, ADMIN_ID)
+
+    if data == "btn_doanhthu":
+        if uid != ADMIN_ID:
+            return bot.send_message(call.message.chat.id, "⛔ Chỉ Sếp mới được xem doanh thu!")
+        call.message.from_user = call.from_user
+        call.message.text = "/doanhthu"
+        return phong_tien.xu_ly_tien(bot, call.message, ADMIN_ID)
+
+    if data == "btn_sangbot1":
+        if uid != ADMIN_ID:
+            return bot.send_message(call.message.chat.id, "⛔ Chỉ Sếp mới có quyền chuyển Server!")
+        bot.send_message(call.message.chat.id, "🔄 Đang tắt **Bot 2 (V2)** và bàn giao quyền về **Bot 1 (Render)**...", parse_mode="Markdown")
+        os._exit(0)
+
+    huong_dan = {
+        "btn_taoanh": ("taoanh", "🎨 Nhập mô tả ảnh muốn vẽ (VD: `3D thiên sứ cánh vàng, ánh sáng rực rỡ`):"),
+        "btn_banner": ("banner", "🖼️ Nhập nội dung Banner cách nhau dấu `|` (VD: `ANGEL CAFE | Giảm giá 50% khai trương`):"),
+        "btn_danhthiep": ("danhthiep", "💳 Nhập thông tin Danh Thiếp cách nhau dấu `|` (VD: `Sếp Thịnh | CEO Angel | 0909.888.999`):"),
+        "btn_postcard": ("postcard", "💌 Nhập lời chúc Postcard cách nhau dấu `|` (VD: `Chúc Mừng Sinh Nhật | Vạn Sự Như Ý`):"),
+        "btn_matma": ("matma", "🔐 Nhập chữ muốn mã hóa 2x2 (hoặc dán mã cần giải vào đây):"),
+        "btn_matma3": ("matma3", "🛡️ Nhập chữ muốn mã hóa VIP 3x3 (hoặc dán mã VIP cần giải vào đây):"),
+        "btn_doikhoa": ("doikhoa", "🔑 Nhập 3 số nguyên bất kỳ cách nhau dấu cách (VD: `7 19 5`):")
+    }
+
+    if data in huong_dan:
+        if data == "btn_doikhoa" and uid != ADMIN_ID:
+            return bot.send_message(call.message.chat.id, "⛔ Chỉ Sếp mới được đổi khóa ma trận!")
+        che_do, loi_nhac = huong_dan[data]
+        TRANG_THAI_USER[uid] = che_do
+        bot.send_message(call.message.chat.id, loi_nhac, parse_mode="Markdown")
 
 @bot.message_handler(commands=["trangthai"])
 def cmd_trangthai(message):
@@ -121,10 +166,38 @@ def cmd_tien(message):
 def cmd_reset(message):
     if message.from_user.id != ADMIN_ID:
         return bot.reply_to(message, "⛔ Chỉ Sếp mới có quyền reset!")
-    bot.reply_to(message, "🧹 Đã xả bộ nhớ tạm, bot nhẹ như mới!")
+    TRANG_THAI_USER.clear()
+    bot.reply_to(message, "🧹 Đã xả toàn bộ bộ nhớ tạm, bot nhẹ như mới!")
+
+# Bắt tin nhắn văn bản thường sau khi khách vừa bấm nút
+@bot.message_handler(func=lambda m: m.text and not m.text.startswith("/"))
+def xu_ly_nhap_lieu_sau_nut(message):
+    uid = message.from_user.id
+    che_do = TRANG_THAI_USER.pop(uid, None)
+    if not che_do:
+        return bot.reply_to(message, "👇 Sếp/bạn hãy chọn một chức năng bên dưới nhé:", reply_markup=tao_ban_phim(uid))
+
+    noi_dung = message.text.strip()
+    if che_do in ("taoanh", "banner", "danhthiep", "postcard"):
+        message.text = f"/{che_do} {noi_dung}"
+        return phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
+
+    if che_do == "matma":
+        if noi_dung.endswith("=") and len(noi_dung) >= 8:
+            return bot.reply_to(message, f"🔓 *Kết quả giải mã 2x2:*\n`{phong_mahoa.giai_ma_4_tang(noi_dung)}`", parse_mode="Markdown")
+        return bot.reply_to(message, f"🔐 *Mã 2x2 (4 tầng):*\n`{phong_mahoa.ma_hoa_4_tang(noi_dung)}`", parse_mode="Markdown")
+
+    if che_do == "matma3":
+        if noi_dung.endswith("=") and len(noi_dung) >= 8:
+            return bot.reply_to(message, f"🔓 *Kết quả giải mã VIP 3x3:*\n`{phong_mahoa.giai_ma_3x3(noi_dung)}`", parse_mode="Markdown")
+        return bot.reply_to(message, f"🛡️ *Mã VIP 3x3:*\n`{phong_mahoa.ma_hoa_3x3(noi_dung)}`", parse_mode="Markdown")
+
+    if che_do == "doikhoa" and uid == ADMIN_ID:
+        message.text = f"/doimatkhau {noi_dung}"
+        return cmd_doikey(message)
 
 if __name__ == "__main__":
     bot.remove_webhook()
     threading.Thread(target=run_web, daemon=True).start()
-    print("🚀 Bot ANGEL_AI_KING V2 FULL VIP đang chạy...")
+    print("🚀 Bot ANGEL_AI_KING V2 INLINE UI đang chạy...")
     bot.infinity_polling(skip_pending=True)
