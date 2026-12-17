@@ -62,28 +62,90 @@ def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.22):
         y_cursor += 12
     return img
 
+def dich_sang_tieng_anh(text):
+    try:
+        url = "https://googleapis.com"
+        params = {"client": "gtx", "sl": "vi", "tl": "en", "dt": "t", "q": text}
+        r = requests.get(url, params=params, timeout=10)
+        if r.status_code == 200:
+            data = r.json()
+            return "".join([item[0] for item in data[0] if item[0]])
+    except Exception:
+        pass
+    return text
+
 def tai_anh_ai(prompt, width=1024, height=1024):
-    encoded = urllib.parse.quote(prompt)
-    h = "image.pollinations"
-    url = f"https://{h}.ai/prompt/{encoded}?width={width}&height={height}&nologo=true&seed={int(time.time())}"
-    resp = requests.get(url, timeout=45)
-    resp.raise_for_status()
+    import base64
+    prompt_en = dich_sang_tieng_anh(prompt)
+    cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    hf_tok = os.environ.get("HF_TOKEN", "").strip()
+
+    img_bytes = None
+    last_err = ""
+
+    # 1. Uu tien Cloudflare Flux-1-Schnell
+    if cf_acc and cf_tok:
+        try:
+            url = f"https://cloudflare.com{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+            headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
+            payload = {"prompt": prompt_en, "num_steps": 6}
+            resp = requests.post(url, headers=headers, json=payload, timeout=45)
+            if resp.status_code == 200:
+                res_json = resp.json()
+                b64_img = res_json.get("result", {}).get("image")
+                if b64_img:
+                    img_bytes = base64.b64decode(b64_img)
+            else:
+                last_err = f"CF {resp.status_code}: {resp.text[:120]}"
+        except Exception as e:
+            last_err = f"CF Err: {e}"
+
+    # 2. Du phong Hugging Face FLUX.1-schnell
+    if not img_bytes and hf_tok:
+        try:
+            url = "https://huggingface.co"
+            headers = {"Authorization": f"Bearer {hf_tok}"}
+            resp = requests.post(url, headers=headers, json={"inputs": prompt_en}, timeout=45)
+            if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image"):
+                img_bytes = resp.content
+            else:
+                last_err = f"HF {resp.status_code}: {resp.text[:120]}"
+        except Exception as e:
+            last_err = f"HF Err: {e}"
+
+    if not img_bytes:
+        raise Exception(f"Khong tao duoc anh AI ({last_err or "Thieu Key Cloudflare/HF"})")
+
     temp_file = f"goc_{int(time.time()*1000)}.jpg"
     with open(temp_file, "wb") as f:
-        f.write(resp.content)
+        f.write(img_bytes)
     return temp_file
 
 def viet_content_ai(yeu_cau):
-    prompt = (
-        f"Bạn là chuyên gia marketing thực chiến tại Việt Nam. Hãy viết nội dung quảng cáo/bán hàng/kịch bản cực kỳ thu hút, "
-        f"có emoji sinh động và lời kêu gọi hành động chốt đơn cho yêu cầu sau: {yeu_cau}"
-    )
-    encoded = urllib.parse.quote(prompt)
-    h = "text.pollinations"
-    url = f"https://{h}.ai/{encoded}"
-    resp = requests.get(url, timeout=35)
-    resp.raise_for_status()
-    return resp.text.strip()
+    cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    system_prompt = "Bạn là chuyên gia marketing thực chiến tại Việt Nam. Hãy viết nội dung quảng cáo/bán hàng/kịch bản cực kỳ thu hút, có emoji sinh động và lời kêu gọi hành động chốt đơn bằng tiếng Việt."
+
+    if cf_acc and cf_tok:
+        try:
+            url = f"https://cloudflare.com{cf_acc}/ai/run/@cf/meta/llama-3.1-8b-instruct"
+            headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
+            payload = {
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": yeu_cau}
+                ]
+            }
+            resp = requests.post(url, headers=headers, json=payload, timeout=35)
+            if resp.status_code == 200:
+                ans = resp.json().get("result", {}).get("response", "").strip()
+                if ans:
+                    return ans
+        except Exception:
+            pass
+
+    raise Exception("Chua ket noi duoc AI viet content. Kiem tra CLOUDFLARE_API_TOKEN!")
 
 def xu_ly_content(bot, message, admin_id):
     parts = message.text.split(maxsplit=1)
