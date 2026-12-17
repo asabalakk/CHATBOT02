@@ -1,5 +1,4 @@
 import os
-import sys
 import threading
 import requests
 from flask import Flask
@@ -30,24 +29,30 @@ def lay_tham_so(text):
 @bot.message_handler(commands=["start", "help"])
 def menu(message):
     text = (
-        "👑 *ANGEL_AI_KING V2*\n"
-        "• `/matma <chữ>` - Mã hóa ma trận 4 tầng\n"
-        "• `/giaima <mã>` - Giải mã ngược\n"
-        "• `/taoanh <mô tả>` - Phòng Vẽ AI\n"
-        "• `/banner <chữ>` - Thiết kế Banner\n"
-        "• `/donhang` - Kiểm tra đơn hàng"
+        "👑 *ANGEL_AI_KING V2*\n\n"
+        "🎨 *PHÒNG VẼ & THIẾT KẾ:*\n"
+        "• `/taoanh <mô tả>` - Vẽ ảnh AI 8K\n"
+        "• `/banner <dòng 1 | dòng 2>` - Thiết kế Banner\n"
+        "• `/danhthiep <Tên | Chức vụ | SĐT>` - Tạo Danh thiếp\n"
+        "• `/postcard <Tiêu đề | Lời chúc>` - Tạo Thiệp Postcard\n\n"
+        "🔐 *PHÒNG MÃ HÓA MA TRẬN:*\n"
+        "• `/matma <chữ>` - Mã hóa 4 tầng\n"
+        "• `/giaima <mã>` - Giải mã ngược\n\n"
+        "🧾 *KHÁCH HÀNG:*\n"
+        "• `/donhang` - Xem đơn hàng của bạn"
     )
     if message.from_user.id == ADMIN_ID:
         text += (
-            "\n\n🔐 *MENU RIÊNG CỦA SẾP:*\n"
+            "\n\n👑 *MENU RIÊNG CỦA SẾP:*\n"
+            "• `/duyet <mã đơn>` - Duyệt đơn & cộng doanh thu\n"
+            "• `/doanhthu` - Báo cáo kế toán\n"
             "• `/doimatkhau <số1> <số2>` - Đổi ma trận khóa\n"
-            "• `/doanhthu` - Xem doanh thu\n"
             "• `/trangthai` - Xem Bot nào đang cầm quyền\n"
             "• `/sangbot1` - Tắt V2, trả quyền về Bot 1 (Render)\n"
             "• `/reset` - Dọn nhẹ bộ nhớ tạm\n\n"
-            "📌 *GHI CHÚ QUẢN LÝ SERVER:*\n"
+            "📌 *GHI CHÚ SERVER:*\n"
             "1️⃣ Về lại Bot 2: Mở Termux gõ `cd BOT_ANGEL_V2 && python main.py`\n"
-            "2️⃣ Nếu Bot 1 im lặng: Nhớ dán Token mới vào mục *Environment (`BOT_TOKEN`)* trên Render (đợi 30s server thức dậy)."
+            "2️⃣ Nếu Bot 1 im lặng: Dán Token mới vào *Environment (`BOT_TOKEN`)* trên Render (đợi 30s)."
         )
     bot.reply_to(message, text, parse_mode="Markdown")
 
@@ -55,23 +60,13 @@ def menu(message):
 def cmd_trangthai(message):
     if message.from_user.id != ADMIN_ID:
         return bot.reply_to(message, "⛔ Chỉ Sếp mới được xem trạng thái hệ thống!")
-    bot.reply_to(message, "🟢 Hiện tại **BOT 2 (V2 - Termux)** đang trực tiếp cầm quyền điều khiển!", parse_mode="Markdown")
+    bot.reply_to(message, "🟢 Hiện tại **BOT 2 (V2 - Render)** đang trực tiếp cầm quyền điều khiển!", parse_mode="Markdown")
 
 @bot.message_handler(commands=["sangbot1"])
 def cmd_sangbot1(message):
     if message.from_user.id != ADMIN_ID:
         return bot.reply_to(message, "⛔ Chỉ Sếp mới có quyền chuyển đổi Server!")
-    bot.reply_to(
-        message,
-        "🔄 Đang tắt **Bot 2 (V2)** và bàn giao quyền về lại **Bot 1 (Render)**...\n"
-        "*(Lưu ý: Bot 1 trên Render cần dùng chung Token mới nhất và mất ~30s nếu đang ngủ đông. Muốn quay lại V2, Sếp gõ `python main.py` trên Termux)*",
-        parse_mode="Markdown"
-    )
-    if RENDER_WEBHOOK_URL:
-        try:
-            requests.get(f"https://telegram.org{TOKEN}/setWebhook?url={RENDER_WEBHOOK_URL}", timeout=5)
-        except Exception:
-            pass
+    bot.reply_to(message, "🔄 Đang tắt **Bot 2 (V2)** và bàn giao quyền về lại **Bot 1 (Render)**...", parse_mode="Markdown")
     os._exit(0)
 
 @bot.message_handler(commands=["matma"])
@@ -103,15 +98,13 @@ def cmd_doikey(message):
     except ValueError:
         bot.reply_to(message, "❌ Vui lòng chỉ nhập số nguyên.")
 
-@bot.message_handler(commands=["taoanh", "banner"])
+@bot.message_handler(commands=["taoanh", "banner", "danhthiep", "postcard"])
 def cmd_ve(message):
-    phong_ve.xu_ly_ve(bot, message)
+    phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
 
-@bot.message_handler(commands=["donhang", "doanhthu"])
+@bot.message_handler(commands=["donhang", "doanhthu", "duyet"])
 def cmd_tien(message):
-    if "doanhthu" in message.text and message.from_user.id != ADMIN_ID:
-        return bot.reply_to(message, "⛔ Chỉ Sếp mới được xem doanh thu!")
-    phong_tien.xu_ly_tien(bot, message)
+    phong_tien.xu_ly_tien(bot, message, ADMIN_ID)
 
 @bot.message_handler(commands=["reset"])
 def cmd_reset(message):
@@ -122,5 +115,5 @@ def cmd_reset(message):
 if __name__ == "__main__":
     bot.remove_webhook()
     threading.Thread(target=run_web, daemon=True).start()
-    print("🚀 Bot ANGEL_AI_KING V2 đang chạy...")
+    print("🚀 Bot ANGEL_AI_KING V2 (Full 4 Phòng) đang chạy...")
     bot.infinity_polling(skip_pending=True)
