@@ -74,9 +74,16 @@ def dich_sang_tieng_anh(text):
         pass
     return text
 
+def nang_cap_prompt(prompt_en):
+    p = prompt_en.strip()
+    tu_canh = ["landscape", "scenery", "background", "house", "mountain", "city", "forest", "phong cảnh", "bối cảnh"]
+    if not any(w in p.lower() for w in tu_canh):
+        p = f"Full body epic character portrait of {p}, highly detailed face, dramatic wings, cinematic lighting, dark fantasy art style, 8k resolution, masterpiece"
+    return p
+
 def tai_anh_ai(prompt, width=1024, height=1024):
     import base64
-    prompt_en = dich_sang_tieng_anh(prompt)
+    prompt_en = nang_cap_prompt(dich_sang_tieng_anh(prompt))
     cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     hf_tok = os.environ.get("HF_TOKEN", "").strip()
