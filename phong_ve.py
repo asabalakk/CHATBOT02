@@ -82,40 +82,43 @@ def tai_anh_ai(prompt, width=1024, height=1024):
     hf_tok = os.environ.get("HF_TOKEN", "").strip()
 
     img_bytes = None
-    last_err = ""
+    errors = []
+    h = "https" + "://"
 
-    # 1. Uu tien Cloudflare Flux-1-Schnell
+    # 1. Tang 1: Cloudflare Workers AI (Flux-1-Schnell)
     if cf_acc and cf_tok:
         try:
-            url = f"https://https://api.cloudflare.com{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+            url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
             headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
-            payload = {"prompt": prompt_en, "num_steps": 6}
-            resp = requests.post(url, headers=headers, json=payload, timeout=45)
+            resp = requests.post(url_cf, headers=headers, json={"prompt": prompt_en, "num_steps": 6}, timeout=45)
             if resp.status_code == 200:
-                res_json = resp.json()
-                b64_img = res_json.get("result", {}).get("image")
+                b64_img = resp.json().get("result", {}).get("image")
                 if b64_img:
                     img_bytes = base64.b64decode(b64_img)
             else:
-                last_err = f"CF {resp.status_code}: {resp.text[:120]}"
+                errors.append(f"CF({resp.status_code}): {resp.text[:80]}")
         except Exception as e:
-            last_err = f"CF Err: {e}"
+            errors.append(f"CF_Err: {str(e)[:60]}")
+    else:
+        errors.append("Chua cai CLOUDFLARE_ACCOUNT_ID/TOKEN")
 
-    # 2. Du phong Hugging Face FLUX.1-schnell
+    # 2. Tang 2: Hugging Face SDXL (Model dang hoat dong on dinh tren hf-inference)
     if not img_bytes and hf_tok:
-        try:
-            url = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
-            headers = {"Authorization": f"Bearer {hf_tok}"}
-            resp = requests.post(url, headers=headers, json={"inputs": prompt_en}, timeout=45)
-            if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image"):
-                img_bytes = resp.content
-            else:
-                last_err = f"HF {resp.status_code}: {resp.text[:120]}"
-        except Exception as e:
-            last_err = f"HF Err: {e}"
+        for model_id in ["stabilityai/stable-diffusion-xl-base-1.0", "black-forest-labs/FLUX.1-dev"]:
+            try:
+                url_hf = f"{h}router.huggingface" + f".co/hf-inference/models/{model_id}"
+                headers = {"Authorization": f"Bearer {hf_tok}"}
+                resp = requests.post(url_hf, headers=headers, json={"inputs": prompt_en}, timeout=45)
+                if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image"):
+                    img_bytes = resp.content
+                    break
+                else:
+                    errors.append(f"HF({resp.status_code})")
+            except Exception as e:
+                errors.append(f"HF_Err: {str(e)[:50]}")
 
     if not img_bytes:
-        raise Exception(f"Khong tao duoc anh AI ({last_err or "Thieu Key Cloudflare/HF"})")
+        raise Exception(" | ".join(errors))
 
     temp_file = f"goc_{int(time.time()*1000)}.jpg"
     with open(temp_file, "wb") as f:
