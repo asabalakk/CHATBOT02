@@ -91,6 +91,11 @@ def xu_ly_nut_bam(call):
         trang_thai = "⏸️ Đã bật chế độ **TẠM NGHỈ** (Khách nhắn sẽ nhận thông báo nghỉ)." if QUAN_TAM_NGHI else "🟢 Đã mở lại chế độ **TIẾP KHÁCH** bình thường!"
         return bot.send_message(call.message.chat.id, trang_thai, parse_mode="Markdown", reply_markup=tao_ban_phim(uid))
 
+    if data in ("btn_dieukhoan", "btn_giayphep"):
+        call.message.from_user = call.from_user
+        call.message.text = "/dieukhoan" if data == "btn_dieukhoan" else "/giayphep"
+        return phong_phapche.chay_phong_phapche(bot, call.message)
+
     if data == "btn_donhang":
         call.message.from_user = call.from_user
         call.message.text = "/donhang"
