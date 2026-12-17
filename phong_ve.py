@@ -90,7 +90,7 @@ def tai_anh_ai(prompt, width=1024, height=1024):
         try:
             url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
             headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
-            resp = requests.post(url_cf, headers=headers, json={"prompt": prompt_en, "num_steps": 6}, timeout=45)
+            resp = requests.post(url_cf, headers=headers, json={"prompt": prompt_en}, timeout=45)
             if resp.status_code == 200:
                 b64_img = resp.json().get("result", {}).get("image")
                 if b64_img:
