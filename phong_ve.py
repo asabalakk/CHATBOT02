@@ -77,26 +77,37 @@ def dich_sang_tieng_anh(text):
 def nang_cap_prompt(prompt_en):
     p = prompt_en.strip()
     p_low = p.lower()
-    tu_canh = ["landscape", "scenery", "background", "house", "mountain", "city", "forest", "phong cảnh", "bối cảnh"]
-    if any(w in p_low for w in tu_canh):
-        return f"Wide breathtaking cinematic scenery of {p}, bright golden sunlight, ethereal clouds, 8k photorealistic masterpiece"
     
-    tu_nam = ["man", "boy", "male", "warrior", "king", "nam", "trai", "vua", "chiến binh"]
-    gioi_tinh = "" if any(w in p_low for w in tu_nam) else "gorgeous serene young woman with flowing wavy golden hair and gentle peaceful face, "
-    
+    # 1. Thien su / Nhan vat than thoai co canh
     if any(w in p_low for w in ["angel", "thiên sứ", "thiên thần", "wing", "cánh"]):
+        tu_nam = ["man", "boy", "male", "warrior", "king", "nam", "trai", "vua", "chiến binh"]
+        gioi_tinh = "" if any(w in p_low for w in tu_nam) else "gorgeous serene young woman with flowing wavy golden hair and gentle peaceful face, "
         return (
             f"Full-body wide shot from head to toe of {gioi_tinh}{p}, "
             "wearing an elegant flowing ivory white silk gown, massive soft white feathered wings, "
             "sitting gracefully on an ancient carved marble balustrade surrounded by blooming white roses, "
             "bright warm golden morning sunlight beams, dreamy heavenly clouds and classical marble temple in background, "
-            "soft pastel ivory and gold color palette, ethereal romantic fantasy photography, 8k resolution, ultra detailed"
+            "soft pastel ivory and gold color palette, ethereal romantic fantasy photography, 8k resolution, sharp focus"
         )
     
+    # 2. Phong canh / Kien truc
+    tu_canh = ["landscape", "scenery", "background", "house", "mountain", "city", "forest", "beach", "phong cảnh", "bối cảnh", "nhà", "biển", "núi"]
+    if any(w in p_low for w in tu_canh):
+        return f"Wide breathtaking cinematic scenery of {p}, bright golden sunlight, crystal clear details, 8k photorealistic masterpiece, sharp focus"
+        
+    # 3. Nhan vat / Con nguoi (Chi dung khi co tu chi nguoi)
+    tu_nguoi = ["girl", "woman", "boy", "man", "lady", "person", "people", "model", "queen", "king", "princess", "cô gái", "chàng trai", "người", "em bé", "mẫu", "nữ", "nam", "áo dài"]
+    if any(w in p_low for w in tu_nguoi):
+        return (
+            f"Full-body cinematic portrait of {p}, clear detailed face, natural skin texture, "
+            "bright warm natural sunlight, luxury background, shot on 85mm lens, f/1.8, crisp sharp focus, 8k uhd photorealistic"
+        )
+        
+    # 4. Do vat / San pham / Do an thuc uong (Ly cafe, banh mi, xe, logo...) -> TUYET DOI KHONG VE NGUOI
     return (
-        f"Full-body cinematic portrait of {p}, "
-        "bright warm natural sunlight, vibrant rich colors, sharp focus, intricate textures, "
-        "luxury background, photorealistic photography, 8k resolution, ultra detailed, masterpiece"
+        f"Commercial studio product photography of {p}, isolated main subject, no humans, "
+        "dramatic studio lighting, rich vibrant colors, crystal clear macro details, "
+        "shallow depth of field, shot on DSLR 100mm macro lens, crisp sharp focus, 8k uhd masterpiece"
     )
 
 def tai_anh_ai(prompt, width=1024, height=1024):
@@ -115,7 +126,7 @@ def tai_anh_ai(prompt, width=1024, height=1024):
         try:
             url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
             headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
-            resp = requests.post(url_cf, headers=headers, json={"prompt": prompt_en}, timeout=45)
+            resp = requests.post(url_cf, headers=headers, json={"prompt": prompt_en, "steps": 8}, timeout=45)
             if resp.status_code == 200:
                 b64_img = resp.json().get("result", {}).get("image")
                 if b64_img:
@@ -138,9 +149,9 @@ def tai_anh_ai(prompt, width=1024, height=1024):
             try:
                 headers = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
                 if idx_ep == 0:
-                    payload = {"inputs": prompt_en}
+                    payload = {"inputs": prompt_en, "parameters": {"num_inference_steps": 28, "guidance_scale": 7.5}}
                 else:
-                    payload = {"model": "black-forest-labs/FLUX.1-schnell", "prompt": prompt_en}
+                    payload = {"model": "black-forest-labs/FLUX.1-schnell", "prompt": prompt_en, "steps": 8}
                 resp = requests.post(url_hf, headers=headers, json=payload, timeout=45)
                 if resp.status_code == 200:
                     if resp.headers.get("content-type", "").startswith("image"):
