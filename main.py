@@ -1,3 +1,4 @@
+import phong_phapche
 import os
 import threading
 from flask import Flask
@@ -203,6 +204,10 @@ def cmd_reset(message):
     TRANG_THAI_USER.clear()
     bot.reply_to(message, "🧹 Đã xả sạch bộ nhớ tạm!")
 
+@bot.message_handler(commands=["dieukhoan", "baomat", "canhbao", "khieu_nai", "giayphep"])
+def cmd_phapche(message):
+    phong_phapche.chay_phong_phapche(bot, message)
+
 @bot.message_handler(func=lambda m: m.text and not m.text.startswith("/"))
 def xu_ly_nhap_lieu_sau_nut(message):
     if not kiem_tra_mo_cua(message):
@@ -213,6 +218,11 @@ def xu_ly_nhap_lieu_sau_nut(message):
         return bot.reply_to(message, "👇 Sếp/bạn hãy chọn một dịch vụ bên dưới nhé:", reply_markup=tao_ban_phim(uid))
 
     noi_dung = message.text.strip()
+    if che_do in ("taoanh", "banner", "logo", "danhthiep", "postcard", "content", "matma", "matma3"):
+        hop_le, canh_bao = phong_phapche.kiemtra_phapche_ok(noi_dung)
+        if not hop_le:
+            return bot.reply_to(message, canh_bao, parse_mode="Markdown")
+
     if che_do in ("taoanh", "banner", "logo", "danhthiep", "postcard"):
         message.text = f"/{che_do} {noi_dung}"
         return phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
