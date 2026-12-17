@@ -84,12 +84,19 @@ def nang_cap_prompt(prompt_en):
     tu_nam = ["man", "boy", "male", "warrior", "king", "nam", "trai", "vua", "chiến binh"]
     gioi_tinh = "" if any(w in p_low for w in tu_nam) else "gorgeous serene young woman with flowing wavy golden hair and gentle peaceful face, "
     
+    if any(w in p_low for w in ["angel", "thiên sứ", "thiên thần", "wing", "cánh"]):
+        return (
+            f"Full-body wide shot from head to toe of {gioi_tinh}{p}, "
+            "wearing an elegant flowing ivory white silk gown, massive soft white feathered wings, "
+            "sitting gracefully on an ancient carved marble balustrade surrounded by blooming white roses, "
+            "bright warm golden morning sunlight beams, dreamy heavenly clouds and classical marble temple in background, "
+            "soft pastel ivory and gold color palette, ethereal romantic fantasy photography, 8k resolution, ultra detailed"
+        )
+    
     return (
-        f"Full-body wide shot from head to toe of {gioi_tinh}{p}, "
-        "wearing an elegant flowing ivory white silk gown, massive soft white feathered wings, "
-        "sitting gracefully on an ancient carved marble balustrade surrounded by blooming white roses, "
-        "bright warm golden morning sunlight beams, dreamy heavenly clouds and classical marble temple in background, "
-        "soft pastel ivory and gold color palette, ethereal romantic fantasy photography, 8k resolution, ultra detailed"
+        f"Full-body cinematic portrait of {p}, "
+        "bright warm natural sunlight, vibrant rich colors, sharp focus, intricate textures, "
+        "luxury background, photorealistic photography, 8k resolution, ultra detailed, masterpiece"
     )
 
 def tai_anh_ai(prompt, width=1024, height=1024):
