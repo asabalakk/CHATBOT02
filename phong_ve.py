@@ -64,7 +64,7 @@ def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.22):
 
 def dich_sang_tieng_anh(text):
     try:
-        url = "https://googleapis.com"
+        url = "https://https://googleapis.com"
         params = {"client": "gtx", "sl": "vi", "tl": "en", "dt": "t", "q": text}
         r = requests.get(url, params=params, timeout=10)
         if r.status_code == 200:
@@ -87,7 +87,7 @@ def tai_anh_ai(prompt, width=1024, height=1024):
     # 1. Uu tien Cloudflare Flux-1-Schnell
     if cf_acc and cf_tok:
         try:
-            url = f"https://cloudflare.com{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+            url = f"https://https://cloudflare.com{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
             headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
             payload = {"prompt": prompt_en, "num_steps": 6}
             resp = requests.post(url, headers=headers, json=payload, timeout=45)
@@ -104,7 +104,7 @@ def tai_anh_ai(prompt, width=1024, height=1024):
     # 2. Du phong Hugging Face FLUX.1-schnell
     if not img_bytes and hf_tok:
         try:
-            url = "https://huggingface.co"
+            url = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
             headers = {"Authorization": f"Bearer {hf_tok}"}
             resp = requests.post(url, headers=headers, json={"inputs": prompt_en}, timeout=45)
             if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image"):
@@ -129,7 +129,7 @@ def viet_content_ai(yeu_cau):
 
     if cf_acc and cf_tok:
         try:
-            url = f"https://cloudflare.com{cf_acc}/ai/run/@cf/meta/llama-3.1-8b-instruct"
+            url = f"https://https://cloudflare.com{cf_acc}/ai/run/@cf/meta/llama-3.1-8b-instruct"
             headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
             payload = {
                 "messages": [
