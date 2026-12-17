@@ -78,7 +78,7 @@ def nang_cap_prompt(prompt_en):
     p = prompt_en.strip()
     tu_canh = ["landscape", "scenery", "background", "house", "mountain", "city", "forest", "phong cảnh", "bối cảnh"]
     if not any(w in p.lower() for w in tu_canh):
-        p = f"Full body epic character portrait of {p}, highly detailed face, dramatic wings, cinematic lighting, dark fantasy art style, 8k resolution, masterpiece"
+        p = f"Wide full-body cinematic shot of {p}, ethereal heavenly atmosphere, soft golden sunlight rays, intricate realistic feathers, flowing silk attire, classical marble architecture and white flowers in background, photorealistic fantasy photography, 8k resolution, ultra detailed, graceful pose"
     return p
 
 def tai_anh_ai(prompt, width=1024, height=1024):
