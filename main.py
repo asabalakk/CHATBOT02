@@ -228,13 +228,15 @@ def xu_ly_nhap_lieu_sau_nut(message):
 
     if che_do == "matma3":
         if noi_dung.endswith("=") and len(noi_dung) >= 8:
-return bot.reply_to(message, f"🔓 Giải mã VIP 3x3:\n{phong_mahoa.giai_ma_3x3(noi_dung)}", parse_mode="Markdown")
-return bot.reply_to(message, f"🛡️ Mã VIP 3x3:\n{phong_mahoa.ma_hoa_3x3(noi_dung)}", parse_mode="Markdown")
-if che_do == "doikhoa" and uid == ADMIN_ID:
-message.text = f"/doimatkhau {noi_dung}"
-return cmd_doikey(message)
-if name == "main":
-bot.remove_webhook()
-threading.Thread(target=run_web, daemon=True).start()
-print("🚀 Bot ANGEL_AI_KING V2 COMPLETE EDITION đang chạy...")
-bot.infinity_polling(skip_pending=True)
+            return bot.reply_to(message, f"🔓 *Giải mã VIP 3x3:*\n`{phong_mahoa.giai_ma_3x3(noi_dung)}`", parse_mode="Markdown")
+        return bot.reply_to(message, f"🛡️ *Mã VIP 3x3:*\n`{phong_mahoa.ma_hoa_3x3(noi_dung)}`", parse_mode="Markdown")
+
+    if che_do == "doikhoa" and uid == ADMIN_ID:
+        message.text = f"/doimatkhau {noi_dung}"
+        return cmd_doikey(message)
+
+if __name__ == "__main__":
+    bot.remove_webhook()
+    threading.Thread(target=run_web, daemon=True).start()
+    print("🚀 Bot ANGEL_AI_KING V2 COMPLETE EDITION đang chạy...")
+    bot.infinity_polling(skip_pending=True)
