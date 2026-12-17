@@ -127,20 +127,55 @@ def tai_anh_ai(prompt, width=1024, height=1024):
     else:
         errors.append("Chua cai CLOUDFLARE_ACCOUNT_ID/TOKEN")
 
-    # 2. Tang 2: Hugging Face SDXL (Model dang hoat dong on dinh tren hf-inference)
+    # 2. Tang 2: Hugging Face Inference Providers moi nhat (Dung HF_TOKEN)
     if not img_bytes and hf_tok:
-        for model_id in ["stabilityai/stable-diffusion-xl-base-1.0", "black-forest-labs/FLUX.1-dev"]:
+        hf_endpoints = [
+            f"{h}router.huggingface" + ".co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+            f"{h}router.huggingface" + ".co/nscale/v1/images/generations",
+            f"{h}router.huggingface" + ".co/together/v1/images/generations"
+        ]
+        for idx_ep, url_hf in enumerate(hf_endpoints):
             try:
-                url_hf = f"{h}router.huggingface" + f".co/hf-inference/models/{model_id}"
-                headers = {"Authorization": f"Bearer {hf_tok}"}
-                resp = requests.post(url_hf, headers=headers, json={"inputs": prompt_en}, timeout=45)
-                if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image"):
-                    img_bytes = resp.content
-                    break
+                headers = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
+                if idx_ep == 0:
+                    payload = {"inputs": prompt_en}
                 else:
-                    errors.append(f"HF({resp.status_code})")
+                    payload = {"model": "black-forest-labs/FLUX.1-schnell", "prompt": prompt_en}
+                resp = requests.post(url_hf, headers=headers, json=payload, timeout=45)
+                if resp.status_code == 200:
+                    if resp.headers.get("content-type", "").startswith("image"):
+                        img_bytes = resp.content
+                        break
+                    else:
+                        data_j = resp.json()
+                        if "data" in data_j and len(data_j["data"]) > 0:
+                            item = data_j["data"][0]
+                            if "b64_json" in item:
+                                img_bytes = base64.b64decode(item["b64_json"])
+                                break
+                            elif "url" in item:
+                                img_r = requests.get(item["url"], timeout=30)
+                                if img_r.status_code == 200:
+                                    img_bytes = img_r.content
+                                    break
+                else:
+                    errors.append(f"HF{idx_ep}({resp.status_code})")
             except Exception as e:
-                errors.append(f"HF_Err: {str(e)[:50]}")
+                errors.append(f"HF{idx_ep}_Err")
+
+    # 3. Tang 3: Du phong mien phi 100% khong gioi han (De phong het quota ca ngay)
+    if not img_bytes:
+        try:
+            import urllib.parse
+            q_enc = urllib.parse.quote(prompt_en[:350])
+            url_free = f"{h}image.pollinations" + f".ai/prompt/{q_enc}?width={width}&height={height}&nologo=true&seed={int(time.time())}"
+            resp = requests.get(url_free, timeout=45)
+            if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image") and len(resp.content) > 15000:
+                img_bytes = resp.content
+            else:
+                errors.append(f"Free({resp.status_code})")
+        except Exception:
+            errors.append("Free_Err")
 
     if not img_bytes:
         raise Exception(" | ".join(errors))
