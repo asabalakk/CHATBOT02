@@ -76,10 +76,21 @@ def dich_sang_tieng_anh(text):
 
 def nang_cap_prompt(prompt_en):
     p = prompt_en.strip()
+    p_low = p.lower()
     tu_canh = ["landscape", "scenery", "background", "house", "mountain", "city", "forest", "phong cảnh", "bối cảnh"]
-    if not any(w in p.lower() for w in tu_canh):
-        p = f"Wide full-body cinematic shot of {p}, ethereal heavenly atmosphere, soft golden sunlight rays, intricate realistic feathers, flowing silk attire, classical marble architecture and white flowers in background, photorealistic fantasy photography, 8k resolution, ultra detailed, graceful pose"
-    return p
+    if any(w in p_low for w in tu_canh):
+        return f"Wide breathtaking cinematic scenery of {p}, bright golden sunlight, ethereal clouds, 8k photorealistic masterpiece"
+    
+    tu_nam = ["man", "boy", "male", "warrior", "king", "nam", "trai", "vua", "chiến binh"]
+    gioi_tinh = "" if any(w in p_low for w in tu_nam) else "gorgeous serene young woman with flowing wavy golden hair and gentle peaceful face, "
+    
+    return (
+        f"Full-body wide shot from head to toe of {gioi_tinh}{p}, "
+        "wearing an elegant flowing ivory white silk gown, massive soft white feathered wings, "
+        "sitting gracefully on an ancient carved marble balustrade surrounded by blooming white roses, "
+        "bright warm golden morning sunlight beams, dreamy heavenly clouds and classical marble temple in background, "
+        "soft pastel ivory and gold color palette, ethereal romantic fantasy photography, 8k resolution, ultra detailed"
+    )
 
 def tai_anh_ai(prompt, width=1024, height=1024):
     import base64
