@@ -139,35 +139,17 @@ def tai_anh_ai(prompt, width=768, height=768):
     else:
         errors.append("Chua cai CLOUDFLARE_ACCOUNT_ID/TOKEN")
 
-    # 2. Tang 2: Hugging Face InferenceClient (Tu dong chon provider mien phi)
-    if not img_bytes and hf_tok:
-        for idx_ep, m_name in enumerate(["black-forest-labs/FLUX.1-schnell", "stabilityai/stable-diffusion-xl-base-1.0"]):
-            try:
-                from huggingface_hub import InferenceClient
-                client = InferenceClient(token=hf_tok)
-                pil_img = client.text_to_image(prompt_en, model=m_name, width=width, height=height)
-                import io
-                buf = io.BytesIO()
-                pil_img.save(buf, format="JPEG", quality=92)
-                img_bytes = buf.getvalue()
-                break
-            except Exception as e:
-                err_s = str(e)
-                code_err = "402" if "402" in err_s else ("429" if "429" in err_s else "Err")
-                errors.append(f"HF{idx_ep}({code_err})")
-
-    # 3. Tang 3: AI Horde (Mang GPU cong dong mien phi 100%, khong gioi han, khong loi 402)
+    # 2. Tang 2: AI Horde Sieu Toc (Khong ep model, GPU ranh nhan don ngay lap tuc)
     if not img_bytes:
         try:
             horde_url = f"{h}stablehorde" + ".net/api/v2/generate/async"
             horde_headers = {"apikey": "0000000000", "Content-Type": "application/json"}
-            # Chuan hoa kich thuoc boi so 64 cho AI Horde
-            w_h = max(512, (width // 64) * 64)
-            h_h = max(512, (height // 64) * 64)
+            # Chuan hoa 512x512 hoac ty le chuan boi so 64 de GPU cong dong ve trong 10-15s
+            w_h = 640 if width > height else (512 if width == height else 512)
+            h_h = 512 if width > height else (512 if width == height else 640)
             horde_payload = {
-                "prompt": prompt_en[:400],
-                "params": {"width": w_h, "height": h_h, "steps": 20, "cfg_scale": 7.0},
-                "models": ["AlbedoBase XL (SDXL)", "ICBINP - I Cant Believe Its Not Photography"],
+                "prompt": prompt_en[:350],
+                "params": {"width": w_h, "height": h_h, "steps": 18, "cfg_scale": 7.0, "sampler_name": "k_euler_a"},
                 "r2": True
             }
             r_post = requests.post(horde_url, headers=horde_headers, json=horde_payload, timeout=20)
@@ -175,7 +157,7 @@ def tai_anh_ai(prompt, width=768, height=768):
                 req_id = r_post.json().get("id")
                 check_url = f"{h}stablehorde" + f".net/api/v2/generate/check/{req_id}"
                 status_url = f"{h}stablehorde" + f".net/api/v2/generate/status/{req_id}"
-                for _ in range(18):
+                for _ in range(30):
                     time.sleep(3)
                     r_chk = requests.get(check_url, timeout=15).json()
                     if r_chk.get("done"):
@@ -192,6 +174,20 @@ def tai_anh_ai(prompt, width=768, height=768):
                 errors.append(f"Horde({r_post.status_code})")
         except Exception:
             errors.append("Horde_Err")
+
+    # 3. Tang 3: Pollinations (Model turbo/flux du phong cuoi cung)
+    if not img_bytes:
+        try:
+            import urllib.parse
+            q_enc = urllib.parse.quote(prompt_en[:250])
+            url_free = f"{h}image.pollinations" + f".ai/prompt/{q_enc}?width={width}&height={height}&model=turbo&seed={int(time.time())}"
+            resp = requests.get(url_free, timeout=45)
+            if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image") and len(resp.content) > 10000:
+                img_bytes = resp.content
+            else:
+                errors.append(f"Free({resp.status_code})")
+        except Exception:
+            errors.append("Free_Err")
 
     if not img_bytes:
         raise Exception(" | ".join(errors))
