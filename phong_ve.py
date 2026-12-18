@@ -297,21 +297,39 @@ def xu_ly_ve(bot, message, admin_id):
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "banner":
-            file_goc = tai_anh_ai("luxury modern commercial advertising background, golden bokeh, clean center space, no text", 896, 512)
+            parts_b = [p.strip() for p in noi_dung.split("|") if p.strip()]
+            ten_chinh = parts_b[0] if len(parts_b) > 0 else noi_dung.strip()
+            phu_de = parts_b[1] if len(parts_b) > 1 else "MUA 1 TANG 1"
+            p_banner = (
+                f"Vibrant commercial promotional advertising poster banner, bold 3D typography text '{ten_chinh}' and '{phu_de}', "
+                f"appetizing featured products and dynamic splashes, bright colorful summer studio lighting, professional graphic design layout, 8k"
+            )
+            file_goc = tai_anh_ai(p_banner, 896, 512)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 223, 0))
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "logo":
-            file_goc = tai_anh_ai("elegant cafe restaurant menu board or emblem background, dark luxury wood and gold border, clean center, no text", 640, 832)
+            parts_l = [p.strip() for p in noi_dung.split("|") if p.strip()]
+            brand_name = parts_l[0] if len(parts_l) > 0 else noi_dung.strip()
+            tagline = parts_l[1] if len(parts_l) > 1 else "PREMIUM QUALITY"
+            p_logo = (
+                f"Minimalist luxury vector emblem logo design on clean white background, elegant gold and dark brown icon symbol, "
+                f"clean modern serif typography '{brand_name}' and subtitle '{tagline}', flat vector branding, behance dribble style, 8k"
+            )
+            file_goc = tai_anh_ai(p_logo, 768, 768)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 215, 0), bat_dau_y=0.18)
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "danhthiep":
-            file_goc = tai_anh_ai("minimalist luxury dark blue and gold business card background texture, clean center, no text", 832, 480)
+            parts_d = [p.strip() for p in noi_dung.split("|") if p.strip()]
+            ten_spa = parts_d[0] if len(parts_d) > 0 else noi_dung.strip()
+            info_d = " - ".join(parts_d[1:]) if len(parts_d) > 1 else "LUXURY & ELEGANT"
+            p_card = (
+                f"Luxury textured cream paper business card mockup resting on natural stone table with soft botanical shadows and white flowers, "
+                f"elegant gold foil embossed typography '{ten_spa}' and '{info_d}', high-end brand identity photography, 8k"
+            )
+            file_goc = tai_anh_ai(p_card, 832, 480)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 215, 0))
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "postcard":
