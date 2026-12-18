@@ -224,7 +224,7 @@ def viet_content_ai(yeu_cau):
     try:
         import urllib.parse
         full_p = f"{system_prompt}\n\nYeu cau: {yeu_cau}"
-        url_txt = "https://pollinations.ai" + urllib.parse.quote(full_p[:1500])
+        url_txt = "https://text." + "pollinations.ai/" + urllib.parse.quote(full_p[:1500])
         r_txt = requests.get(url_txt, timeout=35)
         if r_txt.status_code == 200 and len(r_txt.text.strip()) > 20:
             return r_txt.text.strip()
