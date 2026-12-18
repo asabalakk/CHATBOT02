@@ -263,7 +263,7 @@ def viet_content_ai(yeu_cau):
     if hf_tok:
         for m_txt in ["Qwen/Qwen2.5-7B-Instruct", "meta-llama/Llama-3.2-3B-Instruct", "mistralai/Mistral-7B-Instruct-v0.3"]:
             try:
-                url_hf_t = "https://router.huggingface." + "co/v1/chat/completions"
+                url_hf_t = "https://huggingface.co"
                 headers_t = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
                 payload_t = {
                     "model": m_txt,
@@ -297,6 +297,14 @@ def viet_content_ai(yeu_cau):
         r_get = requests.get(f"https://pollinations.ai{q_txt}", timeout=30)
         if r_get.status_code == 200 and len(r_get.text.strip()) > 20:
             return r_get.text.strip()
+    except Exception:
+        pass
+    try:
+        import urllib.parse
+        q_txt = urllib.parse.quote(f"{system_prompt}\nYeu cau: {yeu_cau}")
+        r_free = requests.get(f"https://pollinations.ai{q_txt}", timeout=30)
+        if r_free.status_code == 200 and len(r_free.text.strip()) > 20:
+            return r_free.text.strip()
     except Exception:
         pass
     raise Exception("Chua ket noi duoc AI viet content. Vui long thu lai sau!")
