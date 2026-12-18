@@ -271,8 +271,8 @@ def viet_content_ai(yeu_cau):
             except Exception:
                 pass
 
-    # 3. Pollinations Text API (POST JSON chuan OpenAI - Mien phi 100%)
-    for pl_model in ["openai", "mistral", "searchgpt"]:
+    # 3. Pollinations Text API (Endpoint chuan OpenAI)
+    for pl_model in ["openai", "mistral", "llama"]:
         try:
             r_free = requests.post(
                 "https://pollinations.ai",
@@ -480,7 +480,7 @@ def xu_ly_content(bot, message, admin_id):
         bai_viet = viet_content_ai(noi_dung)
         if message.from_user.id == admin_id:
             bot.delete_message(message.chat.id, msg_cho.message_id)
-            return bot.send_message(message.chat.id, f"👑 *Bản Content gốc của Sếp - Miễn phí 0đ!*\n\n{bai_viet}", parse_mode="Markdown")
+            return bot.send_message(message.chat.id, f"👑 Bản Content gốc của Sếp - Miễn phí 0đ!\n\n{bai_viet}")
 
         ten_khach = message.from_user.first_name or "Khách"
         file_goc = f"content_{message.chat.id}_{message.message_id}.txt"
