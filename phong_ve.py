@@ -412,7 +412,7 @@ def xu_ly_ve(bot, message, admin_id):
             fid = None
             if message.reply_to_message and (message.reply_to_message.photo or message.reply_to_message.document):
                 fid = message.reply_to_message.photo[-1].file_id if message.reply_to_message.photo else message.reply_to_message.document.file_id
-            elif message.chat.id in last_user_media:
+            elif not mo_ta_ceo and message.chat.id in last_user_media:
                 fid = last_user_media[message.chat.id]
 
             av_tmp = None
