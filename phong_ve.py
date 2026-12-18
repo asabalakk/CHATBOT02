@@ -257,7 +257,7 @@ def viet_content_ai(yeu_cau):
                 live_models = [
                     m["name"].replace("models/", "")
                     for m in r_list.json().get("models", [])
-                    if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", "")
+                    if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", "") and not any(x in m.get("name", "") for x in ["lite", "tts", "image", "audio", "thinking"])
                 ]
                 if live_models:
                     models_to_try = live_models[:3]
@@ -269,7 +269,7 @@ def viet_content_ai(yeu_cau):
                 gm_url = f"https://{gm_host}/v1beta/models/{gm_model}:generateContent?key={g_key}"
                 r_gm = requests.post(
                     gm_url,
-                    json={"contents": [{"parts": [{"text": f"{system_prompt}\n\nYeu cau: {yeu_cau}"}]}]},
+                    json={"contents": [{"parts": [{"text": f"{system_prompt}\n\nYeu cau: {yeu_cau}"}]}], "generationConfig": {"maxOutputTokens": 2048, "temperature": 0.8}},
                     timeout=30
                 )
                 if r_gm.status_code == 200:
