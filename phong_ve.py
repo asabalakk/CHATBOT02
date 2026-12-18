@@ -220,14 +220,22 @@ def viet_content_ai(yeu_cau):
         except Exception:
             pass
 
-    # Du phong mien phi 100% qua Pollinations Text AI khi Cloudflare het han muc
+    # Du phong mien phi 100% qua Pollinations OpenAI-compatible POST API
     try:
-        import urllib.parse
-        full_p = f"{system_prompt}\n\nYeu cau: {yeu_cau}"
-        url_txt = "https://text." + "pollinations.ai/" + urllib.parse.quote(full_p[:1500])
-        r_txt = requests.get(url_txt, timeout=35)
-        if r_txt.status_code == 200 and len(r_txt.text.strip()) > 20:
-            return r_txt.text.strip()
+        url_txt = "https://text." + "pollinations.ai/openai"
+        payload_txt = {
+            "model": "openai",
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": yeu_cau}
+            ]
+        }
+        r_txt = requests.post(url_txt, json=payload_txt, timeout=35)
+        if r_txt.status_code == 200:
+            data_t = r_txt.json()
+            ans_t = data_t.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+            if ans_t:
+                return ans_t
     except Exception:
         pass
 
