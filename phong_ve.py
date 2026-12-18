@@ -455,3 +455,40 @@ def xu_ly_ve(bot, message, admin_id):
     finally:
         if file_preview and os.path.exists(file_preview):
             os.remove(file_preview)
+
+def xu_ly_content(bot, message, admin_id):
+    parts = message.text.split(maxsplit=1)
+    noi_dung = parts[1].strip() if len(parts) > 1 else ""
+    if not noi_dung:
+        return bot.reply_to(message, "⚠️ Nhập sản phẩm/ý tưởng muốn viết bài. VD: `/content Viết bài quảng cáo quán cafe mới khai trương`", parse_mode="Markdown")
+
+    msg_cho = bot.reply_to(message, "✍️ Đang khởi tạo ý tưởng và viết content chuyên nghiệp...")
+    file_goc = None
+    try:
+        bai_viet = viet_content_ai(noi_dung)
+        if message.from_user.id == admin_id:
+            bot.delete_message(message.chat.id, msg_cho.message_id)
+            return bot.send_message(message.chat.id, f"👑 *Bản Content gốc của Sếp - Miễn phí 0đ!*\n\n{bai_viet}", parse_mode="Markdown")
+
+        ten_khach = message.from_user.first_name or "Khách"
+        file_goc = f"content_{message.chat.id}_{message.message_id}.txt"
+        with open(file_goc, "w", encoding="utf-8") as f:
+            f.write(bai_viet)
+
+        don = phong_tien.tao_don_tu_dong(message.from_user.id, ten_khach, "content", noi_dung, file_goc=file_goc)
+        ban_xem_truoc = bai_viet[:180].strip() + "..."
+        bot.send_message(
+            message.chat.id,
+            f"✍️ *Bản xem trước CONTENT*\n"
+            f"🧾 Mã đơn: `{don['ma']}` | Phí: *{don['gia']:,}đ*\n\n"
+            f"_{ban_xem_truoc}_\n\n"
+            f"🔒 Quét mã QR bên dưới để nhận toàn bộ bài viết đầy đủ!",
+            parse_mode="Markdown"
+        )
+        qr_url = phong_tien.tao_link_qr(don["gia"], don["ma"])
+        bot.send_photo(message.chat.id, qr_url, caption=f"💳 Chuyển khoản *{don['gia']:,}đ* với nội dung: `THANH TOAN {don['ma']}`", parse_mode="Markdown")
+        bot.delete_message(message.chat.id, msg_cho.message_id)
+    except Exception as e:
+        bot.edit_message_text(f"❌ Lỗi viết content: {str(e)}", message.chat.id, msg_cho.message_id)
+        if file_goc and os.path.exists(file_goc):
+            os.remove(file_goc)
