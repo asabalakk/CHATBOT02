@@ -141,18 +141,14 @@ def tai_anh_ai(prompt, width=768, height=768):
 
     # 2. Tang 2: Hugging Face Inference Providers moi nhat (Dung HF_TOKEN)
     if not img_bytes and hf_tok:
-        hf_endpoints = [
-            f"{h}router.huggingface" + ".co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
-            f"{h}router.huggingface" + ".co/nscale/v1/images/generations",
-            f"{h}router.huggingface" + ".co/together/v1/images/generations"
+        hf_configs = [
+            (f"{h}router.huggingface" + ".co/hf-inference/models/black-forest-labs/FLUX.1-schnell", {"inputs": prompt_en}),
+            (f"{h}router.huggingface" + ".co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0", {"inputs": prompt_en}),
+            (f"{h}router.huggingface" + ".co/together/v1/images/generations", {"model": "black-forest-labs/FLUX.1-schnell-Free", "prompt": prompt_en})
         ]
-        for idx_ep, url_hf in enumerate(hf_endpoints):
+        for idx_ep, (url_hf, payload) in enumerate(hf_configs):
             try:
                 headers = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
-                if idx_ep == 0:
-                    payload = {"inputs": prompt_en, "parameters": {"num_inference_steps": 18, "guidance_scale": 7.5}}
-                else:
-                    payload = {"model": "black-forest-labs/FLUX.1-schnell", "prompt": prompt_en, "steps": 4}
                 resp = requests.post(url_hf, headers=headers, json=payload, timeout=45)
                 if resp.status_code == 200:
                     if resp.headers.get("content-type", "").startswith("image"):
@@ -172,17 +168,17 @@ def tai_anh_ai(prompt, width=768, height=768):
                                     break
                 else:
                     errors.append(f"HF{idx_ep}({resp.status_code})")
-            except Exception as e:
+            except Exception:
                 errors.append(f"HF{idx_ep}_Err")
 
-    # 3. Tang 3: Du phong mien phi 100% khong gioi han (De phong het quota ca ngay)
+    # 3. Tang 3: Du phong mien phi Pollinations (Bo nologo=true de khong bi loi 402)
     if not img_bytes:
         try:
             import urllib.parse
-            q_enc = urllib.parse.quote(prompt_en[:350])
-            url_free = f"{h}image.pollinations" + f".ai/prompt/{q_enc}?width={width}&height={height}&nologo=true&seed={int(time.time())}"
+            q_enc = urllib.parse.quote(prompt_en[:300])
+            url_free = f"{h}image.pollinations" + f".ai/prompt/{q_enc}?width={width}&height={height}&model=flux&seed={int(time.time())}"
             resp = requests.get(url_free, timeout=45)
-            if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image") and len(resp.content) > 15000:
+            if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image") and len(resp.content) > 10000:
                 img_bytes = resp.content
             else:
                 errors.append(f"Free({resp.status_code})")
