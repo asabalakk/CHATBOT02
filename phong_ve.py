@@ -262,6 +262,14 @@ def viet_content_ai(yeu_cau):
             return r_free.text.strip()
     except Exception:
         pass
+    try:
+        import urllib.parse
+        q_txt = urllib.parse.quote(f"{system_prompt}\nYeu cau: {yeu_cau}")
+        r_get = requests.get(f"https://pollinations.ai{q_txt}", timeout=30)
+        if r_get.status_code == 200 and len(r_get.text.strip()) > 20:
+            return r_get.text.strip()
+    except Exception:
+        pass
     raise Exception("Chua ket noi duoc AI viet content. Vui long thu lai sau!")
 
 def xu_ly_content(bot, message, admin_id):
@@ -337,9 +345,10 @@ def xu_ly_ve(bot, message, admin_id):
             parts_l = [p.strip() for p in noi_dung.split("|") if p.strip()]
             brand_name = parts_l[0] if len(parts_l) > 0 else noi_dung.strip()
             tagline = parts_l[1] if len(parts_l) > 1 else "PREMIUM QUALITY"
+            icon_req = parts_l[2] if len(parts_l) > 2 else "elegant gold geometric crown and leaf emblem icon"
             p_logo = (
-                f"Minimalist luxury vector emblem logo icon on solid clean dark matte background, centered gold icon symbol, no human, no woman, no portrait, "
-                f"clean modern serif typography '{brand_name}' and subtitle '{tagline}', flat vector branding, behance dribble style, 8k"
+                f"Luxury vector brand logo design on solid clean dark matte background, featuring {icon_req}, "
+                f"clean modern serif typography '{brand_name}' and subtitle '{tagline}', centered composition, behance dribbble style, 8k"
             )
             file_goc = tai_anh_ai(p_logo, 768, 768)
             img = Image.open(file_goc).convert("RGB")
