@@ -271,15 +271,27 @@ def viet_content_ai(yeu_cau):
             except Exception:
                 pass
 
-    # 3. Pollinations Text API (Mien phi 100%)
-    try:
-        q_txt = urllib.parse.quote(f"{system_prompt}\nYeu cau: {yeu_cau}")
-        u_pl = "https://text." + "pollinations.ai/" + q_txt
-        r_free = requests.get(u_pl, timeout=35)
-        if r_free.status_code == 200 and len(r_free.text.strip()) > 20:
-            return r_free.text.strip()
-    except Exception:
-        pass
+    # 3. Pollinations Text API (POST JSON chuan OpenAI - Mien phi 100%)
+    for pl_model in ["openai", "mistral", "searchgpt"]:
+        try:
+            r_free = requests.post(
+                "https://pollinations.ai",
+                json={
+                    "model": pl_model,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": yeu_cau}
+                    ]
+                },
+                timeout=40
+            )
+            if r_free.status_code == 200:
+                data_pl = r_free.json()
+                ans_pl = data_pl.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+                if len(ans_pl) > 20:
+                    return ans_pl
+        except Exception:
+            pass
 
     raise Exception("Chua ket noi duoc AI viet content. Vui long thu lai sau!")
 
