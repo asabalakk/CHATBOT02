@@ -279,3 +279,25 @@ if __name__ == "__main__":
     threading.Thread(target=run_web, daemon=True).start()
     print("🚀 Bot ANGEL_AI_KING V2 COMPLETE EDITION đang chạy...")
     bot.infinity_polling(skip_pending=True)
+import os
+import threading
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Bot is alive!"
+
+def run_web():
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
+
+if __name__ == "__main__":
+    # 1. Mở luồng chạy Web Server trước để Render nhận diện cổng ngay lập tức
+    threading.Thread(target=run_web, daemon=True).start()
+    
+    # 2. Sau đó mới chạy Bot Telegram ở luồng chính
+    print("🚀 Bot ANGEL_AI_KING V2 COMPLETE EDITION đang chạy...")
+    bot.infinity_polling() # (Hoặc hàm chạy bot tương ứng của bạn)
+
