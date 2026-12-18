@@ -1,3 +1,4 @@
+import random
 import io, requests
 import os
 import time
@@ -156,6 +157,14 @@ def tai_anh_ai(prompt, width=768, height=768):
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     hf_tok = os.environ.get("HF_TOKEN", "").strip()
 
+    _goc_chup = random.choice([
+        "cinematic wide shot, dramatic golden hour lighting",
+        "close-up portrait, soft studio rim lighting, shallow depth of field",
+        "dynamic low angle shot, epic volumetric lighting, vibrant atmosphere",
+        "artistic medium shot, ethereal glowing light, rich details",
+        "eye-level candid composition, natural daylight, ultra detailed"
+    ])
+    prompt_en = f"{prompt_en}, {_goc_chup}"
     img_bytes = None
     errors = []
     h = "https" + "://"
@@ -165,7 +174,7 @@ def tai_anh_ai(prompt, width=768, height=768):
         try:
             url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-2-klein-4b"
             headers = {"Authorization": f"Bearer {cf_tok}"}
-            form_data = {"prompt": (None, prompt_en), "width": (None, str(width)), "height": (None, str(height)), "steps": (None, "4")}
+            form_data = {"prompt": (None, prompt_en), "width": (None, str(width)), "height": (None, str(height)), "steps": (None, "4"), "seed": (None, str(random.randint(1, 99999999)))}
             resp = requests.post(url_cf, headers=headers, files=form_data, timeout=45)
             if resp.status_code == 200:
                 b64_img = resp.json().get("result", {}).get("image")
@@ -219,7 +228,7 @@ def tai_anh_ai(prompt, width=768, height=768):
         try:
             import urllib.parse
             q_enc = urllib.parse.quote(prompt_en[:250])
-            url_free = f"{h}image.pollinations" + f".ai/prompt/{q_enc}?width={width}&height={height}&model=turbo&seed={int(time.time())}"
+            url_free = f"{h}image.pollinations" + f".ai/prompt/{q_enc}?width={width}&height={height}&model=turbo&seed={random.randint(1, 99999999)}"
             resp = requests.get(url_free, timeout=45)
             if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image") and len(resp.content) > 10000:
                 img_bytes = resp.content
