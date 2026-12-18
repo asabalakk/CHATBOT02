@@ -42,14 +42,14 @@ def tao_ban_xem_truoc_chong_copy(img, ma_don):
     combined.thumbnail((720, 720))
     return combined
 
-def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.22):
+def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.24):
     draw = ImageDraw.Draw(img)
     w, h = img.size
     y_cursor = int(h * bat_dau_y)
     for idx, line in enumerate(lines):
-        size = max(22, w // (16 if idx == 0 else 25))
+        size = max(18, w // (24 if idx == 0 else 32))
         font = lay_font(size)
-        wrapped = textwrap.wrap(line.strip(), width=28)
+        wrapped = textwrap.wrap(line.strip(), width=32)
         for wline in wrapped:
             bbox = draw.textbbox((0, 0), wline, font=font)
             tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
@@ -78,6 +78,10 @@ def nang_cap_prompt(prompt_en):
     p = prompt_en.strip()
     p_low = p.lower()
     
+    # Bo qua loc thien su neu dang ve logo hoac nen sach
+    if "no human" in p_low or "logo" in p_low:
+        return p
+
     # 1. Thien su / Nhan vat than thoai co canh
     if any(w in p_low for w in ["angel", "thiên sứ", "thiên thần", "wing", "cánh"]):
         tu_nam = ["man", "boy", "male", "warrior", "king", "nam", "trai", "vua", "chiến binh"]
@@ -248,6 +252,16 @@ def viet_content_ai(yeu_cau):
             except Exception:
                 pass
 
+    try:
+        r_free = requests.post(
+            "https://pollinations.ai",
+            json={"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": yeu_cau}], "model": "openai"},
+            timeout=25
+        )
+        if r_free.status_code == 200 and len(r_free.text.strip()) > 20:
+            return r_free.text.strip()
+    except Exception:
+        pass
     raise Exception("Chua ket noi duoc AI viet content. Vui long thu lai sau!")
 
 def xu_ly_content(bot, message, admin_id):
@@ -309,14 +323,14 @@ def xu_ly_ve(bot, message, admin_id):
             parts_b = [p.strip() for p in noi_dung.split("|") if p.strip()]
             ten_chinh = parts_b[0] if len(parts_b) > 0 else noi_dung.strip()
             phu_de = parts_b[1] if len(parts_b) > 1 else "ƯU ĐÃI ĐẶC BIỆT"
-            chu_banner = f"{ten_chinh.upper()}\n{phu_de}"
+            dong_banner = [ten_chinh.upper(), phu_de]
             p_banner = (
                 "Vibrant commercial promotional advertising poster background, appetizing cafe drinks and sweet pastries with dynamic golden splashes, "
-                "bright studio lighting, clean center area for text, no text, no letters, no watermark, 8k"
+                "dark warm gradient center area for high text contrast, no text, no letters, no watermark, 8k"
             )
             file_goc = tai_anh_ai(p_banner, 896, 512)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(chu_banner, 26), mau_chu=(255, 255, 255))
+            img = ve_chu_can_giua(img, dong_banner, mau_chu=(255, 240, 180), bat_dau_y=0.28)
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "logo":
@@ -332,15 +346,16 @@ def xu_ly_ve(bot, message, admin_id):
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "danhthiep":
-            parts_d = [p.strip() for p in noi_dung.split("|") if p.strip()]
-            ten_spa = parts_d[0] if len(parts_d) > 0 else noi_dung.strip()
-            info_d = " - ".join(parts_d[1:]) if len(parts_d) > 1 else "LUXURY & ELEGANT"
+            dong_dt = [p.strip() for p in noi_dung.split("|") if p.strip()]
+            if dong_dt:
+                dong_dt[0] = dong_dt[0].upper()
             p_card = (
-                f"Luxury textured cream paper business card mockup resting on natural stone table with soft botanical shadows and white flowers, "
-                f"elegant gold foil embossed typography '{ten_spa}' and '{info_d}', high-end brand identity photography, 8k"
+                "Luxury dark marble and gold business card background template, subtle golden geometric border frame, "
+                "clean dark empty center space, no human, no text, no letters, 8k"
             )
             file_goc = tai_anh_ai(p_card, 832, 480)
             img = Image.open(file_goc).convert("RGB")
+            img = ve_chu_can_giua(img, dong_dt, mau_chu=(255, 225, 140), bat_dau_y=0.30)
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "postcard":
@@ -352,8 +367,10 @@ def xu_ly_ve(bot, message, admin_id):
         elif cmd == "menu":
             file_goc = tai_anh_ai("luxury minimalist cream and gold cafe menu paper frame background, soft botanical border, clean empty center space, no text, no letters", 768, 1024)
             img = Image.open(file_goc).convert("RGB")
-            noi_dung_menu = noi_dung.replace("|", "\n")
-            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung_menu, 28), mau_chu=(255, 245, 220))
+            dong_menu = [p.strip() for p in noi_dung.split("|") if p.strip()]
+            if dong_menu:
+                dong_menu[0] = f"★ {dong_menu[0].upper()} ★"
+            img = ve_chu_can_giua(img, dong_menu, mau_chu=(255, 248, 225), bat_dau_y=0.22)
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
 
