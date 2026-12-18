@@ -110,7 +110,7 @@ def nang_cap_prompt(prompt_en):
         "shallow depth of field, shot on DSLR 100mm macro lens, crisp sharp focus, 8k uhd masterpiece"
     )
 
-def tai_anh_ai(prompt, width=1024, height=1024):
+def tai_anh_ai(prompt, width=768, height=768):
     import base64
     prompt_en = nang_cap_prompt(dich_sang_tieng_anh(prompt))
     cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
@@ -125,8 +125,9 @@ def tai_anh_ai(prompt, width=1024, height=1024):
     if cf_acc and cf_tok:
         try:
             url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-2-klein-4b"
-            headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
-            resp = requests.post(url_cf, headers=headers, json={"prompt": prompt_en, "steps": 4}, timeout=45)
+            headers = {"Authorization": f"Bearer {cf_tok}"}
+            form_data = {"prompt": (None, prompt_en), "width": (None, str(width)), "height": (None, str(height)), "steps": (None, "4")}
+            resp = requests.post(url_cf, headers=headers, files=form_data, timeout=45)
             if resp.status_code == 200:
                 b64_img = resp.json().get("result", {}).get("image")
                 if b64_img:
