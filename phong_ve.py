@@ -142,9 +142,9 @@ def tai_anh_ai(prompt, width=768, height=768):
     # 2. Tang 2: Hugging Face Inference Providers moi nhat (Dung HF_TOKEN)
     if not img_bytes and hf_tok:
         hf_configs = [
-            (f"{h}router.huggingface" + ".co/hf-inference/models/black-forest-labs/FLUX.1-schnell", {"inputs": prompt_en}),
-            (f"{h}router.huggingface" + ".co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0", {"inputs": prompt_en}),
-            (f"{h}router.huggingface" + ".co/together/v1/images/generations", {"model": "black-forest-labs/FLUX.1-schnell-Free", "prompt": prompt_en})
+            (f"{h}router.huggingface" + ".co/nebius/v1/images/generations", {"model": "black-forest-labs/flux-schnell", "prompt": prompt_en, "width": width, "height": height}),
+            (f"{h}router.huggingface" + ".co/fal-ai/fal-ai/flux/schnell", {"prompt": prompt_en, "image_size": {"width": width, "height": height}}),
+            (f"{h}router.huggingface" + ".co/hf-inference/models/black-forest-labs/FLUX.1-dev", {"inputs": prompt_en})
         ]
         for idx_ep, (url_hf, payload) in enumerate(hf_configs):
             try:
