@@ -301,3 +301,17 @@ if __name__ == "__main__":
     print("🚀 Bot ANGEL_AI_KING V2 COMPLETE EDITION đang chạy...")
     bot.infinity_polling() # (Hoặc hàm chạy bot tương ứng của bạn)
 
+import time
+
+# Thêm đoạn này trước khi chạy bot để bản cũ kịp tắt hẳn
+time.sleep(5)
+bot.remove_webhook()
+
+while True:
+    try:
+        print("🚀 Bot ANGEL_AI_KING V2 COMPLETE EDITION đang kết nối Telegram...")
+        bot.infinity_polling(skip_pending=True, timeout=60, long_polling_timeout=60)
+    except Exception as e:
+        print(f"⚠️ Lỗi kết nối (đang thử lại sau 5s): {e}")
+        time.sleep(5)
+
