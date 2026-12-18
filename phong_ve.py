@@ -1,3 +1,4 @@
+import io, requests
 import os
 import time
 import textwrap
