@@ -1,7 +1,7 @@
 import os
 
 # ID Nhóm Telegram làm Kho Lưu Trữ Ảnh Vĩnh Viễn
-STORAGE_GROUP_ID = -1001234567890
+STORAGE_GROUP_ID = -5189433798
 
 # Bộ nhớ lưu cặp ten_anh -> Telegram file_id
 saved_images = {}
