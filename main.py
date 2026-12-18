@@ -41,7 +41,8 @@ def tao_ban_phim(user_id):
     kb.add(
         InlineKeyboardButton("🎨 Vẽ Ảnh AI", callback_data="btn_taoanh"),
         InlineKeyboardButton("🖼️ Tạo Banner", callback_data="btn_banner"),
-        InlineKeyboardButton("🏷️ Logo & Menu", callback_data="btn_logo"),
+        InlineKeyboardButton("🎨 Tạo Logo", callback_data="btn_logo"),
+        InlineKeyboardButton("📋 Tạo Menu", callback_data="btn_menu"),
         InlineKeyboardButton("💳 Danh Thiếp", callback_data="btn_danhthiep"),
         InlineKeyboardButton("💌 Postcard", callback_data="btn_postcard"),
         InlineKeyboardButton("✍️ Viết Content", callback_data="btn_content"),
