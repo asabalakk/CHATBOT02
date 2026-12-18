@@ -220,24 +220,28 @@ def viet_content_ai(yeu_cau):
         except Exception:
             pass
 
-    # Du phong mien phi 100% qua Pollinations OpenAI-compatible POST API
-    try:
-        url_txt = "https://text." + "pollinations.ai/openai"
-        payload_txt = {
-            "model": "openai",
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": yeu_cau}
-            ]
-        }
-        r_txt = requests.post(url_txt, json=payload_txt, timeout=35)
-        if r_txt.status_code == 200:
-            data_t = r_txt.json()
-            ans_t = data_t.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
-            if ans_t:
-                return ans_t
-    except Exception:
-        pass
+    # Du phong qua Hugging Face Router Chat API (Dung HF_TOKEN co san)
+    hf_tok = os.environ.get("HF_TOKEN", "").strip()
+    if hf_tok:
+        for m_txt in ["Qwen/Qwen2.5-7B-Instruct", "meta-llama/Llama-3.2-3B-Instruct", "mistralai/Mistral-7B-Instruct-v0.3"]:
+            try:
+                url_hf_t = "https://router.huggingface." + "co/v1/chat/completions"
+                headers_t = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
+                payload_t = {
+                    "model": m_txt,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": yeu_cau}
+                    ],
+                    "max_tokens": 600
+                }
+                r_t = requests.post(url_hf_t, headers=headers_t, json=payload_t, timeout=25)
+                if r_t.status_code == 200:
+                    ans_t = r_t.json().get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+                    if ans_t:
+                        return ans_t
+            except Exception:
+                pass
 
     raise Exception("Chua ket noi duoc AI viet content. Vui long thu lai sau!")
 
