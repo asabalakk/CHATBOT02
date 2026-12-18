@@ -139,51 +139,59 @@ def tai_anh_ai(prompt, width=768, height=768):
     else:
         errors.append("Chua cai CLOUDFLARE_ACCOUNT_ID/TOKEN")
 
-    # 2. Tang 2: Hugging Face Inference Providers moi nhat (Dung HF_TOKEN)
+    # 2. Tang 2: Hugging Face InferenceClient (Tu dong chon provider mien phi)
     if not img_bytes and hf_tok:
-        hf_configs = [
-            (f"{h}router.huggingface" + ".co/nebius/v1/images/generations", {"model": "black-forest-labs/flux-schnell", "prompt": prompt_en, "width": width, "height": height}),
-            (f"{h}router.huggingface" + ".co/fal-ai/fal-ai/flux/schnell", {"prompt": prompt_en, "image_size": {"width": width, "height": height}}),
-            (f"{h}router.huggingface" + ".co/hf-inference/models/black-forest-labs/FLUX.1-dev", {"inputs": prompt_en})
-        ]
-        for idx_ep, (url_hf, payload) in enumerate(hf_configs):
+        for idx_ep, m_name in enumerate(["black-forest-labs/FLUX.1-schnell", "stabilityai/stable-diffusion-xl-base-1.0"]):
             try:
-                headers = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
-                resp = requests.post(url_hf, headers=headers, json=payload, timeout=45)
-                if resp.status_code == 200:
-                    if resp.headers.get("content-type", "").startswith("image"):
-                        img_bytes = resp.content
-                        break
-                    else:
-                        data_j = resp.json()
-                        if "data" in data_j and len(data_j["data"]) > 0:
-                            item = data_j["data"][0]
-                            if "b64_json" in item:
-                                img_bytes = base64.b64decode(item["b64_json"])
-                                break
-                            elif "url" in item:
-                                img_r = requests.get(item["url"], timeout=30)
-                                if img_r.status_code == 200:
-                                    img_bytes = img_r.content
-                                    break
-                else:
-                    errors.append(f"HF{idx_ep}({resp.status_code})")
-            except Exception:
-                errors.append(f"HF{idx_ep}_Err")
+                from huggingface_hub import InferenceClient
+                client = InferenceClient(token=hf_tok)
+                pil_img = client.text_to_image(prompt_en, model=m_name, width=width, height=height)
+                import io
+                buf = io.BytesIO()
+                pil_img.save(buf, format="JPEG", quality=92)
+                img_bytes = buf.getvalue()
+                break
+            except Exception as e:
+                err_s = str(e)
+                code_err = "402" if "402" in err_s else ("429" if "429" in err_s else "Err")
+                errors.append(f"HF{idx_ep}({code_err})")
 
-    # 3. Tang 3: Du phong mien phi Pollinations (Bo nologo=true de khong bi loi 402)
+    # 3. Tang 3: AI Horde (Mang GPU cong dong mien phi 100%, khong gioi han, khong loi 402)
     if not img_bytes:
         try:
-            import urllib.parse
-            q_enc = urllib.parse.quote(prompt_en[:300])
-            url_free = f"{h}image.pollinations" + f".ai/prompt/{q_enc}?width={width}&height={height}&model=flux&seed={int(time.time())}"
-            resp = requests.get(url_free, timeout=45)
-            if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image") and len(resp.content) > 10000:
-                img_bytes = resp.content
+            horde_url = f"{h}stablehorde" + ".net/api/v2/generate/async"
+            horde_headers = {"apikey": "0000000000", "Content-Type": "application/json"}
+            # Chuan hoa kich thuoc boi so 64 cho AI Horde
+            w_h = max(512, (width // 64) * 64)
+            h_h = max(512, (height // 64) * 64)
+            horde_payload = {
+                "prompt": prompt_en[:400],
+                "params": {"width": w_h, "height": h_h, "steps": 20, "cfg_scale": 7.0},
+                "models": ["AlbedoBase XL (SDXL)", "ICBINP - I Cant Believe Its Not Photography"],
+                "r2": True
+            }
+            r_post = requests.post(horde_url, headers=horde_headers, json=horde_payload, timeout=20)
+            if r_post.status_code == 202:
+                req_id = r_post.json().get("id")
+                check_url = f"{h}stablehorde" + f".net/api/v2/generate/check/{req_id}"
+                status_url = f"{h}stablehorde" + f".net/api/v2/generate/status/{req_id}"
+                for _ in range(18):
+                    time.sleep(3)
+                    r_chk = requests.get(check_url, timeout=15).json()
+                    if r_chk.get("done"):
+                        r_st = requests.get(status_url, timeout=15).json()
+                        gens = r_st.get("generations", [])
+                        if gens and gens[0].get("img"):
+                            img_r = requests.get(gens[0]["img"], timeout=30)
+                            if img_r.status_code == 200:
+                                img_bytes = img_r.content
+                        break
+                if not img_bytes:
+                    errors.append("Horde(Timeout)")
             else:
-                errors.append(f"Free({resp.status_code})")
+                errors.append(f"Horde({r_post.status_code})")
         except Exception:
-            errors.append("Free_Err")
+            errors.append("Horde_Err")
 
     if not img_bytes:
         raise Exception(" | ".join(errors))
