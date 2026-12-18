@@ -202,7 +202,7 @@ def tai_anh_ai(prompt, width=768, height=768):
                         r_st = requests.get(status_url, timeout=15).json()
                         gens = r_st.get("generations", [])
                         if gens and gens[0].get("img"):
-                            img_r = requests.get(gens[0]["img"], timeout=60)
+                            img_r = requests.get(gens[0]["img"], timeout=90)
                             if img_r.status_code == 200:
                                 img_bytes = img_r.content
                         break
@@ -250,14 +250,14 @@ def viet_content_ai(yeu_cau):
     gm_host = "generativelanguage" + ".googleapis.com"
     gm_errors = []
     for g_key in gm_keys:
-        models_to_try = ["gemini-flash-latest", "gemini-3-flash-preview", "gemini-pro-latest"]
+        models_to_try = ["gemini-flash-latest", "gemini-3-flash-preview", "gemini-2.5-flash"]
         try:
             r_list = requests.get(f"https://{gm_host}/v1beta/models?key={g_key}", timeout=10)
             if r_list.status_code == 200:
                 live_models = [
                     m["name"].replace("models/", "")
                     for m in r_list.json().get("models", [])
-                    if "generateContent" in m.get("supportedGenerationMethods", []) and ("flash" in m.get("name", "") or "pro" in m.get("name", "")) and not any(x in m.get("name", "") for x in ["lite", "tts", "image", "audio", "thinking", "exp", "001", "002", "2.0", "1.5", "embedding"])
+                    if "generateContent" in m.get("supportedGenerationMethods", []) and ("flash" in m.get("name", "") ) and not any(x in m.get("name", "") for x in ["lite", "tts", "image", "audio", "thinking", "exp", "001", "002", "2.0", "1.5", "embedding"])
                 ]
                 if live_models:
                     models_to_try = live_models[:3]
@@ -270,7 +270,7 @@ def viet_content_ai(yeu_cau):
                 r_gm = requests.post(
                     gm_url,
                     json={"contents": [{"parts": [{"text": f"{system_prompt}\n\nYeu cau: {yeu_cau}"}]}], "generationConfig": {"maxOutputTokens": 2048, "temperature": 0.8}},
-                    timeout=60
+                    timeout=90
                 )
                 if r_gm.status_code == 200:
                     ans_gm = r_gm.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
@@ -295,7 +295,7 @@ def viet_content_ai(yeu_cau):
                         {"role": "user", "content": yeu_cau}
                     ]
                 },
-                timeout=60
+                timeout=90
             )
             if r_gq.status_code == 200:
                 ans_gq = r_gq.json()["choices"][0]["message"]["content"].strip()
@@ -310,7 +310,7 @@ def viet_content_ai(yeu_cau):
             u_cf = "https://api." + "https://cloudflare.com" + cf_acc + "/ai/run/@cf/meta/llama-3.1-8b-instruct"
             headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
             payload = {"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": yeu_cau}]}
-            resp = requests.post(u_cf, headers=headers, json=payload, timeout=60)
+            resp = requests.post(u_cf, headers=headers, json=payload, timeout=90)
             if resp.status_code == 200:
                 ans = resp.json().get("result", {}).get("response", "").strip()
                 if ans:
@@ -326,7 +326,7 @@ def viet_content_ai(yeu_cau):
                 u_hf = "https://router." + "huggingface.co/v1/chat/completions"
                 headers_t = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
                 payload_t = {"model": m_txt, "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": yeu_cau}]}
-                r_hf = requests.post(u_hf, headers=headers_t, json=payload_t, timeout=60)
+                r_hf = requests.post(u_hf, headers=headers_t, json=payload_t, timeout=90)
                 if r_hf.status_code == 200:
                     ans_hf = r_hf.json()["choices"][0]["message"]["content"].strip()
                     if ans_hf:
