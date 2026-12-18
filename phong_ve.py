@@ -236,21 +236,18 @@ def tai_anh_ai(prompt, width=768, height=768):
     return temp_file
 
 def viet_content_ai(yeu_cau):
+    import urllib.parse
     cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
-    system_prompt = "Bạn là chuyên gia marketing thực chiến tại Việt Nam. Hãy viết nội dung quảng cáo/bán hàng/kịch bản cực kỳ thu hút, có emoji sinh động và lời kêu gọi hành động chốt đơn bằng tiếng Việt."
+    system_prompt = "Ban la chuyen gia marketing thuc chien tai Viet Nam. Hay viet noi dung quang cao/ban hang/kich ban cuc ky thu hut, co emoji sinh dong va loi keu goi hanh dong chot don bang tieng Viet."
 
+    # 1. Nguon chinh: Cloudflare Workers AI
     if cf_acc and cf_tok:
         try:
-            url = f"https://https://api.cloudflare.com{cf_acc}/ai/run/@cf/meta/llama-3.1-8b-instruct"
+            url = f"https://cloudflare.com{cf_acc}/ai/run/@cf/meta/llama-3.1-8b-instruct"
             headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
-            payload = {
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": yeu_cau}
-                ]
-            }
-            resp = requests.post(url, headers=headers, json=payload, timeout=35)
+            payload = {"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": yeu_cau}]}
+            resp = requests.post(url, headers=headers, json=payload, timeout=30)
             if resp.status_code == 200:
                 ans = resp.json().get("result", {}).get("response", "").strip()
                 if ans:
@@ -258,87 +255,32 @@ def viet_content_ai(yeu_cau):
         except Exception:
             pass
 
-    # Du phong qua Hugging Face Router Chat API (Dung HF_TOKEN co san)
+    # 2. Nguon du phong 1: Hugging Face Router (Qwen2.5 / Llama)
     hf_tok = os.environ.get("HF_TOKEN", "").strip()
     if hf_tok:
-        for m_txt in ["Qwen/Qwen2.5-7B-Instruct", "meta-llama/Llama-3.2-3B-Instruct", "mistralai/Mistral-7B-Instruct-v0.3"]:
+        for m_txt in ["Qwen/Qwen2.5-7B-Instruct", "meta-llama/Llama-3.2-3B-Instruct"]:
             try:
-                url_hf_t = "https://huggingface.co"
+                url_hf = "https://huggingface.co"
                 headers_t = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
-                payload_t = {
-                    "model": m_txt,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": yeu_cau}
-                    ],
-                    "max_tokens": 600
-                }
-                r_t = requests.post(url_hf_t, headers=headers_t, json=payload_t, timeout=25)
-                if r_t.status_code == 200:
-                    ans_t = r_t.json().get("choices", [{}])[0].get("message", {}).get("content", "").strip()
-                    if ans_t:
-                        return ans_t
+                payload_t = {"model": m_txt, "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": yeu_cau}]}
+                r_hf = requests.post(url_hf, headers=headers_t, json=payload_t, timeout=30)
+                if r_hf.status_code == 200:
+                    ans_hf = r_hf.json()["choices"][0]["message"]["content"].strip()
+                    if ans_hf:
+                        return ans_hf
             except Exception:
                 pass
 
+    # 3. Nguon du phong 2: Pollinations Text API (Mien phi 100%, khong can key)
     try:
-        r_free = requests.post(
-            "https://pollinations.ai",
-            json={"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": yeu_cau}], "model": "openai"},
-            timeout=25
-        )
+        q_txt = urllib.parse.quote(f"{system_prompt}\nYeu cau: {yeu_cau}")
+        r_free = requests.get(f"https://pollinations.ai{q_txt}", timeout=35)
         if r_free.status_code == 200 and len(r_free.text.strip()) > 20:
             return r_free.text.strip()
     except Exception:
         pass
-    try:
-        import urllib.parse
-        q_txt = urllib.parse.quote(f"{system_prompt}\nYeu cau: {yeu_cau}")
-        r_get = requests.get(f"https://pollinations.ai{q_txt}", timeout=30)
-        if r_get.status_code == 200 and len(r_get.text.strip()) > 20:
-            return r_get.text.strip()
-    except Exception:
-        pass
-    try:
-        import urllib.parse
-        q_txt = urllib.parse.quote(f"{system_prompt}\nYeu cau: {yeu_cau}")
-        r_free = requests.get(f"https://pollinations.ai{q_txt}", timeout=30)
-        if r_free.status_code == 200 and len(r_free.text.strip()) > 20:
-            return r_free.text.strip()
-    except Exception:
-        pass
+
     raise Exception("Chua ket noi duoc AI viet content. Vui long thu lai sau!")
-
-def xu_ly_content(bot, message, admin_id):
-    parts = message.text.split(maxsplit=1)
-    noi_dung = parts[1].strip() if len(parts) > 1 else ""
-    if not noi_dung:
-        return bot.reply_to(message, "✍️ Nhập sản phẩm/ý tưởng cần viết bài. VD: `/content Bài bán trà sữa giảm 50% khai trương`", parse_mode="Markdown")
-
-    msg_cho = bot.reply_to(message, "✍️ AI đang viết bài bán hàng chốt đơn, đợi 5 giây...")
-    try:
-        bai_viet = viet_content_ai(noi_dung)
-        ten_khach = message.from_user.first_name or "Khách"
-        if message.from_user.id == admin_id:
-            bot.edit_message_text(f"👑 *CONTENT CỦA SẾP (Miễn phí):*\n\n{bai_viet}", message.chat.id, msg_cho.message_id, parse_mode="Markdown")
-        else:
-            don = phong_tien.tao_don_tu_dong(message.from_user.id, ten_khach, "content", noi_dung)
-            bot.edit_message_text(
-                f"✨ *BÀI VIẾT HOÀN THÀNH (Đơn `{don['ma']}` - {don['gia']:,}đ):*\n\n{bai_viet}\n\n"
-                f"💳 _Gõ `/donhang` để lấy mã QR thanh toán ủng hộ shop nhé!_",
-                message.chat.id, msg_cho.message_id, parse_mode="Markdown"
-            )
-    except Exception as e:
-        bot.edit_message_text(f"❌ Lỗi tạo content: {str(e)}", message.chat.id, msg_cho.message_id)
-
-def chuan_hoa_dong_chu(raw_text, max_chars=24):
-    import textwrap
-    lines = []
-    for part in raw_text.split("|"):
-        part = part.strip()
-        if part:
-            lines.extend(textwrap.wrap(part, width=max_chars))
-    return lines if lines else [raw_text.strip()]
 
 def xu_ly_ve(bot, message, admin_id):
     parts = message.text.split(maxsplit=1)
