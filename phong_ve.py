@@ -241,7 +241,7 @@ def viet_content_ai(yeu_cau):
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     system_prompt = "Ban la chuyen gia marketing thuc chien tai Viet Nam. Hay viet noi dung quang cao/ban hang/kich ban cuc ky thu hut, co emoji sinh dong va loi keu goi hanh dong chot don bang tieng Viet."
 
-    # 00. Gemini API (Xoay vong 3 Key + 2 Model)
+    # 00. Gemini API (Tu dong lay model moi nhat tu Key)
     gm_keys = [
         os.environ.get(k, "").strip()
         for k in ["GEMINI_API_KEY1", "GEMINI_API_KEY2", "GEMINI_API_KEY3", "GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"]
@@ -250,7 +250,21 @@ def viet_content_ai(yeu_cau):
     gm_host = "generativelanguage" + ".googleapis.com"
     gm_errors = []
     for g_key in gm_keys:
-        for gm_model in ["gemini-2.5-flash", "gemini-2.0-flash"]:
+        models_to_try = ["gemini-flash-latest", "gemini-2.5-flash-latest", "gemini-3-flash-preview"]
+        try:
+            r_list = requests.get(f"https://{gm_host}/v1beta/models?key={g_key}", timeout=10)
+            if r_list.status_code == 200:
+                live_models = [
+                    m["name"].replace("models/", "")
+                    for m in r_list.json().get("models", [])
+                    if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", "")
+                ]
+                if live_models:
+                    models_to_try = live_models[:3]
+        except Exception:
+            pass
+
+        for gm_model in models_to_try:
             try:
                 gm_url = f"https://{gm_host}/v1beta/models/{gm_model}:generateContent?key={g_key}"
                 r_gm = requests.post(
@@ -263,7 +277,7 @@ def viet_content_ai(yeu_cau):
                     if ans_gm:
                         return ans_gm
                 else:
-                    gm_errors.append(f"{gm_model}({r_gm.status_code}): {r_gm.text[:100]}")
+                    gm_errors.append(f"{gm_model}({r_gm.status_code}): {r_gm.text[:90]}")
             except Exception as ex_g:
                 gm_errors.append(str(ex_g)[:80])
 
