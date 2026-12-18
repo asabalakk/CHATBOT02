@@ -386,14 +386,26 @@ def xu_ly_ve(bot, message, admin_id):
         elif cmd == "danhthiep":
             dong_dt = [p.strip() for p in noi_dung.split("|") if p.strip()]
             mo_ta_ceo = dong_dt[3] if len(dong_dt) > 3 else ""
+            kieu_nen = dong_dt[4].lower() if len(dong_dt) > 4 else ""
             thong_tin_chu = dong_dt[:3]
             if thong_tin_chu:
                 thong_tin_chu[0] = thong_tin_chu[0].upper()
 
-            p_card = (
-                "Luxury dark marble and gold business card background template, subtle golden geometric border frame, "
-                "clean dark empty space, no human, no text, no letters, 8k"
-            )
+            mau_chu_dt = mau_chu_dt
+            if any(k in kieu_nen for k in ["trang", "spa", "hoa"]):
+                p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, clean bright empty center space, no human, no text, no letters, 8k"
+                mau_chu_dt = (95, 65, 20)
+            elif any(k in kieu_nen for k in ["xanh", "navy", "congnghe"]):
+                p_card = "Luxury deep navy blue and gold geometric business card background template, modern executive metallic frame, clean dark blue empty center space, no human, no text, no letters, 8k"
+                mau_chu_dt = (240, 248, 255)
+            elif any(k in kieu_nen for k in ["go", "cafe", "nau"]):
+                p_card = "Luxury dark walnut wood and warm gold line business card background template, clean dark brown empty center space, no human, no text, no letters, 8k"
+                mau_chu_dt = (255, 238, 195)
+            elif any(k in kieu_nen for k in ["do", "mayman", "tet"]):
+                p_card = "Luxury deep crimson red velvet and gold filigree business card background template, clean dark red empty center space, no human, no text, no letters, 8k"
+                mau_chu_dt = (255, 225, 130)
+            else:
+                p_card = "Luxury dark marble and gold business card background template, subtle golden geometric border frame, clean dark empty space, no human, no text, no letters, 8k"
             file_goc = tai_anh_ai(p_card, 832, 480)
             img = Image.open(file_goc).convert("RGB")
 
@@ -428,12 +440,12 @@ def xu_ly_ve(bot, message, admin_id):
                             tw, th = bb[2] - bb[0], bb[3] - bb[1]
                             x_right = int(w * 0.42) + (int(w * 0.50) - tw) // 2
                             draw.text((x_right + 2, y_cur + 2), wl, font=ft, fill=(0, 0, 0))
-                            draw.text((x_right, y_cur), wl, font=ft, fill=(255, 225, 140))
+                            draw.text((x_right, y_cur), wl, font=ft, fill=mau_chu_dt)
                             y_cur += th + 14
                 else:
-                    img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=(255, 225, 140), bat_dau_y=0.30)
+                    img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=mau_chu_dt, bat_dau_y=0.30)
             except Exception:
-                img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=(255, 225, 140), bat_dau_y=0.30)
+                img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=mau_chu_dt, bat_dau_y=0.30)
             finally:
                 if av_tmp and os.path.exists(av_tmp):
                     os.remove(av_tmp)
