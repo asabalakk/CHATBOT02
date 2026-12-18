@@ -246,7 +246,7 @@ def viet_content_ai(yeu_cau):
     if groq_key:
         try:
             r_gq = requests.post(
-                "https://https://groq.com/openai/v1/chat/completions",
+                "https://api.https://groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
                 json={
                     "model": "llama-3.3-70b-versatile",
