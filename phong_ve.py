@@ -308,13 +308,15 @@ def xu_ly_ve(bot, message, admin_id):
         elif cmd == "banner":
             parts_b = [p.strip() for p in noi_dung.split("|") if p.strip()]
             ten_chinh = parts_b[0] if len(parts_b) > 0 else noi_dung.strip()
-            phu_de = parts_b[1] if len(parts_b) > 1 else "MUA 1 TANG 1"
+            phu_de = parts_b[1] if len(parts_b) > 1 else "ƯU ĐÃI ĐẶC BIỆT"
+            chu_banner = f"{ten_chinh.upper()}\n{phu_de}"
             p_banner = (
-                f"Vibrant commercial promotional advertising poster banner, bold 3D typography text '{ten_chinh}' and '{phu_de}', "
-                f"appetizing featured products and dynamic splashes, bright colorful summer studio lighting, professional graphic design layout, 8k"
+                "Vibrant commercial promotional advertising poster background, appetizing cafe drinks and sweet pastries with dynamic golden splashes, "
+                "bright studio lighting, clean center area for text, no text, no letters, no watermark, 8k"
             )
             file_goc = tai_anh_ai(p_banner, 896, 512)
             img = Image.open(file_goc).convert("RGB")
+            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(chu_banner, 26), mau_chu=(255, 255, 255))
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "logo":
@@ -322,7 +324,7 @@ def xu_ly_ve(bot, message, admin_id):
             brand_name = parts_l[0] if len(parts_l) > 0 else noi_dung.strip()
             tagline = parts_l[1] if len(parts_l) > 1 else "PREMIUM QUALITY"
             p_logo = (
-                f"Minimalist luxury vector emblem logo design on clean white background, elegant gold and dark brown icon symbol, "
+                f"Minimalist luxury vector emblem logo icon on solid clean dark matte background, centered gold icon symbol, no human, no woman, no portrait, "
                 f"clean modern serif typography '{brand_name}' and subtitle '{tagline}', flat vector branding, behance dribble style, 8k"
             )
             file_goc = tai_anh_ai(p_logo, 768, 768)
@@ -345,6 +347,13 @@ def xu_ly_ve(bot, message, admin_id):
             file_goc = tai_anh_ai("artistic floral watercolor greeting card background, warm soft light, clean center, no text", 768, 768)
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 255, 255))
+            img = dong_dau_ban_quyen(img)
+            img.save(file_goc, quality=95)
+        elif cmd == "menu":
+            file_goc = tai_anh_ai("luxury minimalist cream and gold cafe menu paper frame background, soft botanical border, clean empty center space, no text, no letters", 768, 1024)
+            img = Image.open(file_goc).convert("RGB")
+            noi_dung_menu = noi_dung.replace("|", "\n")
+            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung_menu, 28), mau_chu=(255, 245, 220))
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
 

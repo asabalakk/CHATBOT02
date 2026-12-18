@@ -127,7 +127,7 @@ def xu_ly_nut_bam(call):
         "btn_banner": ("banner", "🖼️ Nhập nội dung Banner cách nhau dấu `|` (VD: `ANGEL CAFE | Giảm 50%`):"),
         "btn_logo": ("logo", "🏷️ Nhập Tên quán & Menu cách nhau dấu `|` (VD: `ANGEL CAFE | Cà Phê 20k - Trà Sữa 25k`):"),
         "btn_danhthiep": ("danhthiep", "💳 Nhập Danh Thiếp cách nhau dấu `|` (VD: `Sếp Thịnh | CEO Angel | 0909.888.999`):"),
-        "btn_postcard": ("postcard", "💌 Nhập lời chúc Postcard cách nhau dấu `|` (VD: `Chúc Mừng | Vạn Sự Như Ý`):"),
+        "btn_postcard": ("postcard", "menu", "💌 Nhập lời chúc Postcard cách nhau dấu `|` (VD: `Chúc Mừng | Vạn Sự Như Ý`):"),
         "btn_content": ("content", "✍️ Nhập sản phẩm/ý tưởng muốn viết bài quảng cáo hoặc kịch bản:"),
         "btn_matma": ("matma", "🔐 Nhập chữ muốn mã hóa 2x2 (hoặc dán mã cần giải vào đây):"),
         "btn_matma3": ("matma3", "🛡️ Nhập chữ muốn mã hóa VIP 3x3 (hoặc dán mã VIP cần giải vào đây):"),
@@ -194,7 +194,7 @@ def cmd_doikey(message):
     except ValueError:
         bot.reply_to(message, "❌ Chỉ nhập số nguyên.")
 
-@bot.message_handler(commands=["taoanh", "banner", "logo", "thucdon", "danhthiep", "postcard"])
+@bot.message_handler(commands=["taoanh", "banner", "logo", "thucdon", "danhthiep", "postcard", "menu"])
 def cmd_ve(message):
     if not kiem_tra_mo_cua(message):
         return
@@ -240,12 +240,12 @@ def xu_ly_nhap_lieu_sau_nut(message):
         return bot.reply_to(message, "👇 Sếp/bạn hãy chọn một dịch vụ bên dưới nhé:", reply_markup=tao_ban_phim(uid))
 
     noi_dung = message.text.strip()
-    if che_do in ("taoanh", "banner", "logo", "danhthiep", "postcard", "content", "matma", "matma3"):
+    if che_do in ("taoanh", "banner", "logo", "danhthiep", "postcard", "menu", "content", "matma", "matma3"):
         hop_le, canh_bao = phong_phapche.kiemtra_phapche_ok(noi_dung)
         if not hop_le:
             return bot.reply_to(message, canh_bao, parse_mode="Markdown")
 
-    if che_do in ("taoanh", "banner", "logo", "danhthiep", "postcard"):
+    if che_do in ("taoanh", "banner", "logo", "danhthiep", "postcard", "menu"):
         message.text = f"/{che_do} {noi_dung}"
         return phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
 
