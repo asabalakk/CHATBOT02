@@ -424,7 +424,7 @@ def xu_ly_ve(bot, message, admin_id):
                     with open(av_tmp, "wb") as fav:
                         fav.write(downloaded)
                 elif mo_ta_ceo:
-                    p_ceo = f"Portrait of {mo_ta_ceo}, confident luxury business executive CEO, studio lighting, sharp focus, clean background, 8k"
+                    p_ceo = f"Luxury centered emblem design of {mo_ta_ceo}, clean dark solid background, sharp vector aesthetic, centered composition, 8k"
                     av_tmp = tai_anh_ai(p_ceo, 512, 512)
 
                 if av_tmp and os.path.exists(av_tmp):
