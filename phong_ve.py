@@ -339,7 +339,22 @@ def viet_content_ai(yeu_cau):
         except Exception:
             pass
 
-    raise Exception("Chua ket noi duoc AI viet content. Vui long thu lai sau!")
+    loi_chi_tiet = []
+    gm_all = [os.environ.get(k, "").strip() for k in ["GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"]]
+    gm_valid = [k for k in gm_all if k]
+    if not gm_valid:
+        loi_chi_tiet.append("Chua tim thay bien GEMINI_API_KEY tren Render")
+    else:
+        try:
+            r_test = requests.post(
+                f"https://googleapis.com{gm_valid[0]}",
+                json={"contents": [{"parts": [{"text": "Hi"}]}]},
+                timeout=15
+            )
+            loi_chi_tiet.append(f"Gemini HTTP {r_test.status_code}: {r_test.text[:180]}")
+        except Exception as ex_gm:
+            loi_chi_tiet.append(f"Loi ket noi Gemini: {ex_gm}")
+    raise Exception(" | ".join(loi_chi_tiet))
 
 def xu_ly_ve(bot, message, admin_id):
     parts = message.text.split(maxsplit=1)
