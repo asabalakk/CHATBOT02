@@ -78,3 +78,51 @@ def xu_ly_tiet_kiem(bot, message, admin_id):
 
         ds = "\n".join([f"🔹 `/layanh {k}`" for k in saved_images.keys()])
         bot.reply_to(message, f"📂 **DANH SÁCH ẢNH TRONG PHÒNG TIẾT KIỆM:**\n\n{ds}", parse_mode="Markdown")
+
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
+
+def mo_menu_kho_anh(bot, chat_id):
+    if not saved_images:
+        bot.send_message(
+            chat_id,
+            "📭 **Kho ảnh Phòng Tiết Kiệm đang trống!**\n\n💡 **Cách cất ảnh:** Sếp chỉ cần **Reply (Trả lời)** vào một bức ảnh bất kỳ rồi gõ `/luuanh ten_anh` (ví dụ: `/luuanh logo`).",
+            parse_mode="Markdown"
+        )
+        return
+
+    kb = InlineKeyboardMarkup(row_width=2)
+    nut_list = [InlineKeyboardButton(f"🖼 {k}", callback_data=f"layanh_{k}") for k in saved_images.keys()]
+    kb.add(*nut_list)
+    bot.send_message(
+        chat_id,
+        "📂 **KHO PHÒNG TIẾT KIỆM (MIỄN PHÍ 0Đ)**\n👇 Sếp chạm vào tên ảnh bên dưới để lấy ra dùng ngay:",
+        reply_markup=kb,
+        parse_mode="Markdown"
+    )
+
+def xu_ly_nut_tiet_kiem(bot, call):
+    data = call.data
+    chat_id = call.message.chat.id
+    if data == "btn_luuanh":
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            chat_id,
+            "💾 **HƯỚNG DẪN CẤT ẢNH VÀO KHO:**\n1️⃣ Tìm bức ảnh Sếp muốn lưu trên Telegram.\n2️⃣ Vuốt/nhấn **Reply (Trả lời)** vào bức ảnh đó.\n3️⃣ Gõ `/luuanh ten_anh` (ví dụ: `/luuanh logo` hoặc `/luuanh banner`).\n\n✅ Ảnh sẽ tự động cất vào Nhóm Kho vĩnh viễn!",
+            parse_mode="Markdown"
+        )
+    elif data == "btn_khoanh":
+        bot.answer_callback_query(call.id)
+        mo_menu_kho_anh(bot, chat_id)
+    elif data.startswith("layanh_"):
+        key_name = data.replace("layanh_", "", 1)
+        file_id = saved_images.get(key_name)
+        if not file_id:
+            bot.answer_callback_query(call.id, "❌ Không tìm thấy ảnh này trong RAM!", show_alert=True)
+            return
+        bot.answer_callback_query(call.id, f"♻️ Đang xuất ảnh {key_name}...")
+        bot.send_photo(
+            chat_id,
+            file_id,
+            caption=f"♻️ **Ảnh lấy từ Phòng Tiết Kiệm:** `{key_name}`\n💰 *Tiết kiệm 100% chi phí tạo mới!*",
+            parse_mode="Markdown"
+        )

@@ -57,7 +57,9 @@ def tao_ban_phim(user_id):
             InlineKeyboardButton("📊 Doanh Thu (Sếp)", callback_data="btn_doanhthu"),
             InlineKeyboardButton(nut_nghi, callback_data="btn_nghi"),
             InlineKeyboardButton("🔑 Đổi Khóa (Sếp)", callback_data="btn_doikhoa"),
-            InlineKeyboardButton("🔄 Sang Bot 1 (Sếp)", callback_data="btn_sangbot1")
+            InlineKeyboardButton("🔄 Sang Bot 1 (Sếp)", callback_data="btn_sangbot1"),
+            InlineKeyboardButton("💾 Lưu Ảnh (Sếp)", callback_data="btn_luuanh"),
+            InlineKeyboardButton("📂 Kho Ảnh 0đ (Sếp)", callback_data="btn_khoanh")
         )
     return kb
 
@@ -74,6 +76,10 @@ def menu(message):
     if message.from_user.id == ADMIN_ID:
         text += "\n\n🔐 _Đã mở khóa bảng điều khiển Admin của Sếp._"
     bot.reply_to(message, text, parse_mode="Markdown", reply_markup=tao_ban_phim(message.from_user.id))
+
+@bot.callback_query_handler(func=lambda call: call.data in ["btn_luuanh", "btn_khoanh"] or call.data.startswith("layanh_"))
+def cb_tiet_kiem(call):
+    phong_tietkiem.xu_ly_nut_tiet_kiem(bot, call)
 
 @bot.callback_query_handler(func=lambda call: True)
 def xu_ly_nut_bam(call):
