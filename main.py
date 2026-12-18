@@ -64,6 +64,12 @@ def tao_ban_phim(user_id):
         )
     return kb
 
+@bot.message_handler(content_types=["photo"])
+def nhan_anh_chan_dung(message):
+    if message.chat.type == "private":
+        phong_ve.last_user_media[message.chat.id] = message.photo[-1].file_id
+        bot.reply_to(message, "📸 **Đã nhận ảnh chân dung!**\n👉 Gõ `/danhthiep Tên Của Bạn | Chức Vụ | Số Điện Thoại` để ghép ngay ảnh này lên danh thiếp VIP nhé!", parse_mode="Markdown")
+
 @bot.message_handler(commands=["start", "help"])
 def menu(message):
     if not kiem_tra_mo_cua(message):

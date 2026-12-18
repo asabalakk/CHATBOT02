@@ -385,35 +385,42 @@ def xu_ly_ve(bot, message, admin_id):
             img.save(file_goc, quality=95)
         elif cmd == "danhthiep":
             dong_dt = [p.strip() for p in noi_dung.split("|") if p.strip()]
-            if dong_dt:
-                dong_dt[0] = dong_dt[0].upper()
+            mo_ta_ceo = dong_dt[3] if len(dong_dt) > 3 else ""
+            thong_tin_chu = dong_dt[:3]
+            if thong_tin_chu:
+                thong_tin_chu[0] = thong_tin_chu[0].upper()
+
             p_card = (
                 "Luxury dark marble and gold business card background template, subtle golden geometric border frame, "
                 "clean dark empty space, no human, no text, no letters, 8k"
             )
             file_goc = tai_anh_ai(p_card, 832, 480)
             img = Image.open(file_goc).convert("RGB")
-            
-            # Neu Reply vao 1 tam anh chan dung -> Ghep anh CEO ben trai, chu lech phai
-            av_tmp = None
+
             fid = None
             if message.reply_to_message and (message.reply_to_message.photo or message.reply_to_message.document):
                 fid = message.reply_to_message.photo[-1].file_id if message.reply_to_message.photo else message.reply_to_message.document.file_id
             elif message.chat.id in last_user_media:
                 fid = last_user_media[message.chat.id]
-            if fid:
-                try:
+
+            av_tmp = None
+            try:
+                if fid:
                     f_info = bot.get_file(fid)
                     downloaded = bot.download_file(f_info.file_path)
                     av_tmp = f"/tmp/av_{message.chat.id}.jpg"
                     with open(av_tmp, "wb") as fav:
                         fav.write(downloaded)
+                elif mo_ta_ceo:
+                    p_ceo = f"Portrait of {mo_ta_ceo}, confident luxury business executive CEO, studio lighting, sharp focus, clean background, 8k"
+                    av_tmp = tai_anh_ai(p_ceo, 512, 512)
+
+                if av_tmp and os.path.exists(av_tmp):
                     img = ghep_chan_dung_ceo(img, av_tmp)
-                    # Ve chu lech sang ben phai cho can doi voi anh CEO
                     draw = ImageDraw.Draw(img)
                     w, h = img.size
                     y_cur = int(h * 0.28)
-                    for idx, line in enumerate(dong_dt):
+                    for idx, line in enumerate(thong_tin_chu):
                         sz = max(18, w // (24 if idx == 0 else 34))
                         ft = lay_font(sz)
                         for wl in textwrap.wrap(line, width=22):
@@ -423,14 +430,14 @@ def xu_ly_ve(bot, message, admin_id):
                             draw.text((x_right + 2, y_cur + 2), wl, font=ft, fill=(0, 0, 0))
                             draw.text((x_right, y_cur), wl, font=ft, fill=(255, 225, 140))
                             y_cur += th + 14
-                except Exception:
-                    img = ve_chu_can_giua(img, dong_dt, mau_chu=(255, 225, 140), bat_dau_y=0.30)
-                finally:
-                    if av_tmp and os.path.exists(av_tmp):
-                        os.remove(av_tmp)
-            else:
-                img = ve_chu_can_giua(img, dong_dt, mau_chu=(255, 225, 140), bat_dau_y=0.30)
-            
+                else:
+                    img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=(255, 225, 140), bat_dau_y=0.30)
+            except Exception:
+                img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=(255, 225, 140), bat_dau_y=0.30)
+            finally:
+                if av_tmp and os.path.exists(av_tmp):
+                    os.remove(av_tmp)
+
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "postcard":
