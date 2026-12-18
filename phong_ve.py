@@ -124,9 +124,9 @@ def tai_anh_ai(prompt, width=1024, height=1024):
     # 1. Tang 1: Cloudflare Workers AI (Flux-1-Schnell)
     if cf_acc and cf_tok:
         try:
-            url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+            url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/bytedance/stable-diffusion-xl-lightning"
             headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
-            resp = requests.post(url_cf, headers=headers, json={"prompt": prompt_en, "steps": 8}, timeout=45)
+            resp = requests.post(url_cf, headers=headers, json={"prompt": prompt_en, "steps": 4}, timeout=45)
             if resp.status_code == 200:
                 b64_img = resp.json().get("result", {}).get("image")
                 if b64_img:
@@ -149,9 +149,9 @@ def tai_anh_ai(prompt, width=1024, height=1024):
             try:
                 headers = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
                 if idx_ep == 0:
-                    payload = {"inputs": prompt_en, "parameters": {"num_inference_steps": 28, "guidance_scale": 7.5}}
+                    payload = {"inputs": prompt_en, "parameters": {"num_inference_steps": 18, "guidance_scale": 7.5}}
                 else:
-                    payload = {"model": "black-forest-labs/FLUX.1-schnell", "prompt": prompt_en, "steps": 8}
+                    payload = {"model": "black-forest-labs/FLUX.1-schnell", "prompt": prompt_en, "steps": 4}
                 resp = requests.post(url_hf, headers=headers, json=payload, timeout=45)
                 if resp.status_code == 200:
                     if resp.headers.get("content-type", "").startswith("image"):
