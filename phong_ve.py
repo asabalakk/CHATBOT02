@@ -241,6 +241,24 @@ def viet_content_ai(yeu_cau):
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     system_prompt = "Ban la chuyen gia marketing thuc chien tai Viet Nam. Hay viet noi dung quang cao/ban hang/kich ban cuc ky thu hut, co emoji sinh dong va loi keu goi hanh dong chot don bang tieng Viet."
 
+    # 00. Gemini API (Google AI Studio)
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if gemini_key:
+        try:
+            gm_host = "generativelanguage" + ".googleapis.com"
+            gm_url = f"https://{gm_host}/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
+            r_gm = requests.post(
+                gm_url,
+                json={"contents": [{"parts": [{"text": f"{system_prompt}\n\nYeu cau: {yeu_cau}"}]}]},
+                timeout=30
+            )
+            if r_gm.status_code == 200:
+                ans_gm = r_gm.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if ans_gm:
+                    return ans_gm
+        except Exception:
+            pass
+
     # 0. Groq API (Mien phi, toc do cao)
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
