@@ -220,7 +220,18 @@ def viet_content_ai(yeu_cau):
         except Exception:
             pass
 
-    raise Exception("Chua ket noi duoc AI viet content. Kiem tra CLOUDFLARE_API_TOKEN!")
+    # Du phong mien phi 100% qua Pollinations Text AI khi Cloudflare het han muc
+    try:
+        import urllib.parse
+        full_p = f"{system_prompt}\n\nYeu cau: {yeu_cau}"
+        url_txt = "https://pollinations.ai" + urllib.parse.quote(full_p[:1500])
+        r_txt = requests.get(url_txt, timeout=35)
+        if r_txt.status_code == 200 and len(r_txt.text.strip()) > 20:
+            return r_txt.text.strip()
+    except Exception:
+        pass
+
+    raise Exception("Chua ket noi duoc AI viet content. Vui long thu lai sau!")
 
 def xu_ly_content(bot, message, admin_id):
     parts = message.text.split(maxsplit=1)
@@ -243,6 +254,15 @@ def xu_ly_content(bot, message, admin_id):
             )
     except Exception as e:
         bot.edit_message_text(f"❌ Lỗi tạo content: {str(e)}", message.chat.id, msg_cho.message_id)
+
+def chuan_hoa_dong_chu(raw_text, max_chars=24):
+    import textwrap
+    lines = []
+    for part in raw_text.split("|"):
+        part = part.strip()
+        if part:
+            lines.extend(textwrap.wrap(part, width=max_chars))
+    return lines if lines else [raw_text.strip()]
 
 def xu_ly_ve(bot, message, admin_id):
     parts = message.text.split(maxsplit=1)
@@ -271,25 +291,25 @@ def xu_ly_ve(bot, message, admin_id):
         elif cmd == "banner":
             file_goc = tai_anh_ai("luxury modern commercial advertising background, golden bokeh, clean center space, no text", 896, 512)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, noi_dung.split("|"), mau_chu=(255, 223, 0))
+            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 223, 0))
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "logo":
             file_goc = tai_anh_ai("elegant cafe restaurant menu board or emblem background, dark luxury wood and gold border, clean center, no text", 640, 832)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, noi_dung.split("|"), mau_chu=(255, 215, 0), bat_dau_y=0.18)
+            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 215, 0), bat_dau_y=0.18)
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "danhthiep":
             file_goc = tai_anh_ai("minimalist luxury dark blue and gold business card background texture, clean center, no text", 832, 480)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, noi_dung.split("|"), mau_chu=(255, 215, 0))
+            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 215, 0))
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "postcard":
             file_goc = tai_anh_ai("artistic floral watercolor greeting card background, warm soft light, clean center, no text", 768, 768)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, noi_dung.split("|"), mau_chu=(255, 255, 255))
+            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 255, 255))
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
 
