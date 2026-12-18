@@ -47,9 +47,9 @@ def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.24):
     w, h = img.size
     y_cursor = int(h * bat_dau_y)
     for idx, line in enumerate(lines):
-        size = max(18, w // (24 if idx == 0 else 32))
+        size = max(16, w // (28 if idx == 0 else 36))
         font = lay_font(size)
-        wrapped = textwrap.wrap(line.strip(), width=32)
+        wrapped = textwrap.wrap(line.strip(), width=26)
         for wline in wrapped:
             bbox = draw.textbbox((0, 0), wline, font=font)
             tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
