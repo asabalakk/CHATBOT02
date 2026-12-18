@@ -36,7 +36,7 @@ def tao_link_qr(so_tien, ma_don):
     noi_dung = urllib.parse.quote(f"THANH TOAN {ma_don}")
     ten = urllib.parse.quote(TEN_CHU_TK)
     h = "img.vietqr"
-    return f"https://{h}.io/image/{NGAN_HANG}-{SO_TAI_KHOAN}-compact2.png?amount={so_tien}&addInfo={noi_dung}&accountName={ten}"
+    return f"https://{h}.io/image/{NGAN_HANG}-{SO_TAI_KHOAN}-compact2.png?amount={so_tien}&addInfo={urllib.parse.quote(str(noi_dung))}&accountName={urllib.parse.quote(str(ten))}"
 
 def tao_don_tu_dong(user_id, ten_khach, loai_dv, mo_ta, file_goc=""):
     data = tai_du_lieu()
