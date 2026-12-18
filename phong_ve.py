@@ -244,9 +244,9 @@ def viet_content_ai(yeu_cau):
     # 00. Gemini API (Xoay vong nhieu Key)
     gm_keys = [
         os.environ.get("GEMINI_API_KEY", "").strip(),
-        os.environ.get("GEMINI_API_KEY_1", "").strip(),
-        os.environ.get("GEMINI_API_KEY_2", "").strip(),
-        os.environ.get("GEMINI_API_KEY_3", "").strip(),
+        os.environ.get("GEMINI_API_KEY1", "").strip(), os.environ.get("GEMINI_API_KEY_1", "").strip(),
+        os.environ.get("GEMINI_API_KEY2", "").strip(), os.environ.get("GEMINI_API_KEY_2", "").strip(),
+        os.environ.get("GEMINI_API_KEY3", "").strip(), os.environ.get("GEMINI_API_KEY_3", "").strip(),
     ]
     gm_host = "generativelanguage" + ".googleapis.com"
     for g_key in [k for k in gm_keys if k]:
