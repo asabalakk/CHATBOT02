@@ -124,7 +124,7 @@ def tai_anh_ai(prompt, width=1024, height=1024):
     # 1. Tang 1: Cloudflare Workers AI (Flux-1-Schnell)
     if cf_acc and cf_tok:
         try:
-            url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/bytedance/stable-diffusion-xl-lightning"
+            url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-2-klein-4b"
             headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
             resp = requests.post(url_cf, headers=headers, json={"prompt": prompt_en, "steps": 4}, timeout=45)
             if resp.status_code == 200:
