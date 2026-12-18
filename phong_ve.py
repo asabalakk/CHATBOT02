@@ -535,7 +535,7 @@ def xu_ly_ve(bot, message, admin_id):
                 parse_mode="Markdown"
             )
         qr_url = phong_tien.tao_link_qr(don["gia"], don["ma"])
-        bot.send_photo(message.chat.id, qr_url, caption=f"💳 Chuyển khoản *{don['gia']:,}đ* với nội dung: `THANH TOAN {don['ma']}`", parse_mode="Markdown")
+        bot.send_photo(message.chat.id, io.BytesIO(requests.get(qr_url, timeout=15).content), caption=f"💳 Chuyển khoản *{don['gia']:,}đ* với nội dung: `THANH TOAN {don['ma']}`", parse_mode="Markdown")
         bot.delete_message(message.chat.id, msg_cho.message_id)
 
     except Exception as e:
@@ -576,7 +576,7 @@ def xu_ly_content(bot, message, admin_id):
             parse_mode="Markdown"
         )
         qr_url = phong_tien.tao_link_qr(don["gia"], don["ma"])
-        bot.send_photo(message.chat.id, qr_url, caption=f"💳 Chuyển khoản *{don['gia']:,}đ* với nội dung: `THANH TOAN {don['ma']}`", parse_mode="Markdown")
+        bot.send_photo(message.chat.id, io.BytesIO(requests.get(qr_url, timeout=15).content), caption=f"💳 Chuyển khoản *{don['gia']:,}đ* với nội dung: `THANH TOAN {don['ma']}`", parse_mode="Markdown")
         bot.delete_message(message.chat.id, msg_cho.message_id)
     except Exception as e:
         bot.edit_message_text(f"❌ Lỗi viết content: {str(e)}", message.chat.id, msg_cho.message_id)
