@@ -260,30 +260,30 @@ def xu_ly_ve(bot, message, admin_id):
     file_preview = None
     try:
         if cmd == "taoanh":
-            file_goc = tai_anh_ai(f"{noi_dung}, high quality, 8k, masterpiece", 1024, 1024)
+            file_goc = tai_anh_ai(noi_dung, 768, 768)
             img = Image.open(file_goc).convert("RGB")
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "banner":
-            file_goc = tai_anh_ai("luxury modern commercial advertising background, golden bokeh, clean center space, no text", 1280, 720)
+            file_goc = tai_anh_ai("luxury modern commercial advertising background, golden bokeh, clean center space, no text", 896, 512)
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, noi_dung.split("|"), mau_chu=(255, 223, 0))
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "logo":
-            file_goc = tai_anh_ai("elegant cafe restaurant menu board or emblem background, dark luxury wood and gold border, clean center, no text", 900, 1200)
+            file_goc = tai_anh_ai("elegant cafe restaurant menu board or emblem background, dark luxury wood and gold border, clean center, no text", 640, 832)
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, noi_dung.split("|"), mau_chu=(255, 215, 0), bat_dau_y=0.18)
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "danhthiep":
-            file_goc = tai_anh_ai("minimalist luxury dark blue and gold business card background texture, clean center, no text", 1050, 600)
+            file_goc = tai_anh_ai("minimalist luxury dark blue and gold business card background texture, clean center, no text", 832, 480)
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, noi_dung.split("|"), mau_chu=(255, 215, 0))
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "postcard":
-            file_goc = tai_anh_ai("artistic floral watercolor greeting card background, warm soft light, clean center, no text", 1024, 1024)
+            file_goc = tai_anh_ai("artistic floral watercolor greeting card background, warm soft light, clean center, no text", 768, 768)
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, noi_dung.split("|"), mau_chu=(255, 255, 255))
             img = dong_dau_ban_quyen(img)
