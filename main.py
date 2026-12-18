@@ -6,6 +6,7 @@ import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 import phong_mahoa
 import phong_ve
+import phong_tietkiem
 import phong_tien
 
 TOKEN = os.environ.get("BOT_TOKEN", "CHUA_CAU_HINH_TOKEN")
@@ -190,9 +191,16 @@ def cmd_doikey(message):
 def cmd_ve(message):
     if not kiem_tra_mo_cua(message):
         return
+    txt_low = (message.text or "").lower()
+    if "4k" in txt_low or "8k" in txt_low:
+        bot.reply_to(message, "💡 **Mẹo Phòng Tiết Kiệm:** Ảnh 4K/8K tốn gấp 3 lần ảnh thường. Nếu Sếp chỉ đăng Facebook hoặc Story thì lần sau bỏ chữ 4K/8K đi cho đỡ tốn tiền mà Facebook vẫn nén như nhau nhé!", parse_mode="Markdown")
     if message.text.startswith("/thucdon"):
         message.text = message.text.replace("/thucdon", "/logo", 1)
     phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
+
+@bot.message_handler(commands=["luuanh", "layanh", "dsanh"])
+def cmd_tiet_kiem(message):
+    phong_tietkiem.xu_ly_tiet_kiem(bot, message, ADMIN_ID)
 
 @bot.message_handler(commands=["content"])
 def cmd_content(message):
