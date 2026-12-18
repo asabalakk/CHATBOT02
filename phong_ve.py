@@ -241,13 +241,13 @@ def viet_content_ai(yeu_cau):
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     system_prompt = "Ban la chuyen gia marketing thuc chien tai Viet Nam. Hay viet noi dung quang cao/ban hang/kich ban cuc ky thu hut, co emoji sinh dong va loi keu goi hanh dong chot don bang tieng Viet."
 
-    # 1. Nguon chinh: Cloudflare Workers AI
+    # 1. Cloudflare Workers AI
     if cf_acc and cf_tok:
         try:
-            url = f"https://cloudflare.com{cf_acc}/ai/run/@cf/meta/llama-3.1-8b-instruct"
+            u_cf = "https://api." + "https://cloudflare.com" + cf_acc + "/ai/run/@cf/meta/llama-3.1-8b-instruct"
             headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
             payload = {"messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": yeu_cau}]}
-            resp = requests.post(url, headers=headers, json=payload, timeout=30)
+            resp = requests.post(u_cf, headers=headers, json=payload, timeout=30)
             if resp.status_code == 200:
                 ans = resp.json().get("result", {}).get("response", "").strip()
                 if ans:
@@ -255,15 +255,15 @@ def viet_content_ai(yeu_cau):
         except Exception:
             pass
 
-    # 2. Nguon du phong 1: Hugging Face Router (Qwen2.5 / Llama)
+    # 2. Hugging Face Router
     hf_tok = os.environ.get("HF_TOKEN", "").strip()
     if hf_tok:
         for m_txt in ["Qwen/Qwen2.5-7B-Instruct", "meta-llama/Llama-3.2-3B-Instruct"]:
             try:
-                url_hf = "https://huggingface.co"
+                u_hf = "https://router." + "huggingface.co/v1/chat/completions"
                 headers_t = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
                 payload_t = {"model": m_txt, "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": yeu_cau}]}
-                r_hf = requests.post(url_hf, headers=headers_t, json=payload_t, timeout=30)
+                r_hf = requests.post(u_hf, headers=headers_t, json=payload_t, timeout=30)
                 if r_hf.status_code == 200:
                     ans_hf = r_hf.json()["choices"][0]["message"]["content"].strip()
                     if ans_hf:
@@ -271,10 +271,11 @@ def viet_content_ai(yeu_cau):
             except Exception:
                 pass
 
-    # 3. Nguon du phong 2: Pollinations Text API (Mien phi 100%, khong can key)
+    # 3. Pollinations Text API (Mien phi 100%)
     try:
         q_txt = urllib.parse.quote(f"{system_prompt}\nYeu cau: {yeu_cau}")
-        r_free = requests.get(f"https://pollinations.ai{q_txt}", timeout=35)
+        u_pl = "https://text." + "pollinations.ai/" + q_txt
+        r_free = requests.get(u_pl, timeout=35)
         if r_free.status_code == 200 and len(r_free.text.strip()) > 20:
             return r_free.text.strip()
     except Exception:
