@@ -391,7 +391,7 @@ def xu_ly_ve(bot, message, admin_id):
             if thong_tin_chu:
                 thong_tin_chu[0] = thong_tin_chu[0].upper()
 
-            mau_chu_dt = mau_chu_dt
+            mau_chu_dt = (255, 225, 140)
             if any(k in kieu_nen for k in ["trang", "spa", "hoa"]):
                 p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, clean bright empty center space, no human, no text, no letters, 8k"
                 mau_chu_dt = (95, 65, 20)
