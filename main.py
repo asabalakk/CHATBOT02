@@ -13,6 +13,45 @@ TOKEN = os.environ.get("BOT_TOKEN", "CHUA_CAU_HINH_TOKEN")
 ADMIN_ID = 8824477170
 
 bot = telebot.TeleBot(TOKEN)
+import re
+import html
+
+def lam_dep_text(text):
+    if not isinstance(text, str):
+        return text
+    text = html.escape(text)
+    text = re.sub(r'^#{1,6}\s*(.+)$', r'<b>\1</b>', text, flags=re.MULTILINE)
+    text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', text)
+    text = re.sub(r'(?<!\*)\*([^*\n]+?)\*(?!\*)', r'<i>\1</i>', text)
+    text = re.sub(r'`([^`\n]+?)`', r'<code>\1</code>', text)
+    return text
+
+_orig_send = bot.send_message
+def _safe_send(chat_id, text, *args, **kwargs):
+    if kwargs.get("parse_mode") == "Markdown":
+        kwargs["parse_mode"] = "HTML"
+        text = lam_dep_text(text)
+    try:
+        return _orig_send(chat_id, text, *args, **kwargs)
+    except Exception:
+        kwargs.pop("parse_mode", None)
+        clean_plain = re.sub(r'<[^>]+>', '', str(text))
+        return _orig_send(chat_id, html.unescape(clean_plain), *args, **kwargs)
+bot.send_message = _safe_send
+
+_orig_reply = bot.reply_to
+def _safe_reply(message, text, *args, **kwargs):
+    if kwargs.get("parse_mode") == "Markdown":
+        kwargs["parse_mode"] = "HTML"
+        text = lam_dep_text(text)
+    try:
+        return _orig_reply(message, text, *args, **kwargs)
+    except Exception:
+        kwargs.pop("parse_mode", None)
+        clean_plain = re.sub(r'<[^>]+>', '', str(text))
+        return _orig_reply(message, html.unescape(clean_plain), *args, **kwargs)
+bot.reply_to = _safe_reply
+
 app = Flask(__name__)
 
 TRANG_THAI_USER = {}
@@ -314,4 +353,3 @@ while True:
     except Exception as e:
         print(f"⚠️ Lỗi kết nối (đang thử lại sau 5s): {e}")
         time.sleep(5)
-
