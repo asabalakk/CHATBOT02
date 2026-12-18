@@ -42,6 +42,33 @@ def tao_ban_xem_truoc_chong_copy(img, ma_don):
     combined.thumbnail((720, 720))
     return combined
 
+from PIL import ImageOps
+
+def ghep_chan_dung_ceo(bg_img, avatar_path):
+    w, h = bg_img.size
+    size_av = int(h * 0.56)
+    av = Image.open(avatar_path).convert("RGBA")
+    av = ImageOps.fit(av, (size_av, size_av), centering=(0.5, 0.35))
+    
+    # Tao mat na hinh tron
+    mask = Image.new("L", (size_av, size_av), 0)
+    d_mask = ImageDraw.Draw(mask)
+    d_mask.ellipse((0, 0, size_av, size_av), fill=255)
+    
+    # Ve vien vang kim quanh khung tron
+    border = 8
+    ring_size = size_av + border * 2
+    ring = Image.new("RGBA", (ring_size, ring_size), (0, 0, 0, 0))
+    d_ring = ImageDraw.Draw(ring)
+    d_ring.ellipse((0, 0, ring_size - 1, ring_size - 1), fill=(218, 175, 75, 255))
+    ring.paste(av, (border, border), mask)
+    
+    bg_rgba = bg_img.convert("RGBA")
+    pos_x = int(w * 0.08)
+    pos_y = (h - ring_size) // 2
+    bg_rgba.alpha_composite(ring, (pos_x, pos_y))
+    return bg_rgba.convert("RGB")
+
 def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.24):
     draw = ImageDraw.Draw(img)
     w, h = img.size
@@ -360,11 +387,44 @@ def xu_ly_ve(bot, message, admin_id):
                 dong_dt[0] = dong_dt[0].upper()
             p_card = (
                 "Luxury dark marble and gold business card background template, subtle golden geometric border frame, "
-                "clean dark empty center space, no human, no text, no letters, 8k"
+                "clean dark empty space, no human, no text, no letters, 8k"
             )
             file_goc = tai_anh_ai(p_card, 832, 480)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, dong_dt, mau_chu=(255, 225, 140), bat_dau_y=0.30)
+            
+            # Neu Reply vao 1 tam anh chan dung -> Ghep anh CEO ben trai, chu lech phai
+            av_tmp = None
+            if message.reply_to_message and (message.reply_to_message.photo or message.reply_to_message.document):
+                try:
+                    fid = message.reply_to_message.photo[-1].file_id if message.reply_to_message.photo else message.reply_to_message.document.file_id
+                    f_info = bot.get_file(fid)
+                    downloaded = bot.download_file(f_info.file_path)
+                    av_tmp = f"/tmp/av_{message.chat.id}.jpg"
+                    with open(av_tmp, "wb") as fav:
+                        fav.write(downloaded)
+                    img = ghep_chan_dung_ceo(img, av_tmp)
+                    # Ve chu lech sang ben phai cho can doi voi anh CEO
+                    draw = ImageDraw.Draw(img)
+                    w, h = img.size
+                    y_cur = int(h * 0.28)
+                    for idx, line in enumerate(dong_dt):
+                        sz = max(18, w // (24 if idx == 0 else 34))
+                        ft = lay_font(sz)
+                        for wl in textwrap.wrap(line, width=22):
+                            bb = draw.textbbox((0, 0), wl, font=ft)
+                            tw, th = bb[2] - bb[0], bb[3] - bb[1]
+                            x_right = int(w * 0.42) + (int(w * 0.50) - tw) // 2
+                            draw.text((x_right + 2, y_cur + 2), wl, font=ft, fill=(0, 0, 0))
+                            draw.text((x_right, y_cur), wl, font=ft, fill=(255, 225, 140))
+                            y_cur += th + 14
+                except Exception:
+                    img = ve_chu_can_giua(img, dong_dt, mau_chu=(255, 225, 140), bat_dau_y=0.30)
+                finally:
+                    if av_tmp and os.path.exists(av_tmp):
+                        os.remove(av_tmp)
+            else:
+                img = ve_chu_can_giua(img, dong_dt, mau_chu=(255, 225, 140), bat_dau_y=0.30)
+            
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "postcard":
