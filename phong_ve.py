@@ -44,6 +44,8 @@ def tao_ban_xem_truoc_chong_copy(img, ma_don):
 
 from PIL import ImageOps
 
+last_user_media = {}
+
 def ghep_chan_dung_ceo(bg_img, avatar_path):
     w, h = bg_img.size
     size_av = int(h * 0.56)
@@ -394,9 +396,13 @@ def xu_ly_ve(bot, message, admin_id):
             
             # Neu Reply vao 1 tam anh chan dung -> Ghep anh CEO ben trai, chu lech phai
             av_tmp = None
+            fid = None
             if message.reply_to_message and (message.reply_to_message.photo or message.reply_to_message.document):
+                fid = message.reply_to_message.photo[-1].file_id if message.reply_to_message.photo else message.reply_to_message.document.file_id
+            elif message.chat.id in last_user_media:
+                fid = last_user_media[message.chat.id]
+            if fid:
                 try:
-                    fid = message.reply_to_message.photo[-1].file_id if message.reply_to_message.photo else message.reply_to_message.document.file_id
                     f_info = bot.get_file(fid)
                     downloaded = bot.download_file(f_info.file_path)
                     av_tmp = f"/tmp/av_{message.chat.id}.jpg"
