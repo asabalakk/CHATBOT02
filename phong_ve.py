@@ -241,12 +241,17 @@ def viet_content_ai(yeu_cau):
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     system_prompt = "Ban la chuyen gia marketing thuc chien tai Viet Nam. Hay viet noi dung quang cao/ban hang/kich ban cuc ky thu hut, co emoji sinh dong va loi keu goi hanh dong chot don bang tieng Viet."
 
-    # 00. Gemini API (Google AI Studio)
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if gemini_key:
+    # 00. Gemini API (Xoay vong nhieu Key)
+    gm_keys = [
+        os.environ.get("GEMINI_API_KEY", "").strip(),
+        os.environ.get("GEMINI_API_KEY_1", "").strip(),
+        os.environ.get("GEMINI_API_KEY_2", "").strip(),
+        os.environ.get("GEMINI_API_KEY_3", "").strip(),
+    ]
+    gm_host = "generativelanguage" + ".googleapis.com"
+    for g_key in [k for k in gm_keys if k]:
         try:
-            gm_host = "generativelanguage" + ".googleapis.com"
-            gm_url = f"https://{gm_host}/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
+            gm_url = f"https://{gm_host}/v1beta/models/gemini-2.5-flash:generateContent?key={g_key}"
             r_gm = requests.post(
                 gm_url,
                 json={"contents": [{"parts": [{"text": f"{system_prompt}\n\nYeu cau: {yeu_cau}"}]}]},
