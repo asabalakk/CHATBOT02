@@ -110,6 +110,11 @@ def nang_cap_prompt(prompt_en):
         "shallow depth of field, shot on DSLR 100mm macro lens, crisp sharp focus, 8k uhd masterpiece"
     )
 
+    # Chot chan chong thua tay, thua ngon va tranh lap chu
+    anti_bug = ", strictly two arms, two hands, five fingers per hand, natural human anatomy, symmetrical wings, clean single title text, no extra limbs, no extra hands, no three arms, no mutated fingers, no duplicated text"
+    if "no extra limbs" not in prompt:
+        prompt = prompt + anti_bug
+
 def tai_anh_ai(prompt, width=768, height=768):
     import base64
     prompt_en = nang_cap_prompt(dich_sang_tieng_anh(prompt))
