@@ -241,6 +241,29 @@ def viet_content_ai(yeu_cau):
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     system_prompt = "Ban la chuyen gia marketing thuc chien tai Viet Nam. Hay viet noi dung quang cao/ban hang/kich ban cuc ky thu hut, co emoji sinh dong va loi keu goi hanh dong chot don bang tieng Viet."
 
+    # 0. Groq API (Mien phi, toc do cao)
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if groq_key:
+        try:
+            r_gq = requests.post(
+                "https://groq.com",
+                headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
+                json={
+                    "model": "llama-3.3-70b-versatile",
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": yeu_cau}
+                    ]
+                },
+                timeout=30
+            )
+            if r_gq.status_code == 200:
+                ans_gq = r_gq.json()["choices"][0]["message"]["content"].strip()
+                if ans_gq:
+                    return ans_gq
+        except Exception:
+            pass
+
     # 1. Cloudflare Workers AI
     if cf_acc and cf_tok:
         try:
