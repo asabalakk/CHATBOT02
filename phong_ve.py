@@ -451,19 +451,20 @@ def xu_ly_ve(bot, message, admin_id):
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "logo":
-            parts_l = [p.strip() for p in noi_dung.split("|") if p.strip()]
-            brand_name = parts_l[0] if len(parts_l) > 0 else noi_dung.strip()
-            tagline = parts_l[1] if len(parts_l) > 1 else "PREMIUM QUALITY"
-            icon_req = parts_l[2] if len(parts_l) > 2 else "elegant gold geometric crown and leaf emblem icon"
-            p_logo = (
-                f"Luxury vector brand logo design on solid clean dark matte background, featuring {icon_req}, "
-                f"clean modern serif typography '{brand_name}' and subtitle '{tagline}', centered composition, behance dribbble style, 8k"
-            )
-            file_goc = tai_anh_ai(p_logo, 768, 768)
-            img = Image.open(file_goc).convert("RGB")
-            img = dong_dau_ban_quyen(img)
-            img.save(file_goc, quality=95)
-        elif cmd == "danhthiep":
+        parts_l = [p.strip() for p in noi_dung.split("|") if p.strip()]
+        brand_name = parts_l[0] if len(parts_l) > 0 else noi_dung.strip()
+        tagline = parts_l[1] if len(parts_l) > 1 else "THƯƠNG HIỆU UY TÍN"
+        icon_raw = parts_l[2] if len(parts_l) > 2 else "biểu tượng vương miện và lá vàng sang trọng"
+        try: icon_en = dich_sang_anh(icon_raw)
+        except Exception: icon_en = icon_raw
+        p_logo = f"Luxury minimalist vector brand emblem icon of {icon_en}, positioned in top third (upper 35% of frame) on solid clean dark matte background, wide empty dark space at the bottom half for text, no text, no letters, no words, no watermark, behance dribbble style, 8k"
+        file_goc = tai_anh_ai(p_logo, 768, 768)
+        img = Image.open(file_goc).convert("RGB")
+        dong_logo = [brand_name.upper(), tagline]
+        img = ve_chu_can_giua(img, dong_logo, mau_chu=(255, 220, 130), bat_dau_y=0.73, kieu="logo")
+        img = dong_dau_ban_quyen(img)
+        img.save(file_goc, quality=95)
+    elif cmd == "danhthiep":
             dong_dt = [p.strip() for p in noi_dung.split("|") if p.strip()]
             mo_ta_ceo = dong_dt[3] if len(dong_dt) > 3 else ""
             kieu_nen = dong_dt[4].lower() if len(dong_dt) > 4 else ""
