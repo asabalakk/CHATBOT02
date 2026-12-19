@@ -164,7 +164,19 @@ def tai_anh_ai(prompt, width=768, height=768):
         "artistic medium shot, ethereal glowing light, rich details",
         "eye-level candid composition, natural daylight, ultra detailed"
     ])
-    prompt_en = f"{prompt_en}, {_goc_chup}, realistic product photography, accurate physical structure, single handle if mug or cup, natural proportions, clean design"
+    _boi_canh = random.choice([
+    "golden hour sunset light, floating clouds and warm sunbeams",
+    "enchanted moonlit starry night sky, glowing silver mist",
+    "luxury marble palace balcony overlooking lush misty mountains",
+    "ethereal crystal waterfall sanctuary with soft volumetric rays",
+    "dramatic heavenly cathedral sunbeams, cinematic wide angle",
+    "serene cherry blossom garden at dawn, soft pastel bokeh",
+    "celestial golden clouds kingdom, dramatic rim lighting",
+    "ancient ruins overgrown with glowing white roses, moody twilight",
+    "grand royal staircase with floating golden particles, soft focus",
+    "mystical forest clearing with shimmering fireflies and light shafts"
+])
+    prompt_en = f"{prompt_en}, {_boi_canh}, {_goc_chup}, realistic product photography, accurate physical structure, single handle if mug or cup, natural proportions, clean design"
     img_bytes = None
     errors = []
     h = "https" + "://"
@@ -553,18 +565,36 @@ def xu_ly_ve(bot, message, admin_id):
             f"💰 Số tiền: *{don['gia']:,}đ*\n"
             f"📝 Nội dung: `THANH TOAN {don['ma']}`"
         )
-        qr_sent = False
+        qr_bio = None
         try:
-            r_qr = requests.get(qr_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
-            if r_qr.status_code == 200 and r_qr.headers.get("content-type", "").startswith("image/") and len(r_qr.content) > 500:
+            r_qr = requests.get(qr_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
+            if r_qr.status_code == 200 and len(r_qr.content) > 1000 and r_qr.content[:4] in (b"\x89PNG", b"\xff\xd8\xff\xe0", b"\xff\xd8\xff\xe1"):
                 qr_bio = io.BytesIO(r_qr.content)
-                qr_bio.name = f"qr_{don['ma']}.png"
-                bot.send_photo(message.chat.id, qr_bio, caption=qr_caption, parse_mode="Markdown")
-                qr_sent = True
         except Exception:
             pass
-        if not qr_sent:
-            bot.send_message(message.chat.id, qr_caption + f"\n\n🔗 [Bấm mở mã QR tại đây]({qr_url})", parse_mode="Markdown")
+        if qr_bio is None:
+            import qrcode
+            def _crc16(data_bytes):
+                crc = 0xFFFF
+                for b in data_bytes:
+                    crc ^= (b << 8)
+                    for _ in range(8):
+                        crc = ((crc << 1) ^ 0x1021) & 0xFFFF if (crc & 0x8000) else (crc << 1) & 0xFFFF
+                return f"{crc:04X}"
+            stk = str(phong_tien.SO_TAI_KHOAN)
+            amt = str(int(don["gia"]))
+            nd = f"THANH TOAN {don['ma']}"
+            b_info = f"000697042201{len(stk):02d}{stk}"
+            m_acc = f"0010A00000072701{len(b_info):02d}{b_info}0208QRIBFTTA"
+            add_f = f"08{len(nd):02d}{nd}"
+            raw_qr = f"00020101021238{len(m_acc):02d}{m_acc}530370454{len(amt):02d}{amt}5802VN62{len(add_f):02d}{add_f}6304"
+            vietqr_str = raw_qr + _crc16(raw_qr.encode("utf-8"))
+            qr_img = qrcode.make(vietqr_str)
+            qr_bio = io.BytesIO()
+            qr_img.save(qr_bio, format="PNG")
+            qr_bio.seek(0)
+        qr_bio.name = f"qr_{don['ma']}.png"
+        bot.send_photo(message.chat.id, qr_bio, caption=qr_caption, parse_mode="Markdown")
         bot.delete_message(message.chat.id, msg_cho.message_id)
 
     except Exception as e:
