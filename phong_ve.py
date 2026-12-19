@@ -164,7 +164,7 @@ def tai_anh_ai(prompt, width=768, height=768):
         "artistic medium shot, ethereal glowing light, rich details",
         "eye-level candid composition, natural daylight, ultra detailed"
     ])
-    prompt_en = f"{prompt_en}, {_goc_chup}"
+    prompt_en = f"{prompt_en}, {_goc_chup}, realistic product photography, accurate physical structure, single handle if mug or cup, natural proportions, clean design"
     img_bytes = None
     errors = []
     h = "https" + "://"
@@ -198,7 +198,7 @@ def tai_anh_ai(prompt, width=768, height=768):
             horde_payload = {
                 "prompt": prompt_en[:350],
                 "params": {"width": w_h, "height": h_h, "steps": 18, "cfg_scale": 7.0, "sampler_name": "k_euler_a"},
-                "r2": True
+                "r2": True, "negative_prompt": "two handles, double handles, extra parts, deformed, mutated, asymmetrical, distorted, blurry, bad anatomy, unrealistic"
             }
             r_post = requests.post(horde_url, headers=horde_headers, json=horde_payload, timeout=20)
             if r_post.status_code == 202:
