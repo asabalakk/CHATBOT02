@@ -12,9 +12,26 @@ FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 if not os.path.exists(FONT_PATH):
     FONT_PATH = "/data/data/com.termux/files/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"
 
-def lay_font(size):
+FONTS_MAP = {
+    "banner": os.path.join(os.path.dirname(__file__), "fonts", "font_banner.ttf"),
+    "logo": os.path.join(os.path.dirname(__file__), "fonts", "font_logo.ttf"),
+    "menu": os.path.join(os.path.dirname(__file__), "fonts", "font_menu.ttf"),
+}
+
+def lay_font(size, kieu="default"):
+    path = FONTS_MAP.get(kieu, FONT_PATH)
+    if not os.path.exists(path):
+        path = FONT_PATH
     try:
-        return ImageFont.truetype(FONT_PATH, size)
+        fnt = ImageFont.truetype(path, size)
+        try:
+            if kieu == "banner":
+                fnt.set_variation_by_axes([800])
+            elif kieu == "logo":
+                fnt.set_variation_by_axes([700])
+        except Exception:
+            pass
+        return fnt
     except Exception:
         return ImageFont.load_default()
 
@@ -73,13 +90,13 @@ def ghep_chan_dung_ceo(bg_img, avatar_path):
     bg_rgba.alpha_composite(ring, (pos_x, pos_y))
     return bg_rgba.convert("RGB")
 
-def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.24):
+def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.24, kieu="default"):
     draw = ImageDraw.Draw(img)
     w, h = img.size
     y_cursor = int(h * bat_dau_y)
     for idx, line in enumerate(lines):
         size = max(16, w // (28 if idx == 0 else 36))
-        font = lay_font(size)
+        font = lay_font(size, kieu)
         wrapped = textwrap.wrap(line.strip(), width=26)
         for wline in wrapped:
             bbox = draw.textbbox((0, 0), wline, font=font)
@@ -430,7 +447,7 @@ def xu_ly_ve(bot, message, admin_id):
             )
             file_goc = tai_anh_ai(p_banner, 896, 512)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, dong_banner, mau_chu=(255, 240, 180), bat_dau_y=0.28)
+            img = ve_chu_can_giua(img, dong_banner, mau_chu=(255, 240, 180), bat_dau_y=0.28, kieu="banner")
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "logo":
@@ -527,7 +544,7 @@ def xu_ly_ve(bot, message, admin_id):
             dong_menu = [p.strip() for p in noi_dung.split("|") if p.strip()]
             if dong_menu:
                 dong_menu[0] = f"★ {dong_menu[0].upper()} ★"
-            img = ve_chu_can_giua(img, dong_menu, mau_chu=(255, 248, 225), bat_dau_y=0.22)
+            img = ve_chu_can_giua(img, dong_menu, mau_chu=(255, 248, 225), bat_dau_y=0.22, kieu="menu")
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
 
