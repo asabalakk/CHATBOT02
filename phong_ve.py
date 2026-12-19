@@ -459,18 +459,30 @@ def xu_ly_ve(bot, message, admin_id):
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "logo":
-            parts_l = [p.strip() for p in noi_dung.split("|") if p.strip()]
+            parts_l = [p.strip() for p in noi_dung.split('|')  if p.strip()]
             brand_name = parts_l[0] if len(parts_l) > 0 else noi_dung.strip()
-            tagline = parts_l[1] if len(parts_l) > 1 else "THƯƠNG HIỆU UY TÍN"
-            icon_raw = parts_l[2] if len(parts_l) > 2 else "biểu tượng vương miện và lá vàng sang trọng"
-            try: icon_en = dich_sang_anh(icon_raw)
-            except Exception: icon_en = icon_raw
-            p_logo = f"Sleek 3D luxury mascot and icon design of {icon_en}, surrounded by a thin glowing golden halo ring and subtle light particles, isolated on pure pitch black background, positioned strictly in the upper 45% of the frame, clean empty pitch black space in the bottom half, cinematic metallic gold and white accents, strictly NO TEXT, NO LETTERS, NO WORDS, 8k"
+            tagline = parts_l[1] if len(parts_l) > 1 else 'THƯƠNG HIỆU UY TÍN'
+            icon_raw = parts_l[2] if len(parts_l) > 2 else 'vương miện vàng kim sang trọng'
+            icon_en = dich_sang_anh(icon_raw)
+            ds_nen = [
+                ('solid matte pitch black background', (255, 215, 110)),
+                ('deep royal navy blue matte background', (255, 220, 130)),
+                (' rich dark burgundy crimson matte background', (255, 215, 110)),
+                ('deep emerald forest green matte background', (255, 220, 130)),
+                ('clean warm ivory off-white minimalist studio background', (45, 30, 20)),
+            ]
+            tu_khoa_sang = ['uền trắng', 'nền kem', 'nền sáng', 'nền hồng', 'pastel', 'white', 'cream', 'light']
+            co_nen_rieng = any(k in icon_raw.lower() for k in ['nền ', 'background', 'pastel'])
+            if co_nen_rieng:
+                bg_en = 'matching clean minimalist studio background requested in subject'
+                mau_chu_logo = (35, 25, 20) if any(k in icon_raw.lower() for k in tu_khoa_sang) else (255, 215, 110)
+            else:
+                bg_en, mau_chu_logo = random.choice(ds_nen)
+            p_logo = f'Minimalist luxury 3D vector logo icon of {icon_en}, centered in the top 45% of the frame, thin golden circle frame, on {bg_en}, large clean empty space at the bottom, flat vector graphic style, strictly NO SCENERY, NO PEOPLE, NO TEXT, NO LETTERS, 8k'
             file_goc = tai_anh_ai(p_logo, 768, 768)
-            img = Image.open(file_goc).convert("RGB")
-            dong_logo = [brand_name.upper(), tagline]
-            tagline_fmt = f"—  {tagline.upper()}  —" if tagline else ""
-            img = ve_chu_can_giua(img, [brand_name.upper(), tagline_fmt], mau_chu=(255, 215, 110), bat_dau_y=0.68, kieu="logo")
+            img = Image.open(file_goc).convert('RGB')
+            tagline_fmt = f'—  {tagline.upper()}  —' if tagline else ''
+            img = ve_chu_can_giua(img, [brand_name.upper(), tagline_fmt], mau_chu=mau_chu_logo, bat_dau_y=0.68, kieu='logo')
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "danhthiep":
