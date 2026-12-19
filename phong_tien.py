@@ -6,9 +6,9 @@ import urllib.parse
 
 FILE_DB = "so_ketoan.json"
 
-NGAN_HANG = os.environ.get("BANK_ID", "MB")
-SO_TAI_KHOAN = os.environ.get("BANK_ACCOUNT", "NHAP_STK_CUA_BAN")
-TEN_CHU_TK = os.environ.get("BANK_NAME", "TEN CHU TAI KHOAN")
+NGAN_HANG = os.environ.get("BANK_ID", "MÃ_NGÂN_HÀNG")
+SO_TAI_KHOAN = os.environ.get("BANK_ACCOUNT", "SỐ_TÀI_KHOẢN")
+TEN_CHU_TK = os.environ.get("BANK_NAME", "TÊN_CHỦ_TK")
 
 BANG_GIA = {
     "taoanh": 10000,
