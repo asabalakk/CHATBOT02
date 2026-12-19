@@ -465,11 +465,12 @@ def xu_ly_ve(bot, message, admin_id):
             icon_raw = parts_l[2] if len(parts_l) > 2 else "biểu tượng vương miện và lá vàng sang trọng"
             try: icon_en = dich_sang_anh(icon_raw)
             except Exception: icon_en = icon_raw
-            p_logo = f"Luxury 3D gold and matte dark circular emblem logo badge featuring {icon_en}, centered in upper half on rich dark charcoal studio background, warm rim lighting, symmetrical composition, clean empty bottom space, strictly NO TEXT, NO LETTERS, NO WORDS, 8k"
+            p_logo = f"Sleek 3D luxury mascot and icon design of {icon_en}, surrounded by a thin glowing golden halo ring and subtle light particles, isolated on pure pitch black background, positioned strictly in the upper 45% of the frame, clean empty pitch black space in the bottom half, cinematic metallic gold and white accents, strictly NO TEXT, NO LETTERS, NO WORDS, 8k"
             file_goc = tai_anh_ai(p_logo, 768, 768)
             img = Image.open(file_goc).convert("RGB")
             dong_logo = [brand_name.upper(), tagline]
-            img = ve_chu_can_giua(img, dong_logo, mau_chu=(255, 220, 130), bat_dau_y=0.73, kieu="logo")
+            tagline_fmt = f"—  {tagline.upper()}  —" if tagline else ""
+            img = ve_chu_can_giua(img, [brand_name.upper(), tagline_fmt], mau_chu=(255, 215, 110), bat_dau_y=0.68, kieu="logo")
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "danhthiep":
