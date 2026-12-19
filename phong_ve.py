@@ -463,7 +463,7 @@ def xu_ly_ve(bot, message, admin_id):
             brand_name = parts_l[0] if len(parts_l) > 0 else noi_dung.strip()
             tagline = parts_l[1] if len(parts_l) > 1 else 'THƯƠNG HIỆU UY TÍN'
             icon_raw = parts_l[2] if len(parts_l) > 2 else 'vương miện vàng kim sang trọng'
-            icon_en = dich_sang_anh(icon_raw)
+            icon_en = icon_raw
             ds_nen = [
                 ('solid matte pitch black background', (255, 215, 110)),
                 ('deep royal navy blue matte background', (255, 220, 130)),
