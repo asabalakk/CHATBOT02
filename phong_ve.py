@@ -95,8 +95,16 @@ def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.24, kieu="d
     w, h = img.size
     y_cursor = int(h * bat_dau_y)
     for idx, line in enumerate(lines):
-        size = max(16, w // (28 if idx == 0 else 36))
-        font = lay_font(size, kieu)
+        if kieu == "logo":
+            size = int(w * (0.075 if idx == 0 else 0.036))
+            font = lay_font(size, kieu)
+            max_w = int(w * (0.68 if idx == 0 else 0.58))
+            while size > 18 and draw.textbbox((0, 0), line.strip(), font=font)[2] > max_w:
+                size -= 2
+                font = lay_font(size, kieu)
+        else:
+            size = max(16, w // (28 if idx == 0 else 36))
+            font = lay_font(size, kieu)
         wrapped = textwrap.wrap(line.strip(), width=26)
         for wline in wrapped:
             bbox = draw.textbbox((0, 0), wline, font=font)
