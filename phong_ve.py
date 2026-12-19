@@ -545,7 +545,26 @@ def xu_ly_ve(bot, message, admin_id):
                 parse_mode="Markdown"
             )
         qr_url = phong_tien.tao_link_qr(don["gia"], don["ma"])
-        bot.send_photo(message.chat.id, io.BytesIO(requests.get(qr_url, timeout=15).content), caption=f"💳 Chuyển khoản *{don['gia']:,}đ* với nội dung: `THANH TOAN {don['ma']}`", parse_mode="Markdown")
+        qr_caption = (
+            f"💳 *THÔNG TIN THANH TOÁN ĐƠN {don['ma']}*\n"
+            f"🏦 Ngân hàng: `{phong_tien.NGAN_HANG}`\n"
+            f"🔢 Số TK: `{phong_tien.SO_TAI_KHOAN}`\n"
+            f"👤 Chủ TK: `{phong_tien.TEN_CHU_TK}`\n"
+            f"💰 Số tiền: *{don['gia']:,}đ*\n"
+            f"📝 Nội dung: `THANH TOAN {don['ma']}`"
+        )
+        qr_sent = False
+        try:
+            r_qr = requests.get(qr_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+            if r_qr.status_code == 200 and r_qr.headers.get("content-type", "").startswith("image/") and len(r_qr.content) > 500:
+                qr_bio = io.BytesIO(r_qr.content)
+                qr_bio.name = f"qr_{don['ma']}.png"
+                bot.send_photo(message.chat.id, qr_bio, caption=qr_caption, parse_mode="Markdown")
+                qr_sent = True
+        except Exception:
+            pass
+        if not qr_sent:
+            bot.send_message(message.chat.id, qr_caption + f"\n\n🔗 [Bấm mở mã QR tại đây]({qr_url})", parse_mode="Markdown")
         bot.delete_message(message.chat.id, msg_cho.message_id)
 
     except Exception as e:
