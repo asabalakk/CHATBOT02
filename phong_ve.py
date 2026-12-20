@@ -648,44 +648,19 @@ def xu_ly_content(bot, message, admin_id):
 
 
 def tao_video_ai(prompt):
+    import re
     prompt_en = dich_sang_tieng_anh(prompt)
     h = "https" + "://"
     errors = []
 
-    # TANG 1: Xoay vong tat ca HF_TOKEN qua cong Inference Providers
-    hf_tokens = []
-    for k, v in os.environ.items():
-        if k.startswith("HF_TOKEN") and v.strip():
-            hf_tokens.extend([t.strip() for t in v.split(",") if t.strip()])
-    hf_tokens = list(dict.fromkeys(hf_tokens))
-    random.shuffle(hf_tokens)
-
-    hf_urls = [
-        f"{h}router.huggingface" + ".co/fal-ai/fal-ai/wan/v2.1/1.3b/text-to-video",
-        f"{h}router.huggingface" + ".co/fal-ai/fal-ai/ltx-video"
-    ]
-    for idx, tok in enumerate(hf_tokens, 1):
-        headers = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
-        for u in hf_urls:
-            try:
-                resp = requests.post(u, headers=headers, json={"prompt": prompt_en}, timeout=95)
-                if resp.status_code == 200:
-                    if resp.headers.get("content-type", "").startswith("video/") and len(resp.content) > 5000:
-                        return resp.content
-                    v_url = resp.json().get("video", {}).get("url")
-                    if v_url:
-                        return requests.get(v_url, timeout=60).content
-                errors.append(f"HF{idx}({resp.status_code})")
-                if resp.status_code in (401, 402):
-                    break
-            except Exception as ex:
-                errors.append(f"HF{idx}({type(ex).__name__})")
-
-    # TANG 2: Du phong Fal.ai (FAL_KEY, FAL_KEY1...)
+    # TANG 1: Fal.ai (Lam sach khoang trang/xuong dong an trong FAL_KEY)
     fal_tokens = []
     for k, v in os.environ.items():
         if k.startswith("FAL_KEY") and v.strip():
-            fal_tokens.extend([t.strip() for t in v.split(",") if t.strip()])
+            for t in v.split(","):
+                clean_t = re.sub(r"\s+", "", t)
+                if clean_t:
+                    fal_tokens.append(clean_t)
     fal_urls = [
         f"{h}fal.run/fal-ai/wan/v2.1/1.3b/text-to-video",
         f"{h}fal.run/fal-ai/ltx-video"
@@ -699,21 +674,22 @@ def tao_video_ai(prompt):
                     v_url = resp.json().get("video", {}).get("url")
                     if v_url:
                         return requests.get(v_url, timeout=60).content
-                errors.append(f"FAL{idx}({resp.status_code})")
+                errors.append(f"FAL{idx}({resp.status_code}:{resp.text[:40]})")
                 if resp.status_code in (401, 402, 403):
                     break
             except Exception as ex:
                 errors.append(f"FAL{idx}({type(ex).__name__})")
 
-    # TANG 3: Luoi an toan vo han 0d (Ghep 3 anh Cloudflare thanh Video Zoom 9 giay)
+    # TANG 2: Luoi an toan vo han 0d (Ghep 3 anh Cloudflare thanh Video Zoom 9 giay)
     try:
         import imageio.v2 as imageio
         import numpy as np
         from PIL import Image
-        angles = ["wide establishing cinematic shot", "medium dynamic angle", "dramatic close-up detail"]
+        angles = ["wide shot", "medium shot", "close up shot"]
         imgs = []
         for ang in angles:
-            raw_img = tai_anh_ai(f"{prompt}, {ang}", width=512, height=512)
+            clean_p = re.sub(r"[^a-zA-Z0-9\s,.-]", "", f"{prompt_en}, {ang}")
+            raw_img = tai_anh_ai(clean_p)
             if isinstance(raw_img, bytes):
                 imgs.append(Image.open(io.BytesIO(raw_img)).convert("RGB").resize((512, 512)))
             elif isinstance(raw_img, str) and os.path.exists(raw_img):
@@ -739,7 +715,7 @@ def tao_video_ai(prompt):
         return vid_data
     except Exception as e3:
         import traceback
-        raise Exception("Loi 3 tang: " + " | ".join(errors) + f" | {traceback.format_exc()[-250:]}")
+        raise Exception("Loi video: " + " | ".join(errors) + f" | {traceback.format_exc()[-250:]}")
 
 def xu_ly_video(bot, message, admin_id):
     parts = message.text.split(maxsplit=1)
