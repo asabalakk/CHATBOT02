@@ -162,6 +162,7 @@ def tai_anh_ai(prompt, width=768, height=768):
         prompt_en = re.sub(brand, desc, prompt_en, flags=re.IGNORECASE)
     p_check = prompt_en.lower()
     is_human = any(k in p_check for k in ["girl", "woman", "boy", "man", "lady", "person", "people", "portrait", "angel", "warrior", "king", "queen", "princess", "model", "human", "người", "cô gái", "chàng trai"])
+    anti_bug = "strictly two arms, two hands, five fingers per hand, natural human anatomy, symmetrical wings, no extra limbs"
     if is_human:
         prompt_en = f"{prompt_en}, {anti_bug}"
     else:
@@ -651,7 +652,7 @@ def tao_video_ai(prompt):
     h = "https" + "://"
     errors = []
 
-    # TANG 1: Xoay vong tat ca HF_TOKEN, HF_TOKEN1, 2, 3...
+    # TANG 1: Xoay vong tat ca HF_TOKEN qua cong Inference Providers
     hf_tokens = []
     for k, v in os.environ.items():
         if k.startswith("HF_TOKEN") and v.strip():
@@ -659,61 +660,50 @@ def tao_video_ai(prompt):
     hf_tokens = list(dict.fromkeys(hf_tokens))
     random.shuffle(hf_tokens)
 
-    models_hf = ["Wan-AI/Wan2.2-T2V-A14B", "Wan-AI/Wan2.1-T2V-14B", "Lightricks/LTX-Video"]
+    hf_urls = [
+        f"{h}router.huggingface" + ".co/fal-ai/fal-ai/wan/v2.1/1.3b/text-to-video",
+        f"{h}router.huggingface" + ".co/fal-ai/fal-ai/ltx-video"
+    ]
     for idx, tok in enumerate(hf_tokens, 1):
         headers = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
-        for mod in models_hf:
+        for u in hf_urls:
             try:
-                url = f"{h}router.huggingface" + f".co/hf-inference/models/{mod}"
-                resp = requests.post(url, headers=headers, json={"inputs": prompt_en}, timeout=90)
-                if resp.status_code == 200 and len(resp.content) > 5000:
-                    return resp.content
+                resp = requests.post(u, headers=headers, json={"prompt": prompt_en}, timeout=95)
+                if resp.status_code == 200:
+                    if resp.headers.get("content-type", "").startswith("video/") and len(resp.content) > 5000:
+                        return resp.content
+                    v_url = resp.json().get("video", {}).get("url")
+                    if v_url:
+                        return requests.get(v_url, timeout=60).content
                 errors.append(f"HF{idx}({resp.status_code})")
                 if resp.status_code in (401, 402):
                     break
-            except Exception:
-                errors.append(f"HF{idx}(Timeout)")
+            except Exception as ex:
+                errors.append(f"HF{idx}({type(ex).__name__})")
 
-    # TANG 2A: Du phong SiliconFlow quoc te (SILICONFLOW_KEY, SILICONFLOW_KEY1...)
-    sf_tokens = []
-    for k, v in os.environ.items():
-        if k.startswith("SILICONFLOW_KEY") and v.strip():
-            sf_tokens.extend([t.strip() for t in v.split(",") if t.strip()])
-    for idx, tok in enumerate(list(dict.fromkeys(sf_tokens)), 1):
-        try:
-            headers = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
-            sub = requests.post(f"{h}https://siliconflow.com", headers=headers, json={"model": "Wan-AI/Wan2.1-T2V-14B", "prompt": prompt_en}, timeout=30)
-            if sub.status_code == 200:
-                req_id = sub.json().get("requestId")
-                for _ in range(18):
-                    time.sleep(5)
-                    st = requests.post(f"{h}https://siliconflow.com", headers=headers, json={"requestId": req_id}, timeout=20).json()
-                    if st.get("status") == "Succeed":
-                        v_url = st.get("results", {}).get("videos", [{}])[0].get("url")
-                        if v_url:
-                            return requests.get(v_url, timeout=60).content
-                    elif st.get("status") in ("Failed", "Error"):
-                        break
-            errors.append(f"SF{idx}({sub.status_code})")
-        except Exception:
-            errors.append(f"SF{idx}(Err)")
-
-    # TANG 2B: Du phong Fal.ai (FAL_KEY, FAL_KEY1...)
+    # TANG 2: Du phong Fal.ai (FAL_KEY, FAL_KEY1...)
     fal_tokens = []
     for k, v in os.environ.items():
         if k.startswith("FAL_KEY") and v.strip():
             fal_tokens.extend([t.strip() for t in v.split(",") if t.strip()])
+    fal_urls = [
+        f"{h}fal.run/fal-ai/wan/v2.1/1.3b/text-to-video",
+        f"{h}fal.run/fal-ai/ltx-video"
+    ]
     for idx, tok in enumerate(list(dict.fromkeys(fal_tokens)), 1):
-        try:
-            headers = {"Authorization": f"Key {tok}", "Content-Type": "application/json"}
-            resp = requests.post(f"{h}fal.run/fal-ai/ltx-video", headers=headers, json={"prompt": prompt_en}, timeout=95)
-            if resp.status_code == 200:
-                v_url = resp.json().get("video", {}).get("url")
-                if v_url:
-                    return requests.get(v_url, timeout=60).content
-            errors.append(f"FAL{idx}({resp.status_code})")
-        except Exception:
-            errors.append(f"FAL{idx}(Err)")
+        headers = {"Authorization": f"Key {tok}", "Content-Type": "application/json"}
+        for fu in fal_urls:
+            try:
+                resp = requests.post(fu, headers=headers, json={"prompt": prompt_en}, timeout=110)
+                if resp.status_code == 200:
+                    v_url = resp.json().get("video", {}).get("url")
+                    if v_url:
+                        return requests.get(v_url, timeout=60).content
+                errors.append(f"FAL{idx}({resp.status_code})")
+                if resp.status_code in (401, 402, 403):
+                    break
+            except Exception as ex:
+                errors.append(f"FAL{idx}({type(ex).__name__})")
 
     # TANG 3: Luoi an toan vo han 0d (Ghep 3 anh Cloudflare thanh Video Zoom 9 giay)
     try:
