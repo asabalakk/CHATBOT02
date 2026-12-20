@@ -695,7 +695,7 @@ def tao_video_ai(prompt):
         angles = ["wide shot, cinematic", "medium shot, dynamic angle", "close up shot, detailed"]
         imgs = []
         for ang in angles:
-            r_cf = requests.post(cf_url, headers=cf_headers, json={"prompt": f"{prompt_en}, {ang}", "num_steps": 4}, timeout=45)
+            r_cf = requests.post(cf_url, headers=cf_headers, json={"prompt": f"{prompt_en}, {ang}"}, timeout=45)
             if r_cf.status_code != 200:
                 raise Exception(f"CF({r_cf.status_code})")
             b64_img = r_cf.json().get("result", {}).get("image")
