@@ -79,6 +79,7 @@ def tao_ban_phim(user_id):
     kb = InlineKeyboardMarkup(row_width=2)
     kb.add(
         InlineKeyboardButton("🎨 Vẽ Ảnh AI", callback_data="btn_taoanh"),
+        InlineKeyboardButton("🎬 Tạo Video AI", callback_data="btn_taovideo"),
         InlineKeyboardButton("🖼️ Tạo Banner", callback_data="btn_banner"),
         InlineKeyboardButton("🎨 Tạo Logo", callback_data="btn_logo"),
         InlineKeyboardButton("📋 Tạo Menu", callback_data="btn_menu"),
@@ -168,7 +169,8 @@ def xu_ly_nut_bam(call):
         os._exit(0)
 
     huong_dan = {
-        "btn_taoanh": ("taoanh", "🎨 Nhập mô tả ảnh muốn vẽ (VD: `3D thiên sứ cánh vàng`):"),
+        "btn_taovideo": ("taovideo", "🎬 Nhập mô tả video muốn tạo (VD: `chiếc xe siêu sang chạy dưới bầu trời đầy sao`):"),
+    "btn_taoanh": ("taoanh", "🎨 Nhập mô tả ảnh muốn vẽ (VD: `3D thiên sứ cánh vàng`):"),
         "btn_banner": ("banner", "🖼️ Nhập nội dung Banner cách nhau dấu `|` (VD: `ANGEL CAFE | Giảm 50%`):"),
         "btn_menu": ("menu", "📋 Nhập tên quán và các món cách nhau dấu `|` (VD: `ANGEL CAFE | Cà phê đen 20k | Cà phê sữa 25k`):"),
         "btn_logo": ("logo", "🏷️ Nhập Tên quán & Menu cách nhau dấu `|` (VD: `ANGEL CAFE | Cà Phê 20k - Trà Sữa 25k`):"),
@@ -240,7 +242,7 @@ def cmd_doikey(message):
     except ValueError:
         bot.reply_to(message, "❌ Chỉ nhập số nguyên.")
 
-@bot.message_handler(commands=["taoanh", "banner", "logo", "thucdon", "danhthiep", "postcard", "menu"])
+@bot.message_handler(commands=["taoanh", "taovideo", "banner", "logo", "thucdon", "danhthiep", "postcard", "menu"])
 def cmd_ve(message):
     if not kiem_tra_mo_cua(message):
         return
@@ -286,13 +288,15 @@ def xu_ly_nhap_lieu_sau_nut(message):
         return bot.reply_to(message, "👇 Sếp/bạn hãy chọn một dịch vụ bên dưới nhé:", reply_markup=tao_ban_phim(uid))
 
     noi_dung = message.text.strip()
-    if che_do in ("taoanh", "banner", "logo", "danhthiep", "postcard", "menu", "content", "matma", "matma3"):
+    if che_do in ("taoanh", "taovideo", "banner", "logo", "danhthiep", "postcard", "menu", "content", "matma", "matma3"):
         hop_le, canh_bao = phong_phapche.kiemtra_phapche_ok(noi_dung)
         if not hop_le:
             return bot.reply_to(message, canh_bao, parse_mode="Markdown")
 
-    if che_do in ("taoanh", "banner", "logo", "danhthiep", "postcard", "menu"):
+    if che_do in ("taoanh", "taovideo", "banner", "logo", "danhthiep", "postcard", "menu"):
         message.text = f"/{che_do} {noi_dung}"
+        if che_do == "taovideo":
+            return phong_ve.xu_ly_video(bot, message, ADMIN_ID)
         return phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
 
     if che_do == "content":

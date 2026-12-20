@@ -644,3 +644,62 @@ def xu_ly_content(bot, message, admin_id):
         bot.edit_message_text(f"❌ Lỗi viết content: {str(e)}", message.chat.id, msg_cho.message_id)
         if file_goc and os.path.exists(file_goc):
             os.remove(file_goc)
+
+
+def tao_video_ai(prompt):
+    prompt_en = dich_sang_tieng_anh(prompt)
+    hf_tok = os.environ.get("HF_TOKEN", "").strip()
+    if not hf_tok:
+        raise Exception("Chua cau hinh HF_TOKEN tren Render!")
+    h = "https" + "://"
+    models = [
+        "Wan-AI/Wan2.2-T2V-A14B",
+        "Wan-AI/Wan2.1-T2V-14B",
+        "Lightricks/LTX-Video"
+    ]
+    headers = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
+    errors = []
+    for mod in models:
+        try:
+            url = f"{h}router.huggingface" + f".co/hf-inference/models/{mod}"
+            resp = requests.post(url, headers=headers, json={"inputs": prompt_en}, timeout=95)
+            if resp.status_code == 200 and len(resp.content) > 5000:
+                return resp.content
+            errors.append(f"{mod.split("/")[-1]}({resp.status_code})")
+        except Exception as e:
+            errors.append(f"{mod.split("/")[-1]}(Timeout)")
+    raise Exception("Server Video dang qua tai: " + " | ".join(errors))
+
+def xu_ly_video(bot, message, admin_id):
+    parts = message.text.split(maxsplit=1)
+    noi_dung = parts[1].strip() if len(parts) > 1 else ""
+    if not noi_dung:
+        return bot.reply_to(message, "⚠️ Nhập mô tả video muốn tạo. VD: `/taovideo chiếc xe siêu sang chạy dưới bầu trời đầy sao`", parse_mode="Markdown")
+    msg_cho = bot.reply_to(message, "🎬 Đang gửi lệnh sang máy chủ GPU tạo video (mất khoảng 30-60s), Sếp đợi chút nhé...")
+    file_goc = None
+    try:
+        vid_bytes = tao_video_ai(noi_dung)
+        file_goc = f"vid_{message.chat.id}_{message.message_id}.mp4"
+        with open(file_goc, "wb") as f:
+            f.write(vid_bytes)
+        if message.from_user.id == admin_id:
+            bot.delete_message(message.chat.id, msg_cho.message_id)
+            with open(file_goc, "rb") as vf:
+                return bot.send_video(message.chat.id, vf, caption="👑 Bản Video AI gốc của Sếp (TAOVIDEO) - Miễn phí 0đ!")
+        ten_khach = message.from_user.first_name or "Khách"
+        don = phong_tien.tao_don_tu_dong(message.from_user.id, ten_khach, "taovideo", noi_dung, file_goc=file_goc)
+        bot.send_message(
+            message.chat.id,
+            f"🎬 *Đơn tạo Video AI thành công*\n"
+            f"🔖 Mã đơn: `{don["ma"]}` | Phí: *{don["gia"]:,}đ*\n"
+            f"💳 Quét mã QR bên dưới để nhận video bản gốc sắc nét!",
+            parse_mode="Markdown"
+        )
+        qr_url = phong_tien.tao_link_qr(don["gia"], don["ma"])
+        bot.send_photo(message.chat.id, io.BytesIO(requests.get(qr_url, timeout=15).content), caption=f"💳 Chuyển khoản *{don["gia"]:,}đ* với nội dung: `THANH TOAN {don["ma"]}`", parse_mode="Markdown")
+        bot.delete_message(message.chat.id, msg_cho.message_id)
+    except Exception as e:
+        bot.edit_message_text(f"❌ Lỗi phòng dựng video: {str(e)}", message.chat.id, msg_cho.message_id)
+    finally:
+        if file_goc and os.path.exists(file_goc):
+            os.remove(file_goc)
