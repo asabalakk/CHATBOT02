@@ -157,6 +157,9 @@ def tai_anh_ai(prompt, width=768, height=768):
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     hf_tok = os.environ.get("HF_TOKEN", "").strip()
 
+    for brand, desc in [("rolls-royce", "ultra-luxury black SUV with classic boxy grille"), ("rolls royce", "ultra-luxury black SUV with classic boxy grille"), ("ferrari", "sleek red Italian supercar"), ("lamborghini", "angular exotic sports supercar")]:
+        import re
+        prompt_en = re.sub(brand, desc, prompt_en, flags=re.IGNORECASE)
     p_check = prompt_en.lower()
     is_human = any(k in p_check for k in ["girl", "woman", "boy", "man", "lady", "person", "people", "portrait", "angel", "warrior", "king", "queen", "princess", "model", "human", "người", "cô gái", "chàng trai"])
     if is_human:
