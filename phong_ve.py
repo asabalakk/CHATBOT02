@@ -748,7 +748,8 @@ def tao_video_ai(prompt):
             os.remove(tmp_mp4)
         return vid_data
     except Exception as e3:
-        raise Exception("Loi he thong video 3 tang: " + " | ".join(errors) + f" | Slide({e3})")
+        import traceback
+        raise Exception("Loi 3 tang: " + " | ".join(errors) + f" | {traceback.format_exc()[-250:]}")
 
 def xu_ly_video(bot, message, admin_id):
     parts = message.text.split(maxsplit=1)
