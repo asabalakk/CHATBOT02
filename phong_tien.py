@@ -11,6 +11,7 @@ SO_TAI_KHOAN = os.environ.get("BANK_ACCOUNT", "0858879289")
 TEN_CHU_TK = os.environ.get("BANK_NAME", "NGUYEN TRUONG THINH")
 
 BANG_GIA = {
+    "taovideo": 39000,
     "taoanh": 10000,
     "banner": 20000,
     "logo": 25000,
