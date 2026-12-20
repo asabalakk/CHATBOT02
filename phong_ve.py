@@ -780,7 +780,9 @@ def xu_ly_video(bot, message, admin_id):
         bot.send_photo(message.chat.id, io.BytesIO(requests.get(qr_url, timeout=15).content), caption=f"💳 Chuyển khoản *{don["gia"]:,}đ* với nội dung: `THANH TOAN {don["ma"]}`", parse_mode="Markdown")
         bot.delete_message(message.chat.id, msg_cho.message_id)
     except Exception as e:
-        bot.edit_message_text(f"❌ Lỗi phòng dựng video: {str(e)}", message.chat.id, msg_cho.message_id)
+        import traceback
+        tb = traceback.format_exc()
+        bot.edit_message_text(f"❌ Lỗi video: {str(e)}\n{tb[-300:]}", message.chat.id, msg_cho.message_id)
     finally:
         if file_goc and os.path.exists(file_goc):
             os.remove(file_goc)
