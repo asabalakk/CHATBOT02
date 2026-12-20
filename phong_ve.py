@@ -680,24 +680,28 @@ def tao_video_ai(prompt):
             except Exception as ex:
                 errors.append(f"FAL{idx}({type(ex).__name__})")
 
-    # TANG 2: Luoi an toan vo han 0d (Ghep 3 anh Cloudflare thanh Video Zoom 9 giay)
+    # TANG 2: Luoi an toan vo han 0d (Goi truc tiep Cloudflare chuan JSON -> Video Zoom 9 giay)
     try:
         import imageio.v2 as imageio
         import numpy as np
+        import base64
         from PIL import Image
-        angles = ["wide shot", "medium shot", "close up shot"]
+        cf_acc = os.environ.get("CF_ACCOUNT_ID", "").strip()
+        cf_tok = os.environ.get("CF_API_TOKEN", "").strip()
+        if not cf_acc or not cf_tok:
+            raise Exception("Thieu CF_ACCOUNT_ID hoac CF_API_TOKEN")
+        cf_url = f"{h}https://cloudflare.com{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        cf_headers = {"Authorization": f"Bearer {cf_tok}"}
+        angles = ["wide shot, cinematic", "medium shot, dynamic angle", "close up shot, detailed"]
         imgs = []
         for ang in angles:
-            clean_p = re.sub(r"[^a-zA-Z0-9\s,.-]", "", f"{prompt_en}, {ang}")
-            raw_img = tai_anh_ai(clean_p)
-            if isinstance(raw_img, bytes):
-                imgs.append(Image.open(io.BytesIO(raw_img)).convert("RGB").resize((512, 512)))
-            elif isinstance(raw_img, str) and os.path.exists(raw_img):
-                with open(raw_img, "rb") as f_im:
-                    imgs.append(Image.open(io.BytesIO(f_im.read())).convert("RGB").resize((512, 512)))
-                os.remove(raw_img)
-            else:
-                raise Exception("Tai anh nen that bai")
+            r_cf = requests.post(cf_url, headers=cf_headers, json={"prompt": f"{prompt_en}, {ang}", "num_steps": 4}, timeout=45)
+            if r_cf.status_code != 200:
+                raise Exception(f"CF({r_cf.status_code})")
+            b64_img = r_cf.json().get("result", {}).get("image")
+            if not b64_img:
+                raise Exception("CF khong tra ve anh")
+            imgs.append(Image.open(io.BytesIO(base64.b64decode(b64_img))).convert("RGB").resize((512, 512)))
         tmp_mp4 = f"tmp_slide_{random.randint(10000,99999)}.mp4"
         writer = imageio.get_writer(tmp_mp4, fps=12, codec="libx264", quality=7)
         for im in imgs:
@@ -714,8 +718,7 @@ def tao_video_ai(prompt):
             os.remove(tmp_mp4)
         return vid_data
     except Exception as e3:
-        import traceback
-        raise Exception("Loi video: " + " | ".join(errors) + f" | {traceback.format_exc()[-250:]}")
+        raise Exception("Loi video: " + " | ".join(errors) + f" | CF_Slide({e3})")
 
 def xu_ly_video(bot, message, admin_id):
     parts = message.text.split(maxsplit=1)
