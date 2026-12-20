@@ -724,7 +724,14 @@ def tao_video_ai(prompt):
         imgs = []
         for ang in angles:
             raw_img = tai_anh_ai(f"{prompt}, {ang}", width=512, height=512)
-            imgs.append(Image.open(io.BytesIO(raw_img)).convert("RGB").resize((512, 512)))
+            if isinstance(raw_img, bytes):
+                imgs.append(Image.open(io.BytesIO(raw_img)).convert("RGB").resize((512, 512)))
+            elif isinstance(raw_img, str) and os.path.exists(raw_img):
+                with open(raw_img, "rb") as f_im:
+                    imgs.append(Image.open(io.BytesIO(f_im.read())).convert("RGB").resize((512, 512)))
+                os.remove(raw_img)
+            else:
+                raise Exception("Tai anh nen that bai")
         tmp_mp4 = f"tmp_slide_{random.randint(10000,99999)}.mp4"
         writer = imageio.get_writer(tmp_mp4, fps=12, codec="libx264", quality=7)
         for im in imgs:
