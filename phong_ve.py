@@ -157,7 +157,12 @@ def tai_anh_ai(prompt, width=768, height=768):
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     hf_tok = os.environ.get("HF_TOKEN", "").strip()
 
-    prompt_en = f"{prompt_en}, {anti_bug}"
+    p_check = prompt_en.lower()
+    is_human = any(k in p_check for k in ["girl", "woman", "boy", "man", "lady", "person", "people", "portrait", "angel", "warrior", "king", "queen", "princess", "model", "human", "người", "cô gái", "chàng trai"])
+    if is_human:
+        prompt_en = f"{prompt_en}, {anti_bug}"
+    else:
+        prompt_en = f"{prompt_en}, empty scenery, architecture only, no people, no humans"
     img_bytes = None
     errors = []
     h = "https" + "://"
