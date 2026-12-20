@@ -251,6 +251,8 @@ def cmd_ve(message):
         bot.reply_to(message, "💡 **Mẹo Phòng Tiết Kiệm:** Ảnh 4K/8K tốn gấp 3 lần ảnh thường. Nếu Sếp chỉ đăng Facebook hoặc Story thì lần sau bỏ chữ 4K/8K đi cho đỡ tốn tiền mà Facebook vẫn nén như nhau nhé!", parse_mode="Markdown")
     if message.text.startswith("/thucdon"):
         message.text = message.text.replace("/thucdon", "/logo", 1)
+    if message.text and message.text.startswith("/taovideo"):
+        return phong_ve.xu_ly_video(bot, message, ADMIN_ID)
     phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
 
 @bot.message_handler(commands=["luuanh", "luuvid", "layanh", "layvid", "dsanh", "dsvid"])
