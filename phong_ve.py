@@ -648,8 +648,11 @@ def xu_ly_content(bot, message, admin_id):
 
 def tao_video_ai(prompt):
     prompt_en = dich_sang_tieng_anh(prompt)
-    raw_toks = os.environ.get("HF_TOKEN", "").strip()
-    tokens = [t.strip() for t in raw_toks.split(",") if t.strip()]
+    tokens = []
+    for k, v in os.environ.items():
+        if k.startswith("HF_TOKEN") and v.strip():
+            tokens.extend([t.strip() for t in v.split(",") if t.strip()])
+    tokens = list(dict.fromkeys(tokens))
     if not tokens:
         raise Exception("Chua cau hinh HF_TOKEN tren Render!")
     random.shuffle(tokens)
