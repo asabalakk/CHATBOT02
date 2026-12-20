@@ -253,7 +253,7 @@ def cmd_ve(message):
         message.text = message.text.replace("/thucdon", "/logo", 1)
     phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
 
-@bot.message_handler(commands=["luuanh", "layanh", "dsanh"])
+@bot.message_handler(commands=["luuanh", "luuvid", "layanh", "layvid", "dsanh", "dsvid"])
 def cmd_tiet_kiem(message):
     phong_tietkiem.xu_ly_tiet_kiem(bot, message, ADMIN_ID)
 

@@ -11,6 +11,8 @@ def gui_media(bot, chat_id, media_info, caption, reply_markup=None):
     loai, file_id = media_info
     if loai == "doc":
         bot.send_document(chat_id, file_id, caption=caption, reply_markup=reply_markup, parse_mode="Markdown")
+    elif loai == "video":
+        bot.send_video(chat_id, file_id, caption=caption, reply_markup=reply_markup, parse_mode="Markdown")
     else:
         bot.send_photo(chat_id, file_id, caption=caption, reply_markup=reply_markup, parse_mode="Markdown")
 
@@ -19,7 +21,7 @@ def xu_ly_tiet_kiem(bot, message, admin_id):
     chat_id = message.chat.id
 
     # 1. LỆNH /luuanh <tên_ảnh>
-    if text.startswith("/luuanh"):
+    if text.startswith(("/luuanh", "/luuvid")):
         parts = text.split(maxsplit=1)
         if len(parts) < 2 or not parts[1].strip():
             bot.reply_to(message, "⚠️ Sếp nhập thiếu tên ảnh rồi! Ví dụ: Reply vào một bức ảnh và gõ `/luuanh logo`", parse_mode="Markdown")
@@ -58,7 +60,7 @@ def xu_ly_tiet_kiem(bot, message, admin_id):
         )
 
     # 2. LỆNH /layanh <tên_ảnh>
-    elif text.startswith("/layanh"):
+    elif text.startswith(("/layanh", "/layvid")):
         parts = text.split(maxsplit=1)
         if len(parts) < 2 or not parts[1].strip():
             bot.reply_to(message, "⚠️ Sếp muốn lấy ảnh nào? Gõ `/dsanh` để xem danh sách nhé!", parse_mode="Markdown")
@@ -79,7 +81,7 @@ def xu_ly_tiet_kiem(bot, message, admin_id):
         )
 
     # 3. LỆNH /dsanh
-    elif text.startswith("/dsanh"):
+    elif text.startswith(("/dsanh", "/dsvid")):
         mo_menu_kho_anh(bot, chat_id)
 
 def mo_menu_kho_anh(bot, chat_id):
