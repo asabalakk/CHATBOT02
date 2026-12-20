@@ -167,7 +167,7 @@ def nang_cap_prompt(prompt_en):
     return (
         f"Commercial studio product photography of {p}, isolated main subject, no humans, "
         "dramatic studio lighting, rich vibrant colors, crystal clear macro details, "
-        "shallow depth of field, shot on DSLR 100mm macro lens, crisp sharp focus, 8k uhd masterpiece"
+        "deep depth of field, shot on 35mm wide-angle lens, true-to-life monumental scale, natural lighting, raw candid photography, no miniature, no tilt-shift, 8k photorealistic"
     )
 
     # Chot chan chong thua tay, thua ngon va tranh lap chu
@@ -201,7 +201,7 @@ def tai_anh_ai(prompt, width=768, height=768):
     "grand royal staircase with floating golden particles, soft focus",
     "mystical forest clearing with shimmering fireflies and light shafts"
 ])
-    prompt_en = f"{prompt_en}, {_boi_canh}, {_goc_chup}, realistic product photography, accurate physical structure, single handle if mug or cup, natural proportions, clean design"
+    prompt_en = f"{prompt_en}, {_boi_canh}, {_goc_chup}, raw realistic photography, real-world proportions, atmospheric depth, natural textures, true-to-life scale, no miniature, no diorama, no toy, no 3d render"
     img_bytes = None
     errors = []
     h = "https" + "://"
