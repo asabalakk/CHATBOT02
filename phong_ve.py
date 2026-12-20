@@ -692,7 +692,7 @@ def tao_video_ai(prompt):
             raise Exception("Thieu CLOUDFLARE_ACCOUNT_ID hoac CLOUDFLARE_API_TOKEN")
         cf_url = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         cf_headers = {"Authorization": f"Bearer {cf_tok}"}
-        angles = ["wide shot, cinematic", "medium shot, dynamic angle", "close up shot, detailed"]
+        angles = ["full subject centered, cinematic wide angle", "full subject visible, dynamic side angle", "full subject centered, dramatic lighting"]
         imgs = []
         for ang in angles:
             r_cf = requests.post(cf_url, headers=cf_headers, json={"prompt": f"{prompt_en}, {ang}"}, timeout=45)
