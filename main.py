@@ -13,6 +13,36 @@ TOKEN = os.environ.get("BOT_TOKEN", "CHUA_CAU_HINH_TOKEN")
 ADMIN_ID = 8824477170
 
 bot = telebot.TeleBot(TOKEN)
+
+from datetime import datetime, timezone, timedelta
+NHAT_KY_LOGS = []
+
+def ghi_nhat_ky(user, hanh_dong):
+    try:
+        tz_vn = timezone(timedelta(hours=7))
+        now_str = datetime.now(tz_vn).strftime("%H:%M:%S %d/%m")
+        uid = getattr(user, "id", 0)
+        uname = getattr(user, "first_name", "Khách") or "Khách"
+        role = "👑 Sếp" if uid == ADMIN_ID else "👤 Khách"
+        dong = f"[{now_str}] {role} {uname} (`{uid}`): {hanh_dong}"
+        NHAT_KY_LOGS.append(dong)
+        if len(NHAT_KY_LOGS) > 50:
+            NHAT_KY_LOGS.pop(0)
+        kho_id = getattr(phong_tietkiem, "STORAGE_GROUP_ID", 0)
+        if kho_id and uid != ADMIN_ID:
+            bot.send_message(kho_id, f"📋 *NHẬT KÝ:* {dong}", parse_mode="Markdown")
+    except Exception:
+        pass
+
+@bot.message_handler(commands=["nhatky"])
+def cmd_nhat_ky(message):
+    if message.from_user.id != ADMIN_ID:
+        return bot.reply_to(message, "⛔ Lệnh này chỉ dành riêng cho Giám Đốc Điều Hành!")
+    if not NHAT_KY_LOGS:
+        return bot.reply_to(message, "📋 *NHẬT KÝ HOẠT ĐỘNG:* Chưa có tương tác nào mới từ lúc khởi động server.", parse_mode="Markdown")
+    ds = "\n".join(NHAT_KY_LOGS[-15:])
+    bot.reply_to(message, f"📋 *NHẬT KÝ 15 HOẠT ĐỘNG GẦN NHẤT:*\n\n{ds}", parse_mode="Markdown")
+
 import re
 import html
 
