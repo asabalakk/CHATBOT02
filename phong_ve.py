@@ -686,10 +686,10 @@ def tao_video_ai(prompt):
         import numpy as np
         import base64
         from PIL import Image
-        cf_acc = os.environ.get("CF_ACCOUNT_ID", "").strip()
-        cf_tok = os.environ.get("CF_API_TOKEN", "").strip()
+        cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+        cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
         if not cf_acc or not cf_tok:
-            raise Exception("Thieu CF_ACCOUNT_ID hoac CF_API_TOKEN")
+            raise Exception("Thieu CLOUDFLARE_ACCOUNT_ID hoac CLOUDFLARE_API_TOKEN")
         cf_url = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         cf_headers = {"Authorization": f"Bearer {cf_tok}"}
         angles = ["wide shot, cinematic", "medium shot, dynamic angle", "close up shot, detailed"]
