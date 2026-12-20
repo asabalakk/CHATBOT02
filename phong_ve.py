@@ -703,14 +703,31 @@ def tao_video_ai(prompt):
                 raise Exception("CF khong tra ve anh")
             imgs.append(Image.open(io.BytesIO(base64.b64decode(b64_img))).convert("RGB").resize((512, 512)))
         tmp_mp4 = f"tmp_slide_{random.randint(10000,99999)}.mp4"
-        writer = imageio.get_writer(tmp_mp4, fps=12, codec="libx264", quality=7)
-        for im in imgs:
-            for f_idx in range(36):
-                scale = 1.0 + 0.14 * (f_idx / 35.0)
-                nw, nh = int(512 / scale), int(512 / scale)
-                left, top = (512 - nw) // 2, (512 - nh) // 2
-                frame = im.crop((left, top, left + nw, top + nh)).resize((512, 512), Image.Resampling.BILINEAR)
-                writer.append_data(np.array(frame))
+        writer = imageio.get_writer(tmp_mp4, fps=24, codec="libx264", quality=7)
+        clips = []
+        for idx_im, im in enumerate(imgs):
+            im_big = im.resize((768, 768), Image.Resampling.LANCZOS)
+            c_frames = []
+            for f_idx in range(72):
+                p = f_idx / 71.0
+                scale = (1.0 + 0.16 * p) if idx_im % 2 == 0 else (1.16 - 0.16 * p)
+                nw, nh = 768.0 / scale, 768.0 / scale
+                left = (768.0 - nw) / 2.0
+                top = (768.0 - nh) / 2.0
+                frame = im_big.crop((left, top, left + nw, top + nh)).resize((512, 512), Image.Resampling.BICUBIC)
+                c_frames.append(np.array(frame, dtype=np.float32))
+            clips.append(c_frames)
+        fade = 12
+        for i in range(len(clips)):
+            start_f = fade if i > 0 else 0
+            end_f = len(clips[i]) - (fade if i < len(clips) - 1 else 0)
+            for f in clips[i][start_f:end_f]:
+                writer.append_data(f.astype(np.uint8))
+            if i < len(clips) - 1:
+                for k in range(fade):
+                    alpha = k / float(fade)
+                    blended = clips[i][-fade + k] * (1.0 - alpha) + clips[i+1][k] * alpha
+                    writer.append_data(blended.astype(np.uint8))
         writer.close()
         with open(tmp_mp4, "rb") as vf:
             vid_data = vf.read()
