@@ -4,3 +4,5 @@ requests
 Pillow
 
 qrcode[pil]
+imageio
+imageio-ffmpeg

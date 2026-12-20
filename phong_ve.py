@@ -648,35 +648,100 @@ def xu_ly_content(bot, message, admin_id):
 
 def tao_video_ai(prompt):
     prompt_en = dich_sang_tieng_anh(prompt)
-    tokens = []
+    h = "https" + "://"
+    errors = []
+
+    # TANG 1: Xoay vong tat ca HF_TOKEN, HF_TOKEN1, 2, 3...
+    hf_tokens = []
     for k, v in os.environ.items():
         if k.startswith("HF_TOKEN") and v.strip():
-            tokens.extend([t.strip() for t in v.split(",") if t.strip()])
-    tokens = list(dict.fromkeys(tokens))
-    if not tokens:
-        raise Exception("Chua cau hinh HF_TOKEN tren Render!")
-    random.shuffle(tokens)
-    h = "https" + "://"
-    models = [
-        "Wan-AI/Wan2.2-T2V-A14B",
-        "Wan-AI/Wan2.1-T2V-14B",
-        "Lightricks/LTX-Video"
-    ]
-    errors = []
-    for idx, tok in enumerate(tokens, 1):
+            hf_tokens.extend([t.strip() for t in v.split(",") if t.strip()])
+    hf_tokens = list(dict.fromkeys(hf_tokens))
+    random.shuffle(hf_tokens)
+
+    models_hf = ["Wan-AI/Wan2.2-T2V-A14B", "Wan-AI/Wan2.1-T2V-14B", "Lightricks/LTX-Video"]
+    for idx, tok in enumerate(hf_tokens, 1):
         headers = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
-        for mod in models:
+        for mod in models_hf:
             try:
                 url = f"{h}router.huggingface" + f".co/hf-inference/models/{mod}"
-                resp = requests.post(url, headers=headers, json={"inputs": prompt_en}, timeout=95)
+                resp = requests.post(url, headers=headers, json={"inputs": prompt_en}, timeout=90)
                 if resp.status_code == 200 and len(resp.content) > 5000:
                     return resp.content
-                errors.append(f"K{idx}-{mod.split("/")[-1]}({resp.status_code})")
+                errors.append(f"HF{idx}({resp.status_code})")
                 if resp.status_code in (401, 402):
                     break
-            except Exception as e:
-                errors.append(f"K{idx}-{mod.split("/")[-1]}(Timeout)")
-    raise Exception("Server Video dang qua tai: " + " | ".join(errors))
+            except Exception:
+                errors.append(f"HF{idx}(Timeout)")
+
+    # TANG 2A: Du phong SiliconFlow quoc te (SILICONFLOW_KEY, SILICONFLOW_KEY1...)
+    sf_tokens = []
+    for k, v in os.environ.items():
+        if k.startswith("SILICONFLOW_KEY") and v.strip():
+            sf_tokens.extend([t.strip() for t in v.split(",") if t.strip()])
+    for idx, tok in enumerate(list(dict.fromkeys(sf_tokens)), 1):
+        try:
+            headers = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
+            sub = requests.post(f"{h}https://siliconflow.com", headers=headers, json={"model": "Wan-AI/Wan2.1-T2V-14B", "prompt": prompt_en}, timeout=30)
+            if sub.status_code == 200:
+                req_id = sub.json().get("requestId")
+                for _ in range(18):
+                    time.sleep(5)
+                    st = requests.post(f"{h}https://siliconflow.com", headers=headers, json={"requestId": req_id}, timeout=20).json()
+                    if st.get("status") == "Succeed":
+                        v_url = st.get("results", {}).get("videos", [{}])[0].get("url")
+                        if v_url:
+                            return requests.get(v_url, timeout=60).content
+                    elif st.get("status") in ("Failed", "Error"):
+                        break
+            errors.append(f"SF{idx}({sub.status_code})")
+        except Exception:
+            errors.append(f"SF{idx}(Err)")
+
+    # TANG 2B: Du phong Fal.ai (FAL_KEY, FAL_KEY1...)
+    fal_tokens = []
+    for k, v in os.environ.items():
+        if k.startswith("FAL_KEY") and v.strip():
+            fal_tokens.extend([t.strip() for t in v.split(",") if t.strip()])
+    for idx, tok in enumerate(list(dict.fromkeys(fal_tokens)), 1):
+        try:
+            headers = {"Authorization": f"Key {tok}", "Content-Type": "application/json"}
+            resp = requests.post(f"{h}fal.run/fal-ai/ltx-video", headers=headers, json={"prompt": prompt_en}, timeout=95)
+            if resp.status_code == 200:
+                v_url = resp.json().get("video", {}).get("url")
+                if v_url:
+                    return requests.get(v_url, timeout=60).content
+            errors.append(f"FAL{idx}({resp.status_code})")
+        except Exception:
+            errors.append(f"FAL{idx}(Err)")
+
+    # TANG 3: Luoi an toan vo han 0d (Ghep 3 anh Cloudflare thanh Video Zoom 9 giay)
+    try:
+        import imageio.v2 as imageio
+        import numpy as np
+        from PIL import Image
+        angles = ["wide establishing cinematic shot", "medium dynamic angle", "dramatic close-up detail"]
+        imgs = []
+        for ang in angles:
+            raw_img = tai_anh_ai(f"{prompt}, {ang}", width=512, height=512)
+            imgs.append(Image.open(io.BytesIO(raw_img)).convert("RGB").resize((512, 512)))
+        tmp_mp4 = f"tmp_slide_{random.randint(10000,99999)}.mp4"
+        writer = imageio.get_writer(tmp_mp4, fps=12, codec="libx264", quality=7)
+        for im in imgs:
+            for f_idx in range(36):
+                scale = 1.0 + 0.14 * (f_idx / 35.0)
+                nw, nh = int(512 / scale), int(512 / scale)
+                left, top = (512 - nw) // 2, (512 - nh) // 2
+                frame = im.crop((left, top, left + nw, top + nh)).resize((512, 512), Image.Resampling.BILINEAR)
+                writer.append_data(np.array(frame))
+        writer.close()
+        with open(tmp_mp4, "rb") as vf:
+            vid_data = vf.read()
+        if os.path.exists(tmp_mp4):
+            os.remove(tmp_mp4)
+        return vid_data
+    except Exception as e3:
+        raise Exception("Loi he thong video 3 tang: " + " | ".join(errors) + f" | Slide({e3})")
 
 def xu_ly_video(bot, message, admin_id):
     parts = message.text.split(maxsplit=1)
