@@ -133,47 +133,22 @@ def dich_sang_tieng_anh(text):
 def nang_cap_prompt(prompt_en):
     p = prompt_en.strip()
     p_low = p.lower()
-    
-    # Bo qua loc thien su neu dang ve logo hoac nen sach
+
     if "no human" in p_low or "logo" in p_low:
         return p
 
-    # 1. Thien su / Nhan vat than thoai co canh
-    if any(w in p_low for w in ["angel", "thiên sứ", "thiên thần", "wing", "cánh"]):
-        tu_nam = ["man", "boy", "male", "warrior", "king", "nam", "trai", "vua", "chiến binh"]
-        gioi_tinh = "" if any(w in p_low for w in tu_nam) else "gorgeous serene young woman with flowing wavy golden hair and gentle peaceful face, "
-        return (
-            f"Full-body wide shot from head to toe of {gioi_tinh}{p}, "
-            "wearing an elegant flowing ivory white silk gown, massive soft white feathered wings, "
-            "sitting gracefully on an ancient carved marble balustrade surrounded by blooming white roses, "
-            "bright warm golden morning sunlight beams, dreamy heavenly clouds and classical marble temple in background, "
-            "soft pastel ivory and gold color palette, ethereal romantic fantasy photography, 8k resolution, sharp focus"
-        )
-    
-    # 2. Phong canh / Kien truc
-    tu_canh = ["landscape", "scenery", "background", "house", "mountain", "city", "forest", "beach", "phong cảnh", "bối cảnh", "nhà", "biển", "núi"]
+    # 1. Phong canh / Kien truc / Lau dai -> Giu nguyen bo cuc, ep chup thuc te
+    tu_canh = ["landscape", "scenery", "background", "house", "mountain", "city", "forest", "beach", "castle", "palace", "ruins", "temple", "church", "tower", "cathedral", "garden", "rose", "phong cảnh", "bối cảnh", "nhà", "biển", "núi", "lâu đài", "cung điện", "nhà thờ", "khu vườn"]
     if any(w in p_low for w in tu_canh):
-        return f"Wide breathtaking cinematic scenery of {p}, bright golden sunlight, crystal clear details, 8k photorealistic masterpiece, sharp focus"
-        
-    # 3. Nhan vat / Con nguoi (Chi dung khi co tu chi nguoi)
-    tu_nguoi = ["girl", "woman", "boy", "man", "lady", "person", "people", "model", "queen", "king", "princess", "cô gái", "chàng trai", "người", "em bé", "mẫu", "nữ", "nam", "áo dài"]
-    if any(w in p_low for w in tu_nguoi):
-        return (
-            f"Full-body cinematic portrait of {p}, clear detailed face, natural skin texture, "
-            "bright warm natural sunlight, luxury background, shot on 85mm lens, f/1.8, crisp sharp focus, 8k uhd photorealistic"
-        )
-        
-    # 4. Do vat / San pham / Do an thuc uong (Ly cafe, banh mi, xe, logo...) -> TUYET DOI KHONG VE NGUOI
-    return (
-        f"Commercial studio product photography of {p}, isolated main subject, no humans, "
-        "dramatic studio lighting, rich vibrant colors, crystal clear macro details, "
-        "deep depth of field, shot on 35mm wide-angle lens, true-to-life monumental scale, natural lighting, raw candid photography, no miniature, no tilt-shift, 8k photorealistic"
-    )
+        return f"Cinematic wide-angle architectural and landscape photography of {p}, epic true-to-life monumental scale, natural atmospheric depth, realistic textures, deep depth of field, shot on 35mm lens, 8k raw photorealistic, no miniature, no tilt-shift, no toy, no 3d render"
 
-    # Chot chan chong thua tay, thua ngon va tranh lap chu
-    anti_bug = ", strictly two arms, two hands, five fingers per hand, natural human anatomy, symmetrical wings, clean single title text, no extra limbs, no extra hands, no three arms, no mutated fingers, no duplicated text"
-    if "no extra limbs" not in prompt:
-        prompt = prompt + anti_bug
+    # 2. Nhan vat / Con nguoi / Thien than -> Giu dung mo ta, khong tu bia them den dai/lan can
+    tu_nguoi = ["girl", "woman", "boy", "man", "lady", "person", "people", "model", "queen", "king", "princess", "cô gái", "chàng trai", "người", "em bé", "mẫu", "nữ", "nam", "áo dài", "angel", "thiên sứ", "thiên thần", "warrior", "chiến binh"]
+    if any(w in p_low for w in tu_nguoi):
+        return f"Cinematic realistic portrait photography of {p}, natural skin texture, authentic proportions, atmospheric lighting, shot on 50mm lens, 8k uhd photorealistic, no cgi, no cartoon"
+
+    # 3. Mac dinh cho moi chu de khac -> Chan thuc, tu nhien, khong ep chup san pham mo hinh
+    return f"Raw realistic photography of {p}, natural lighting, authentic real-world proportions, rich natural textures, deep depth of field, shot on 35mm lens, 8k photorealistic, no miniature, no toy, no studio backdrop"
 
 def tai_anh_ai(prompt, width=768, height=768):
     import base64
@@ -182,26 +157,7 @@ def tai_anh_ai(prompt, width=768, height=768):
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     hf_tok = os.environ.get("HF_TOKEN", "").strip()
 
-    _goc_chup = random.choice([
-        "cinematic wide shot, dramatic golden hour lighting",
-        "close-up portrait, soft studio rim lighting, shallow depth of field",
-        "dynamic low angle shot, epic volumetric lighting, vibrant atmosphere",
-        "artistic medium shot, ethereal glowing light, rich details",
-        "eye-level candid composition, natural daylight, ultra detailed"
-    ])
-    _boi_canh = random.choice([
-    "golden hour sunset light, floating clouds and warm sunbeams",
-    "enchanted moonlit starry night sky, glowing silver mist",
-    "luxury marble palace balcony overlooking lush misty mountains",
-    "ethereal crystal waterfall sanctuary with soft volumetric rays",
-    "dramatic heavenly cathedral sunbeams, cinematic wide angle",
-    "serene cherry blossom garden at dawn, soft pastel bokeh",
-    "celestial golden clouds kingdom, dramatic rim lighting",
-    "ancient ruins overgrown with glowing white roses, moody twilight",
-    "grand royal staircase with floating golden particles, soft focus",
-    "mystical forest clearing with shimmering fireflies and light shafts"
-])
-    prompt_en = f"{prompt_en}, {_boi_canh}, {_goc_chup}, raw realistic photography, real-world proportions, atmospheric depth, natural textures, true-to-life scale, no miniature, no diorama, no toy, no 3d render"
+    prompt_en = f"{prompt_en}, {anti_bug}"
     img_bytes = None
     errors = []
     h = "https" + "://"
