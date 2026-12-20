@@ -648,26 +648,31 @@ def xu_ly_content(bot, message, admin_id):
 
 def tao_video_ai(prompt):
     prompt_en = dich_sang_tieng_anh(prompt)
-    hf_tok = os.environ.get("HF_TOKEN", "").strip()
-    if not hf_tok:
+    raw_toks = os.environ.get("HF_TOKEN", "").strip()
+    tokens = [t.strip() for t in raw_toks.split(",") if t.strip()]
+    if not tokens:
         raise Exception("Chua cau hinh HF_TOKEN tren Render!")
+    random.shuffle(tokens)
     h = "https" + "://"
     models = [
         "Wan-AI/Wan2.2-T2V-A14B",
         "Wan-AI/Wan2.1-T2V-14B",
         "Lightricks/LTX-Video"
     ]
-    headers = {"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"}
     errors = []
-    for mod in models:
-        try:
-            url = f"{h}router.huggingface" + f".co/hf-inference/models/{mod}"
-            resp = requests.post(url, headers=headers, json={"inputs": prompt_en}, timeout=95)
-            if resp.status_code == 200 and len(resp.content) > 5000:
-                return resp.content
-            errors.append(f"{mod.split("/")[-1]}({resp.status_code})")
-        except Exception as e:
-            errors.append(f"{mod.split("/")[-1]}(Timeout)")
+    for idx, tok in enumerate(tokens, 1):
+        headers = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
+        for mod in models:
+            try:
+                url = f"{h}router.huggingface" + f".co/hf-inference/models/{mod}"
+                resp = requests.post(url, headers=headers, json={"inputs": prompt_en}, timeout=95)
+                if resp.status_code == 200 and len(resp.content) > 5000:
+                    return resp.content
+                errors.append(f"K{idx}-{mod.split("/")[-1]}({resp.status_code})")
+                if resp.status_code in (401, 402):
+                    break
+            except Exception as e:
+                errors.append(f"K{idx}-{mod.split("/")[-1]}(Timeout)")
     raise Exception("Server Video dang qua tai: " + " | ".join(errors))
 
 def xu_ly_video(bot, message, admin_id):
