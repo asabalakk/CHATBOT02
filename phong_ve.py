@@ -180,7 +180,7 @@ def tai_anh_ai(prompt, width=768, height=768):
         try:
             url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
             headers = {"Authorization": f"Bearer {cf_tok}"}
-            cf_payload = {"prompt": prompt_en, "width": int(width), "height": int(height), "steps": 8, "seed": random.randint(1, 99999999)}
+            cf_payload = {"prompt": prompt_en, "width": int(width), "height": int(height), "num_steps": 4, "seed": random.randint(1, 99999999)}
             resp = requests.post(url_cf, headers=headers, json=cf_payload, timeout=45)
             if resp.status_code == 200:
                 b64_img = resp.json().get("result", {}).get("image")
