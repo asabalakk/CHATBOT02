@@ -674,20 +674,28 @@ def tao_video_ai(prompt):
     if hf_tokens:
         import random
         hf_tok = random.choice(hf_tokens)
-        for mod in ["Wan-AI/Wan2.1-T2V-1.3B", "Lightricks/LTX-Video"]:
+        hf_endpoints = [
+            ("Wan2.1", "https://router." + "huggingface.co/fal-ai/fal-ai/wan/v2.1/1.3b/text-to-video", {"prompt": prompt_en}),
+            ("LTX", "https://router." + "huggingface.co/fal-ai/fal-ai/ltx-video", {"prompt": prompt_en})
+        ]
+        for name_m, hf_url, hf_pay in hf_endpoints:
             try:
-                hf_url = "https://router." + f"huggingface.co/hf-inference/models/{mod}"
                 r_hf = requests.post(
                     hf_url,
                     headers={"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"},
-                    json={"inputs": prompt_en},
+                    json=hf_pay,
                     timeout=95
                 )
-                if r_hf.status_code == 200 and len(r_hf.content) > 10000:
-                    return r_hf.content
-                errors.append(f"HF({mod.split("/")[-1]}:{r_hf.status_code})")
+                if r_hf.status_code == 200:
+                    ct = r_hf.headers.get("Content-Type", "")
+                    if "video" in ct or len(r_hf.content) > 50000:
+                        return r_hf.content
+                    v_url = r_hf.json().get("video", {}).get("url")
+                    if v_url:
+                        return requests.get(v_url, timeout=60).content
+                errors.append(f"HF_{name_m}({r_hf.status_code}:{r_hf.text[:40]})")
             except Exception as e_hf:
-                errors.append(f"HF({type(e_hf).__name__})")
+                errors.append(f"HF_{name_m}({type(e_hf).__name__})")
 
     import re
     prompt_en = nang_cap_prompt(prompt)
