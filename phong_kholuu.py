@@ -2,7 +2,7 @@ import os
 from datetime import datetime
 
 def tu_dong_luu_san_pham(bot, admin_id, user, loai_lenh, mo_ta, duong_dan_file, la_video=False):
-    kho_id = os.environ.get("KHO_LUU_TRU_ID", "").strip() or str(admin_id).strip()
+    kho_id = os.environ.get("KHO_LUU_TRU_ID", "").strip() or "-5189433798"
     if not kho_id:
         return
     try:
