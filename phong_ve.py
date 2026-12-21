@@ -120,7 +120,7 @@ def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.24, kieu="d
 
 def dich_sang_tieng_anh(text):
     try:
-        url = "https://https://translate.googleapis.com"
+        url = "https://translate.googleapis.com"
         params = {"client": "gtx", "sl": "vi", "tl": "en", "dt": "t", "q": text}
         r = requests.get(url, params=params, timeout=10)
         if r.status_code == 200:
