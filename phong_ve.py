@@ -137,7 +137,7 @@ def nang_cap_prompt(prompt_goc):
     if keys:
         import random
         key = random.choice(keys)
-        url = f"https://googleapis.com{key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}"
         sys_msg = (
             "Translate and expand the following Vietnamese image description into a clear, vivid English prompt for Flux image generation. "
             "Keep EVERY detail requested by the user (subject, action, objects, background, colors, time of day). "
