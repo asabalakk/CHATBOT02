@@ -1,3 +1,4 @@
+import phong_baove
 import phong_phapche
 import os
 import threading
@@ -320,6 +321,11 @@ def xu_ly_nhap_lieu_sau_nut(message):
         return bot.reply_to(message, "👇 Sếp/bạn hãy chọn một dịch vụ bên dưới nhé:", reply_markup=tao_ban_phim(uid))
 
     noi_dung = message.text.strip()
+    if che_do in ("taoanh", "lego", "video", "taovideo", "banner", "logo", "danhtiep", "postcard", "menu", "thucdon"):
+        ok_hm, msg_hm = phong_baove.kiem_tra_han_muc_khach(message.from_user.id, ADMIN_ID)
+        if not ok_hm:
+            bot.reply_to(message, msg_hm, parse_mode="Markdown")
+            return
     if che_do in ("taoanh", "lego", "video", "taovideo", "banner", "logo", "danhthiep", "postcard", "menu", "content", "matma", "matma3"):
         hop_le, canh_bao = phong_phapche.kiemtra_phapche_ok(noi_dung)
         if not hop_le:
