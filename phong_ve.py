@@ -134,7 +134,7 @@ def nang_cap_prompt(prompt_goc):
     cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     if cf_acc and cf_tok:
-        url = f"https://cloudflare.com{cf_acc}/ai/run/@cf/meta/llama-3.1-8b-instruct"
+        url = f"https://api.https://cloudflare.com{cf_acc}/ai/run/@cf/meta/llama-3.1-8b-instruct"
         headers = {"Authorization": f"Bearer {cf_tok}"}
         payload = {
             "messages": [
