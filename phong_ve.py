@@ -139,7 +139,7 @@ def nang_cap_prompt(prompt_goc):
         key = random.choice(keys)
         url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}"
         sys_msg = (
-            "Translate and expand the following Vietnamese image description into a clear, vivid English prompt for Flux image generation. "
+            "Translate this Vietnamese image description into a concise, direct English prompt (under 25 words) for Flux AI. "
             "Keep EVERY detail requested by the user (subject, action, objects, background, colors, time of day). "
             "Do NOT turn scenes into close-up portraits unless asked. Output ONLY the English prompt, nothing else: "
         )
@@ -148,7 +148,7 @@ def nang_cap_prompt(prompt_goc):
             if r.status_code == 200:
                 txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                 if txt:
-                    return txt + ", photorealistic, high detail, natural lighting"
+                    return txt + ", sharp focus, clear detailed face, natural proportions, realistic photography, 8k"
         except Exception:
             pass
     return f"{p_en}, realistic photography, full scene clearly visible, natural lighting, high detail"
@@ -183,7 +183,7 @@ def tai_anh_ai(prompt, width=768, height=768):
             url_cf = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
             headers = {"Authorization": f"Bearer {cf_tok}"}
             print("PROMPT_GUI_AI:", prompt_en)
-            cf_payload = {"prompt": prompt_en, "num_steps": 4}
+            cf_payload = {"prompt": prompt_en, "num_steps": 6}
             resp = requests.post(url_cf, headers=headers, json=cf_payload, timeout=45)
             if resp.status_code == 200:
                 b64_img = resp.json().get("result", {}).get("image")
