@@ -272,7 +272,7 @@ def cmd_doikey(message):
     except ValueError:
         bot.reply_to(message, "❌ Chỉ nhập số nguyên.")
 
-@bot.message_handler(commands=["taoanh", "taovideo", "banner", "logo", "thucdon", "danhthiep", "postcard", "menu"])
+@bot.message_handler(commands=["taoanh", "lego", "video", "taovideo", "banner", "logo", "thucdon", "danhthiep", "postcard", "menu"])
 def cmd_ve(message):
     if not kiem_tra_mo_cua(message):
         return
@@ -320,14 +320,14 @@ def xu_ly_nhap_lieu_sau_nut(message):
         return bot.reply_to(message, "👇 Sếp/bạn hãy chọn một dịch vụ bên dưới nhé:", reply_markup=tao_ban_phim(uid))
 
     noi_dung = message.text.strip()
-    if che_do in ("taoanh", "taovideo", "banner", "logo", "danhthiep", "postcard", "menu", "content", "matma", "matma3"):
+    if che_do in ("taoanh", "lego", "video", "taovideo", "banner", "logo", "danhthiep", "postcard", "menu", "content", "matma", "matma3"):
         hop_le, canh_bao = phong_phapche.kiemtra_phapche_ok(noi_dung)
         if not hop_le:
             return bot.reply_to(message, canh_bao, parse_mode="Markdown")
 
-    if che_do in ("taoanh", "taovideo", "banner", "logo", "danhthiep", "postcard", "menu"):
+    if che_do in ("taoanh", "lego", "video", "taovideo", "banner", "logo", "danhthiep", "postcard", "menu"):
         message.text = f"/{che_do} {noi_dung}"
-        if che_do == "taovideo":
+        if che_do in ("taovideo", "video"):
             return phong_ve.xu_ly_video(bot, message, ADMIN_ID)
         return phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
 

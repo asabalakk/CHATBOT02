@@ -398,6 +398,7 @@ def xu_ly_ve(bot, message, admin_id):
     if not noi_dung:
         huong_dan = {
             "taoanh": "⚠️ Nhập mô tả ảnh. VD: `/taoanh 3D thiên sứ cánh vàng`",
+            "lego": "⚠️ Nhập mô tả mô hình LEGO. VD: `/lego quán cafe Angel phong cách Lego`",
             "banner": "⚠️ Nhập chữ trên banner. VD: `/banner ANGEL CAFE | Giảm giá 50%`",
             "logo": "⚠️ Nhập tên quán/menu cách nhau dấu `|`. VD:\n`/logo ANGEL CAFE | Trà Sữa 25k - Cà Phê 20k - Nước Ép 30k`",
             "danhthiep": "⚠️ Nhập thông tin cách nhau dấu `|`. VD:\n`/danhthiep Sếp Thịnh | CEO Angel | 0909.888.999`",
@@ -411,6 +412,12 @@ def xu_ly_ve(bot, message, admin_id):
     try:
         if cmd == "taoanh":
             file_goc = tai_anh_ai(noi_dung, 768, 768)
+            img = Image.open(file_goc).convert("RGB")
+            img = dong_dau_ban_quyen(img)
+            img.save(file_goc, quality=95)
+        elif cmd == "lego":
+            p_lego = f"Official LEGO set photography, LEGO minifigure and brick diorama of {noi_dung}, glossy ABS plastic texture, macro studio lighting, vibrant colors, 8k"
+            file_goc = tai_anh_ai(p_lego, 768, 768)
             img = Image.open(file_goc).convert("RGB")
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
