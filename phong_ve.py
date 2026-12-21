@@ -668,7 +668,7 @@ def xu_ly_content(bot, message, admin_id):
 
 
 def tao_video_ai(prompt):
-    prompt_en = nang_cap_prompt(noi_dung)
+    prompt_en = nang_cap_prompt(prompt)
     errors = []
     hf_tokens = [v.strip() for k, v in os.environ.items() if k.startswith("HF_TOKEN") and v.strip()]
     if hf_tokens:
