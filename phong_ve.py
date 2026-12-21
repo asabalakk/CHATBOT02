@@ -168,9 +168,9 @@ def tai_anh_ai(prompt, width=768, height=768):
         prompt_en = f"{prompt_en}, {anti_bug}"
     else:
         if any(w in p_check for w in ["cup", "coffee", "tea", "mug", "glass", "food", "drink", "ly", "cafe", "cà phê", "tách", "cốc"]):
-            prompt_en = f"close-up commercial photography of {prompt_en}, foreground focus, crisp details, natural morning sunlight, 8k uhd, photorealistic, no people, no humans"
+            prompt_en = f"close-up commercial photography of {prompt_en}, foreground focus, crisp details, natural morning sunlight, 8k uhd, photorealistic, still life photography, scenic view, empty environment"
         else:
-            prompt_en = f"{prompt_en}, 8k uhd, sharp focus, highly detailed, photorealistic, no people, no humans"
+            prompt_en = f"{prompt_en}, 8k uhd, sharp focus, highly detailed, photorealistic, still life photography, scenic view, empty environment"
     img_bytes = None
     errors = []
     h = "https" + "://"
@@ -194,7 +194,8 @@ def tai_anh_ai(prompt, width=768, height=768):
     else:
         errors.append("Chua cai CLOUDFLARE_ACCOUNT_ID/TOKEN")
 
-    # 2. Tang 2: AI Horde Sieu Toc (Khong ep model, GPU ranh nhan don ngay lap tuc)
+    # 2. Tang 2: Pollinations Sieu Toc (4-5s)
+    # 3. Tang 3: AI Horde Du Phong (Khong ep model, GPU ranh nhan don ngay lap tuc)
     if not img_bytes:
         try:
             horde_url = f"{h}stablehorde" + ".net/api/v2/generate/async"
@@ -212,7 +213,7 @@ def tai_anh_ai(prompt, width=768, height=768):
                 req_id = r_post.json().get("id")
                 check_url = f"{h}stablehorde" + f".net/api/v2/generate/check/{req_id}"
                 status_url = f"{h}stablehorde" + f".net/api/v2/generate/status/{req_id}"
-                for _ in range(30):
+                for _ in range(8):
                     time.sleep(3)
                     r_chk = requests.get(check_url, timeout=15).json()
                     if r_chk.get("done"):
@@ -230,7 +231,6 @@ def tai_anh_ai(prompt, width=768, height=768):
         except Exception:
             errors.append("Horde_Err")
 
-    # 3. Tang 3: Pollinations (Model turbo/flux du phong cuoi cung)
     if not img_bytes:
         try:
             import urllib.parse
