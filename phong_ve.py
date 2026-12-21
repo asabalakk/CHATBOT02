@@ -670,25 +670,6 @@ def xu_ly_content(bot, message, admin_id):
 def tao_video_ai(prompt):
     prompt_en = nang_cap_prompt(prompt)
     errors = []
-    hf_tokens = [v.strip() for k, v in os.environ.items() if k.startswith("HF_TOKEN") and v.strip()]
-    if hf_tokens:
-        import random
-        hf_tok = random.choice(hf_tokens)
-        spaces = [
-            ("Wan2.1-Space", "Wan-AI/Wan2.1"),
-            ("LTX-Space", "Lightricks/ltx-video-distilled")
-        ]
-        for s_name, s_repo in spaces:
-            try:
-                from gradio_client import Client
-                client = Client(s_repo, hf_token=hf_tok)
-                res = client.predict(prompt=prompt_en, api_name="/generate")
-                v_path = res[0]["video"] if isinstance(res, (list, tuple)) and isinstance(res[0], dict) else (res["video"] if isinstance(res, dict) else str(res))
-                if v_path and os.path.exists(v_path):
-                    with open(v_path, "rb") as vf:
-                        return vf.read()
-            except Exception as e_sp:
-                errors.append(f"{s_name}({type(e_sp).__name__})")
     # TANG 2: Luoi an toan vo han 0d (Goi truc tiep Cloudflare chuan JSON -> Video Zoom 9 giay)
     try:
         import imageio.v2 as imageio
@@ -702,14 +683,21 @@ def tao_video_ai(prompt):
         h = "https://"
         cf_url = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         cf_headers = {"Authorization": f"Bearer {cf_tok}"}
-        r_cf = requests.post(cf_url, headers=cf_headers, json={"prompt": f"{prompt_en}, cinematic movie still, wide establishing shot, high detail"}, timeout=45)
-        if r_cf.status_code != 200:
-            raise Exception(f"CF({r_cf.status_code})")
-        b64_img = r_cf.json().get("result", {}).get("image")
-        if not b64_img:
-            raise Exception("CF khong tra ve anh")
-        base_im = Image.open(io.BytesIO(base64.b64decode(b64_img))).convert("RGB").resize((640, 640), Image.Resampling.LANCZOS)
-        imgs = [base_im, base_im]
+        scene_beats = [
+            f"{prompt_en}, wide establishing cinematic shot, beginning of scene, golden lighting, 8k",
+            f"{prompt_en}, medium dynamic action shot, natural movement and expression, cinematic film grain, 8k",
+            f"{prompt_en}, emotional close-up cinematic shot, dramatic atmosphere, shallow depth of field, 8k"
+        ]
+        imgs = []
+        for idx_s, beat_p in enumerate(scene_beats):
+            r_cf = requests.post(cf_url, headers=cf_headers, json={"prompt": beat_p}, timeout=45)
+            if r_cf.status_code != 200:
+                raise Exception(f"CF({r_cf.status_code})")
+            b64_img = r_cf.json().get("result", {}).get("image")
+            if not b64_img:
+                raise Exception("CF khong tra ve anh")
+            im_s = Image.open(io.BytesIO(base64.b64decode(b64_img))).convert("RGB").resize((512, 512), Image.Resampling.LANCZOS)
+            imgs.append(im_s)
         tmp_mp4 = f"tmp_slide_{random.randint(10000,99999)}.mp4"
         writer = imageio.get_writer(tmp_mp4, fps=24, codec="libx264", quality=7)
         fade = 12
