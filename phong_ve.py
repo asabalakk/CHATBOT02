@@ -130,28 +130,28 @@ def dich_sang_tieng_anh(text):
         pass
     return text
 
-def nang_cap_prompt(prompt_en):
-    p = prompt_en.strip()
-    p_low = p.lower()
-
-    if "no human" in p_low or "logo" in p_low:
-        return p
-
-    # 1. Phong canh / Kien truc / Lau dai -> Giu nguyen bo cuc, ep chup thuc te
-    tu_vat_the = ["cup", "coffee", "tea", "mug", "glass", "bottle", "food", "drink", "dish", "plate", "bowl", "car", "suv", "bike", "phone", "watch", "laptop", "book", "bag", "shoe", "ring", "ly", "cốc", "tách", "cafe", "cà phê", "trà", "món ăn", "xe", "đồng hồ"]
-    tu_canh = ["landscape", "scenery", "background", "house", "mountain", "city", "forest", "beach", "castle", "palace", "ruins", "temple", "church", "tower", "cathedral", "garden", "rose", "phong cảnh", "bối cảnh", "nhà", "biển", "núi", "lâu đài", "cung điện", "nhà thờ", "khu vườn"]
-    if any(w in p_low for w in tu_vat_the) and any(w in p_low for w in tu_canh):
-        return f"A clear realistic photo of {p} prominently in the foreground, with the scenic landscape clearly visible in the background, bright morning sunlight, sharp focus"
-    if any(w in p_low for w in tu_canh) and not any(w in p_low for w in tu_vat_the):
-        return f"Cinematic wide-angle architectural and landscape photography of {p}, epic true-to-life monumental scale, natural atmospheric depth, realistic textures, deep depth of field, shot on 35mm lens, 8k raw photorealistic, no miniature, no tilt-shift, no toy, no 3d render"
-
-    # 2. Nhan vat / Con nguoi / Thien than -> Giu dung mo ta, khong tu bia them den dai/lan can
-    tu_nguoi = ["girl", "woman", "boy", "man", "lady", "person", "people", "model", "queen", "king", "princess", "cô gái", "chàng trai", "người", "em bé", "mẫu", "nữ", "nam", "áo dài", "angel", "thiên sứ", "thiên thần", "warrior", "chiến binh"]
-    if any(w in p_low for w in tu_nguoi):
-        return f"Cinematic realistic portrait photography of {p}, natural skin texture, authentic proportions, atmospheric lighting, shot on 50mm lens, 8k uhd photorealistic, no cgi, no cartoon"
-
-    # 3. Mac dinh cho moi chu de khac -> Chan thuc, tu nhien, khong ep chup san pham mo hinh
-    return f"Raw realistic photography of {p}, natural lighting, authentic real-world proportions, rich natural textures, deep depth of field, shot on 35mm lens, 8k photorealistic, no miniature, no toy, no studio backdrop"
+def nang_cap_prompt(prompt_goc):
+    p_en = dich_sang_tieng_anh(prompt_goc)
+    # Goi Gemini de viet lai prompt tieng Anh sat nghia 100% mo ta cua khach
+    keys = [os.environ.get(k, "").strip() for k in ["GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"] if os.environ.get(k, "").strip()]
+    if keys:
+        import random
+        key = random.choice(keys)
+        url = f"https://googleapis.com{key}"
+        sys_msg = (
+            "Translate and expand the following Vietnamese image description into a clear, vivid English prompt for Flux image generation. "
+            "Keep EVERY detail requested by the user (subject, action, objects, background, colors, time of day). "
+            "Do NOT turn scenes into close-up portraits unless asked. Output ONLY the English prompt, nothing else: "
+        )
+        try:
+            r = requests.post(url, json={"contents": [{"parts": [{"text": sys_msg + prompt_goc}]}]}, timeout=10)
+            if r.status_code == 200:
+                txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if txt:
+                    return txt + ", photorealistic, high detail, natural lighting"
+        except Exception:
+            pass
+    return f"{p_en}, realistic photography, full scene clearly visible, natural lighting, high detail"
 
 def tai_anh_ai(prompt, width=768, height=768):
     import base64
