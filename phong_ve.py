@@ -131,27 +131,30 @@ def dich_sang_tieng_anh(text):
     return text
 
 def nang_cap_prompt(prompt_goc):
-    p_en = dich_sang_tieng_anh(prompt_goc)
-    # Goi Gemini de viet lai prompt tieng Anh sat nghia 100% mo ta cua khach
-    keys = [os.environ.get(k, "").strip() for k in ["GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"] if os.environ.get(k, "").strip()]
-    if keys:
-        import random
-        key = random.choice(keys)
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}"
-        sys_msg = (
-            "Translate this Vietnamese image description into a concise, direct English prompt (under 25 words) for Flux AI. "
-            "Keep EVERY detail requested by the user (subject, action, objects, background, colors, time of day). "
-            "Do NOT turn scenes into close-up portraits unless asked. Output ONLY the English prompt, nothing else: "
-        )
+    cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    if cf_acc and cf_tok:
+        url = f"https://cloudflare.com{cf_acc}/ai/run/@cf/meta/llama-3.1-8b-instruct"
+        headers = {"Authorization": f"Bearer {cf_tok}"}
+        payload = {
+            "messages": [
+                {"role": "system", "content": "You are a translator for an AI image generator. Translate the Vietnamese description into one clear, natural English sentence describing the exact scene, objects, people, actions, and setting. Do not add extra people or objects not mentioned. Output ONLY the English sentence."},
+                {"role": "user", "content": prompt_goc}
+            ],
+            "max_tokens": 120
+        }
         try:
-            r = requests.post(url, json={"contents": [{"parts": [{"text": sys_msg + prompt_goc}]}]}, timeout=10)
+            r = requests.post(url, headers=headers, json=payload, timeout=12)
             if r.status_code == 200:
-                txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                if txt:
-                    return txt + ", sharp focus, clear detailed face, natural proportions, realistic photography, 8k"
-        except Exception:
-            pass
-    return f"{p_en}, realistic photography, full scene clearly visible, natural lighting, high detail"
+                res = r.json().get("result", {}).get("response", "").strip().strip("\"")
+                if res:
+                    print("PROMPT_EN_CHUAN:", res)
+                    return res
+        except Exception as e:
+            print("LOI_DICH_LLAMA:", e)
+    p_en = dich_sang_tieng_anh(prompt_goc)
+    print("PROMPT_EN_FALLBACK:", p_en)
+    return p_en
 
 def tai_anh_ai(prompt, width=768, height=768):
     import base64
