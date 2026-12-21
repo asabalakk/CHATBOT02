@@ -667,7 +667,7 @@ def xu_ly_content(bot, message, admin_id):
 
 def tao_video_ai(prompt):
     import re
-    prompt_en = dich_sang_tieng_anh(prompt)
+    prompt_en = nang_cap_prompt(prompt)
     h = "https" + "://"
     errors = []
 
@@ -711,16 +711,14 @@ def tao_video_ai(prompt):
         h = "https://"
         cf_url = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         cf_headers = {"Authorization": f"Bearer {cf_tok}"}
-        angles = ["full subject centered, cinematic wide angle", "full subject visible, dynamic side angle", "full subject centered, dramatic lighting"]
-        imgs = []
-        for ang in angles:
-            r_cf = requests.post(cf_url, headers=cf_headers, json={"prompt": f"{prompt_en}, {ang}"}, timeout=45)
-            if r_cf.status_code != 200:
-                raise Exception(f"CF({r_cf.status_code})")
-            b64_img = r_cf.json().get("result", {}).get("image")
-            if not b64_img:
-                raise Exception("CF khong tra ve anh")
-            imgs.append(Image.open(io.BytesIO(base64.b64decode(b64_img))).convert("RGB").resize((512, 512)))
+        r_cf = requests.post(cf_url, headers=cf_headers, json={"prompt": f"{prompt_en}, cinematic movie still, wide establishing shot, high detail"}, timeout=45)
+        if r_cf.status_code != 200:
+            raise Exception(f"CF({r_cf.status_code})")
+        b64_img = r_cf.json().get("result", {}).get("image")
+        if not b64_img:
+            raise Exception("CF khong tra ve anh")
+        base_im = Image.open(io.BytesIO(base64.b64decode(b64_img))).convert("RGB").resize((640, 640), Image.Resampling.LANCZOS)
+        imgs = [base_im, base_im]
         tmp_mp4 = f"tmp_slide_{random.randint(10000,99999)}.mp4"
         writer = imageio.get_writer(tmp_mp4, fps=24, codec="libx264", quality=7)
         fade = 12
