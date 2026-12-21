@@ -1,3 +1,4 @@
+import phong_kholuu
 import random
 import io, requests
 import os
@@ -553,6 +554,7 @@ def xu_ly_ve(bot, message, admin_id):
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
 
+        phong_kholuu.tu_dong_luu_san_pham(bot, admin_id, message.from_user, cmd, noi_dung, file_goc, la_video=False)
         if message.from_user.id == admin_id:
             with open(file_goc, "rb") as doc:
                 bot.send_document(message.chat.id, doc, caption=f"👑 Bản gốc 8K của Sếp ({cmd.upper()}) - Miễn phí 0đ!")
@@ -666,6 +668,27 @@ def xu_ly_content(bot, message, admin_id):
 
 
 def tao_video_ai(prompt):
+    prompt_en = nang_cap_prompt(noi_dung)
+    errors = []
+    hf_tokens = [v.strip() for k, v in os.environ.items() if k.startswith("HF_TOKEN") and v.strip()]
+    if hf_tokens:
+        import random
+        hf_tok = random.choice(hf_tokens)
+        for mod in ["Wan-AI/Wan2.1-T2V-1.3B", "Lightricks/LTX-Video"]:
+            try:
+                hf_url = "https://router." + f"huggingface.co/hf-inference/models/{mod}"
+                r_hf = requests.post(
+                    hf_url,
+                    headers={"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"},
+                    json={"inputs": prompt_en},
+                    timeout=95
+                )
+                if r_hf.status_code == 200 and len(r_hf.content) > 10000:
+                    return r_hf.content
+                errors.append(f"HF({mod.split("/")[-1]}:{r_hf.status_code})")
+            except Exception as e_hf:
+                errors.append(f"HF({type(e_hf).__name__})")
+
     import re
     prompt_en = nang_cap_prompt(prompt)
     h = "https" + "://"
@@ -764,6 +787,7 @@ def xu_ly_video(bot, message, admin_id):
         file_goc = f"vid_{message.chat.id}_{message.message_id}.mp4"
         with open(file_goc, "wb") as f:
             f.write(vid_bytes)
+        phong_kholuu.tu_dong_luu_san_pham(bot, admin_id, message.from_user, "taovideo", noi_dung, file_goc, la_video=True)
         if message.from_user.id == admin_id:
             bot.delete_message(message.chat.id, msg_cho.message_id)
             with open(file_goc, "rb") as vf:
