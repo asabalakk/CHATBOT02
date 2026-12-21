@@ -674,61 +674,21 @@ def tao_video_ai(prompt):
     if hf_tokens:
         import random
         hf_tok = random.choice(hf_tokens)
-        hf_endpoints = [
-            ("Wan2.1", "https://router." + "huggingface.co/fal-ai/fal-ai/wan/v2.1/1.3b/text-to-video", {"prompt": prompt_en}),
-            ("LTX", "https://router." + "huggingface.co/fal-ai/fal-ai/ltx-video", {"prompt": prompt_en})
+        spaces = [
+            ("Wan2.1-Space", "Wan-AI/Wan2.1"),
+            ("LTX-Space", "Lightricks/ltx-video-distilled")
         ]
-        for name_m, hf_url, hf_pay in hf_endpoints:
+        for s_name, s_repo in spaces:
             try:
-                r_hf = requests.post(
-                    hf_url,
-                    headers={"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"},
-                    json=hf_pay,
-                    timeout=95
-                )
-                if r_hf.status_code == 200:
-                    ct = r_hf.headers.get("Content-Type", "")
-                    if "video" in ct or len(r_hf.content) > 50000:
-                        return r_hf.content
-                    v_url = r_hf.json().get("video", {}).get("url")
-                    if v_url:
-                        return requests.get(v_url, timeout=60).content
-                errors.append(f"HF_{name_m}({r_hf.status_code}:{r_hf.text[:40]})")
-            except Exception as e_hf:
-                errors.append(f"HF_{name_m}({type(e_hf).__name__})")
-
-    import re
-    prompt_en = nang_cap_prompt(prompt)
-    h = "https" + "://"
-    errors = []
-
-    # TANG 1: Fal.ai (Lam sach khoang trang/xuong dong an trong FAL_KEY)
-    fal_tokens = []
-    for k, v in os.environ.items():
-        if k.startswith("FAL_KEY") and v.strip():
-            for t in v.split(","):
-                clean_t = re.sub(r"\s+", "", t)
-                if clean_t:
-                    fal_tokens.append(clean_t)
-    fal_urls = [
-        f"{h}fal.run/fal-ai/wan/v2.1/1.3b/text-to-video",
-        f"{h}fal.run/fal-ai/ltx-video"
-    ]
-    for idx, tok in enumerate(list(dict.fromkeys(fal_tokens)), 1):
-        headers = {"Authorization": f"Key {tok}", "Content-Type": "application/json"}
-        for fu in fal_urls:
-            try:
-                resp = requests.post(fu, headers=headers, json={"prompt": prompt_en}, timeout=110)
-                if resp.status_code == 200:
-                    v_url = resp.json().get("video", {}).get("url")
-                    if v_url:
-                        return requests.get(v_url, timeout=60).content
-                errors.append(f"FAL{idx}({resp.status_code}:{resp.text[:40]})")
-                if resp.status_code in (401, 402, 403):
-                    break
-            except Exception as ex:
-                errors.append(f"FAL{idx}({type(ex).__name__})")
-
+                from gradio_client import Client
+                client = Client(s_repo, hf_token=hf_tok)
+                res = client.predict(prompt=prompt_en, api_name="/generate")
+                v_path = res[0]["video"] if isinstance(res, (list, tuple)) and isinstance(res[0], dict) else (res["video"] if isinstance(res, dict) else str(res))
+                if v_path and os.path.exists(v_path):
+                    with open(v_path, "rb") as vf:
+                        return vf.read()
+            except Exception as e_sp:
+                errors.append(f"{s_name}({type(e_sp).__name__})")
     # TANG 2: Luoi an toan vo han 0d (Goi truc tiep Cloudflare chuan JSON -> Video Zoom 9 giay)
     try:
         import imageio.v2 as imageio

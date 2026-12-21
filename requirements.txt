@@ -6,3 +6,4 @@ Pillow
 qrcode[pil]
 imageio
 imageio-ffmpeg
+gradio_client
