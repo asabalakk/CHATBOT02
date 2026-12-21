@@ -138,8 +138,9 @@ def nang_cap_prompt(prompt_en):
         return p
 
     # 1. Phong canh / Kien truc / Lau dai -> Giu nguyen bo cuc, ep chup thuc te
+    tu_vat_the = ["cup", "coffee", "tea", "mug", "glass", "bottle", "food", "drink", "dish", "plate", "bowl", "car", "suv", "bike", "phone", "watch", "laptop", "book", "bag", "shoe", "ring", "ly", "cốc", "tách", "cafe", "cà phê", "trà", "món ăn", "xe", "đồng hồ"]
     tu_canh = ["landscape", "scenery", "background", "house", "mountain", "city", "forest", "beach", "castle", "palace", "ruins", "temple", "church", "tower", "cathedral", "garden", "rose", "phong cảnh", "bối cảnh", "nhà", "biển", "núi", "lâu đài", "cung điện", "nhà thờ", "khu vườn"]
-    if any(w in p_low for w in tu_canh):
+    if any(w in p_low for w in tu_canh) and not any(w in p_low for w in tu_vat_the):
         return f"Cinematic wide-angle architectural and landscape photography of {p}, epic true-to-life monumental scale, natural atmospheric depth, realistic textures, deep depth of field, shot on 35mm lens, 8k raw photorealistic, no miniature, no tilt-shift, no toy, no 3d render"
 
     # 2. Nhan vat / Con nguoi / Thien than -> Giu dung mo ta, khong tu bia them den dai/lan can
@@ -166,7 +167,7 @@ def tai_anh_ai(prompt, width=768, height=768):
     if is_human:
         prompt_en = f"{prompt_en}, {anti_bug}"
     else:
-        prompt_en = f"{prompt_en}, empty scenery, architecture only, no people, no humans"
+        prompt_en = f"{prompt_en}, no people, no humans"
     img_bytes = None
     errors = []
     h = "https" + "://"
