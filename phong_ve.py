@@ -134,6 +134,7 @@ def nang_cap_prompt(prompt_goc):
     cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     if cf_acc and cf_tok:
+        h = "https://"
         cf_url = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/meta/llama-3.1-8b-instruct"
         headers = {"Authorization": f"Bearer {cf_tok}"}
         payload = {
@@ -144,7 +145,7 @@ def nang_cap_prompt(prompt_goc):
             "max_tokens": 120
         }
         try:
-            r = requests.post(url, headers=headers, json=payload, timeout=12)
+            r = requests.post(cf_url, headers=headers, json=payload, timeout=12)
             if r.status_code == 200:
                 res = r.json().get("result", {}).get("response", "").strip().strip("\"")
                 if res:
@@ -707,6 +708,7 @@ def tao_video_ai(prompt):
         cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
         if not cf_acc or not cf_tok:
             raise Exception("Thieu CLOUDFLARE_ACCOUNT_ID hoac CLOUDFLARE_API_TOKEN")
+        h = "https://"
         cf_url = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         cf_headers = {"Authorization": f"Bearer {cf_tok}"}
         angles = ["full subject centered, cinematic wide angle", "full subject visible, dynamic side angle", "full subject centered, dramatic lighting"]
