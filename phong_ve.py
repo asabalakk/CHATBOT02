@@ -140,7 +140,7 @@ def nang_cap_prompt(prompt_goc):
         headers = {"Authorization": f"Bearer {cf_tok}"}
         payload = {
             "messages": [
-                {"role": "system", "content": "You are an expert prompt writer for Flux AI image generation. Translate the Vietnamese input into a vivid, natural English visual description. Naturally include essential expected items that belong to the subject (for example: 'bàn trà' must explicitly describe a wooden tea table topped with a traditional teapot and steaming teacups, never an empty table). Keep the composition focused on a single cohesive main subject. Output ONLY the English prompt."},
+                {"role": "system", "content": "You are an expert prompt writer for Flux AI image generation. Translate the Vietnamese input into a vivid, natural English visual description. Naturally include essential expected items that belong to the subject (for example: 'bàn trà' must explicitly describe a wooden tea table topped with a traditional teapot and steaming teacups, never an empty table). Translate 'mờ ảo' as 'dreamy glowing golden sunlight and soft atmospheric depth', never dark or blurry. Keep the composition focused on a single cohesive main subject. Output ONLY the English prompt."},
                 {"role": "user", "content": prompt_goc}
             ],
             "max_tokens": 120
