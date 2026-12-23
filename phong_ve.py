@@ -168,8 +168,11 @@ def tai_anh_ai(prompt, width=768, height=768):
     for brand, desc in [("rolls-royce", "ultra-luxury black SUV with classic boxy grille"), ("rolls royce", "ultra-luxury black SUV with classic boxy grille"), ("ferrari", "sleek red Italian supercar"), ("lamborghini", "angular exotic sports supercar")]:
         import re
         prompt_en = re.sub(brand, desc, prompt_en, flags=re.IGNORECASE)
+    for vi_kw, en_kw in [("nàng tiên cá", "gorgeous fantasy mermaid princess with shimmering fish tail"), ("tiên cá", "gorgeous fantasy mermaid with shimmering fish tail"), ("thiên sứ", "majestic winged celestial seraph angel"), ("thiên thần", "majestic winged angel")]:
+        if vi_kw in prompt_en.lower():
+            prompt_en = re.sub(vi_kw, en_kw, prompt_en, flags=re.IGNORECASE)
     p_check = prompt_en.lower()
-    is_human = any(k in p_check for k in ["mermaid", "seraph", "angel", "goddess", "princess", "girl", "woman", "boy", "man", "lady", "person", "people", "portrait", "angel", "warrior", "king", "queen", "princess", "model", "human", "người", "cô gái", "chàng trai"])
+    is_human = any(k in p_check for k in ["mermaid", "seraph", "angel", "goddess", "princess", "girl", "woman", "boy", "man", "lady", "person", "people", "portrait", "warrior", "king", "queen", "model", "human", "người", "cô gái", "chàng trai", "tiên cá", "thiên sứ", "thiên thần", "nữ thần", "công chúa", "nữ hoàng", "nhân vật"])
     anti_bug = "strictly two arms, two hands, five fingers per hand, natural human anatomy, symmetrical wings, no extra limbs"
     if is_human:
         prompt_en = f"{prompt_en}, {anti_bug}"
