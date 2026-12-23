@@ -677,7 +677,7 @@ def tao_anh_flux_net(prompt):
     cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     if cf_acc and cf_tok:
         h = "https://"
-        cf_url = f"{h}https://cloudflare.com{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        cf_url = f"https://cloudflare.com{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
         r = requests.post(cf_url, headers={"Authorization": f"Bearer {cf_tok}"}, json={"prompt": full_p, "steps": 8}, timeout=45)
         if r.status_code == 200 and r.json().get("result", {}).get("image"):
             raw = base64.b64decode(r.json()["result"]["image"])
