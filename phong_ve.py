@@ -418,7 +418,13 @@ def xu_ly_ve(bot, message, admin_id):
     file_preview = None
     try:
         if cmd == "taoanh":
-            file_goc = tai_anh_ai(noi_dung, 768, 768)
+            try:
+                raw_net = tao_anh_flux_net(noi_dung)
+                file_goc = f'goc_{int(time.time()*1000)}.jpg'
+                with open(file_goc, 'wb') as fg:
+                    fg.write(raw_net)
+            except Exception:
+                file_goc = tai_anh_ai(noi_dung, 768, 768)
             img = Image.open(file_goc).convert("RGB")
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
