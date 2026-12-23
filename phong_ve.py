@@ -143,7 +143,7 @@ def nang_cap_prompt(prompt_goc):
                 {"role": "system", "content": "You are an expert prompt writer for Flux AI image generation. Translate the Vietnamese input into a vivid, natural English visual description. Naturally include essential expected items that belong to the subject (for example: 'bàn trà' must explicitly describe a wooden tea table topped with a traditional teapot and steaming teacups, never an empty table). Translate 'mờ ảo' as 'dreamy glowing golden sunlight and soft atmospheric depth', never dark or blurry. For epic fantasy or sacred themes: 1) ONLY if a knight, paladin, or armored warrior is requested, describe ornate white-and-gold engraved plate armor, flowing capes, and holding a SINGLE ornate glowing broadsword cleanly in one hand with accurate five-fingered hands. 2) If an angel, seraph, goddess, or robed figure is requested (or robes/dresses are mentioned), NEVER add armor or weapons; instead describe majestic multi-winged celestial beauty, flowing white-and-gold silk robes, a glowing golden halo, heavenly sunbeams piercing clouds, white doves, and floating ethereal marble palaces in the background. 3) If a mermaid is requested, STRICTLY IGNORE any cathedral or staircase rules; describe a full-body portrait from crown to tail tip of a gorgeous fantasy mermaid princess with a sweet gentle smile, long flowing rose-gold wavy hair, golden pearl tiara, sheer pink chiffon arm drapes, and an ornate pink seashell corset top; sitting gracefully on a coastal sea rock over sparkling turquoise ocean waves at golden hour sunset, showing her entire shimmering rose-pink and gold fish tail and wide translucent tail fin resting in the water, surrounded by seashells, pearls, and warm golden sunset sparkles, 4) If ONLY architecture/palace/cathedral is requested without people, describe ONLY the majestic European Gothic cathedral or sacred palace architecture, grand staircases, heavenly sunbeams, and white doves with NO people. Strictly preserve historical, cultural, and geographical accuracy (e.g., European knights or paladins MUST be placed in European medieval Gothic castles, never Asian architecture). Keep the composition focused on a single cohesive main subject. Output ONLY the English prompt."},
                 {"role": "user", "content": prompt_goc}
             ],
-            "max_tokens": 120
+            "max_tokens": 350
         }
         try:
             r = requests.post(cf_url, headers=headers, json=payload, timeout=12)
@@ -169,7 +169,7 @@ def tai_anh_ai(prompt, width=768, height=768):
         import re
         prompt_en = re.sub(brand, desc, prompt_en, flags=re.IGNORECASE)
     p_check = prompt_en.lower()
-    is_human = any(k in p_check for k in ["girl", "woman", "boy", "man", "lady", "person", "people", "portrait", "angel", "warrior", "king", "queen", "princess", "model", "human", "người", "cô gái", "chàng trai"])
+    is_human = any(k in p_check for k in ["mermaid", "seraph", "angel", "goddess", "princess", "girl", "woman", "boy", "man", "lady", "person", "people", "portrait", "angel", "warrior", "king", "queen", "princess", "model", "human", "người", "cô gái", "chàng trai"])
     anti_bug = "strictly two arms, two hands, five fingers per hand, natural human anatomy, symmetrical wings, no extra limbs"
     if is_human:
         prompt_en = f"{prompt_en}, {anti_bug}"
