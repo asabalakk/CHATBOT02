@@ -511,7 +511,7 @@ def xu_ly_ve(bot, message, admin_id):
                             fav.write(downloaded)
                     elif mo_ta_ceo:
                         p_ceo = f"Luxury centered emblem design of {mo_ta_ceo}, clean dark solid background, sharp vector aesthetic, centered composition, no human, no man, no woman, no portrait, no face, 8k"
-                        av_tmp = tai_anh_ai(p_ceo, 512, 512)
+                        av_tmp = tai_anh_ai(p_ceo, 768, 768)
 
                     if av_tmp and os.path.exists(av_tmp):
                         img = ghep_chan_dung_ceo(img, av_tmp)
@@ -667,6 +667,26 @@ def xu_ly_content(bot, message, admin_id):
             os.remove(file_goc)
 
 
+
+def tao_anh_flux_net(prompt):
+    import base64
+    from PIL import Image
+    prompt_en = " ".join(str(nang_cap_prompt(prompt)).split())[:400]
+    full_p = f"{prompt_en}, masterpiece, ultra detailed, vibrant studio lighting, sharp focus, edge to edge full bleed composition, no black borders, no vignette, no frame, 8k resolution"
+    cf_acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    cf_tok = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    if cf_acc and cf_tok:
+        h = "https://"
+        cf_url = f"{h}https://cloudflare.com{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        r = requests.post(cf_url, headers={"Authorization": f"Bearer {cf_tok}"}, json={"prompt": full_p, "steps": 8}, timeout=45)
+        if r.status_code == 200 and r.json().get("result", {}).get("image"):
+            raw = base64.b64decode(r.json()["result"]["image"])
+            im = Image.open(io.BytesIO(raw)).convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG", quality=95)
+            return buf.getvalue()
+    raise Exception("Khong tao duoc anh net")
+
 def tao_video_ai(prompt):
     prompt_en = nang_cap_prompt(prompt)
     errors = []
@@ -682,21 +702,22 @@ def tao_video_ai(prompt):
             raise Exception("Thieu CLOUDFLARE_ACCOUNT_ID hoac CLOUDFLARE_API_TOKEN")
         h = "https://"
         cf_url = f"{h}api.cloudflare" + f".com/client/v4/accounts/{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-        cf_headers = {"Authorization": f"Bearer {cf_tok}"}
+        cf_headers = {"Authorization": f"Bearer {cf_tok}", "Content-Type": "application/json"}
+        clean_p = " ".join(str(prompt_en).split())[:350]
         scene_beats = [
-            f"{prompt_en}, wide establishing cinematic shot, beginning of scene, golden lighting, 8k",
-            f"{prompt_en}, medium dynamic action shot, natural movement and expression, cinematic film grain, 8k",
-            f"{prompt_en}, emotional close-up cinematic shot, dramatic atmosphere, shallow depth of field, 8k"
+            f"{clean_p}, wide establishing cinematic shot, bright vivid lighting, full frame, no borders, 8k",
+            f"{clean_p}, dynamic medium action shot, sharp focus, vibrant colors, full frame, 8k",
+            f"{clean_p}, dramatic close-up shot, studio lighting, ultra detailed, full frame, 8k"
         ]
         imgs = []
         for idx_s, beat_p in enumerate(scene_beats):
-            r_cf = requests.post(cf_url, headers=cf_headers, json={"prompt": beat_p}, timeout=45)
+            r_cf = requests.post(cf_url, headers=cf_headers, json={"prompt": beat_p, "steps": 6}, timeout=50)
             if r_cf.status_code != 200:
-                raise Exception(f"CF({r_cf.status_code})")
+                raise Exception(f"CF({r_cf.status_code}): {r_cf.text[:120]}")
             b64_img = r_cf.json().get("result", {}).get("image")
             if not b64_img:
                 raise Exception("CF khong tra ve anh")
-            im_s = Image.open(io.BytesIO(base64.b64decode(b64_img))).convert("RGB").resize((512, 512), Image.Resampling.LANCZOS)
+            im_s = Image.open(io.BytesIO(base64.b64decode(b64_img))).convert("RGB").resize((768, 768), Image.Resampling.LANCZOS)
             imgs.append(im_s)
         tmp_mp4 = f"tmp_slide_{random.randint(10000,99999)}.mp4"
         writer = imageio.get_writer(tmp_mp4, fps=24, codec="libx264", quality=7)
@@ -709,17 +730,17 @@ def tao_video_ai(prompt):
             for f_idx in range(start_f, total_f):
                 p = f_idx / float(total_f - 1)
                 sc1 = (1.0 + 0.15 * p) if i % 2 == 0 else (1.15 - 0.15 * p)
-                nw1, nh1 = 512.0 / sc1, 512.0 / sc1
-                l1, t1 = (512.0 - nw1) / 2.0, (512.0 - nh1) / 2.0
-                fr1 = im_curr.crop((l1, t1, l1 + nw1, t1 + nh1)).resize((512, 512), Image.Resampling.BICUBIC)
+                nw1, nh1 = 768.0 / sc1, 768.0 / sc1
+                l1, t1 = (768.0 - nw1) / 2.0, (768.0 - nh1) / 2.0
+                fr1 = im_curr.crop((l1, t1, l1 + nw1, t1 + nh1)).resize((768, 768), Image.Resampling.BICUBIC)
                 if im_next is not None and f_idx >= total_f - fade:
                     k = f_idx - (total_f - fade)
                     alpha = k / float(fade)
                     p2 = k / float(total_f - 1)
                     sc2 = (1.0 + 0.15 * p2) if (i + 1) % 2 == 0 else (1.15 - 0.15 * p2)
-                    nw2, nh2 = 512.0 / sc2, 512.0 / sc2
-                    l2, t2 = (512.0 - nw2) / 2.0, (512.0 - nh2) / 2.0
-                    fr2 = im_next.crop((l2, t2, l2 + nw2, t2 + nh2)).resize((512, 512), Image.Resampling.BICUBIC)
+                    nw2, nh2 = 768.0 / sc2, 768.0 / sc2
+                    l2, t2 = (768.0 - nw2) / 2.0, (768.0 - nh2) / 2.0
+                    fr2 = im_next.crop((l2, t2, l2 + nw2, t2 + nh2)).resize((768, 768), Image.Resampling.BICUBIC)
                     fr1 = Image.blend(fr1, fr2, alpha)
                 writer.append_data(np.array(fr1, dtype=np.uint8))
         writer.close()
