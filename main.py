@@ -204,7 +204,7 @@ def xu_ly_nut_bam(call):
     "btn_taoanh": ("taoanh", "🎨 Nhập mô tả ảnh muốn vẽ (VD: `3D thiên sứ cánh vàng`):"),
         "btn_banner": ("banner", "🖼️ Nhập nội dung Banner cách nhau dấu `|` (VD: `ANGEL CAFE | Giảm 50%`):"),
         "btn_menu": ("menu", "📋 Nhập tên quán và các món cách nhau dấu `|` (VD: `ANGEL CAFE | Cà phê đen 20k | Cà phê sữa 25k`):"),
-        "btn_logo": ("logo", "🏷️ Nhập Tên quán & Menu cách nhau dấu `|` (VD: `ANGEL CAFE | Cà Phê 20k - Trà Sữa 25k`):"),
+        "btn_logo": ("logo", "🎨 Nhập Tên thương hiệu & Mô tả Logo cách nhau dấu `|` (VD: `ANGEL AI | Đôi cánh thiên thần vàng kim sang trọng`):"),
         "btn_danhthiep": ("danhthiep", "💳 Nhập Danh Thiếp cách nhau dấu `|` (VD: `Sếp Thịnh | CEO Angel | 0909.888.999`):"),
         "btn_postcard": ("postcard", "💌 Nhập lời chúc Postcard cách nhau dấu `|` (VD: `Chúc Mừng | Vạn Sự Như Ý`):"),
         "btn_content": ("content", "✍️ Nhập sản phẩm/ý tưởng muốn viết bài quảng cáo hoặc kịch bản:"),
