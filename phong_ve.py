@@ -467,10 +467,14 @@ def xu_ly_ve(bot, message, admin_id):
             else:
                 tagline = ""
                 icon_raw = "minimalist luxury emblem"
-            try:
-                icon_en = dich_sang_tieng_anh_chuan(icon_raw)
-            except Exception:
-                icon_en = icon_raw
+            low_ic = icon_raw.lower()
+            if "cánh" in low_ic and "bướm" not in low_ic:
+                icon_en = "majestic symmetrical sparkling golden feathered angel wings spread wide, NOT butterfly wings"
+            else:
+                try:
+                    icon_en = dich_sang_tieng_anh(icon_raw) if "dich_sang_tieng_anh" else icon_raw
+                except Exception:
+                    icon_en = icon_raw
             ds_nen = [
                 ('solid matte pitch black background', (255, 215, 110)),
                 ('deep royal navy blue matte background', (255, 220, 130)),
