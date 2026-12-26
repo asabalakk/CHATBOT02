@@ -17,6 +17,7 @@ FONTS_MAP = {
     "banner": os.path.join(os.path.dirname(__file__), "fonts", "font_banner.ttf"),
     "logo": os.path.join(os.path.dirname(__file__), "fonts", "font_logo.ttf"),
     "menu": os.path.join(os.path.dirname(__file__), "fonts", "font_menu.ttf"),
+    "postcard": os.path.join(os.path.dirname(__file__), "fonts", "font_logo.ttf"),
 }
 
 def lay_font(size, kieu="default"):
@@ -103,6 +104,15 @@ def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.24, kieu="d
             while size > 18 and draw.textbbox((0, 0), line.strip(), font=font)[2] > max_w:
                 size -= 2
                 font = lay_font(size, kieu)
+        elif kieu == "postcard":
+            size = max(28, int(w * (0.072 if idx == 0 else 0.048)))
+            font = lay_font(size, "logo" if idx == 0 else "menu")
+            max_w = int(w * 0.76)
+            wrapped = textwrap.wrap(line.strip(), width=24)
+            for wl in wrapped:
+                while size > 22 and draw.textbbox((0, 0), wl, font=font)[2] > max_w:
+                    size -= 2
+                    font = lay_font(size, "logo" if idx == 0 else "menu")
         elif kieu == "menu":
             size = max(24, int(w * (0.068 if idx == 0 else 0.044)))
             font = lay_font(size, kieu)
@@ -630,7 +640,7 @@ def xu_ly_ve(bot, message, admin_id):
             p_card = f"Artistic elegant greeting card background themed around {chu_de_en}, decorative floral and festive motifs arranged at the borders and corners, spacious clean dark-tinted center area for high text contrast, strictly NO human, NO people, no text, no letters, no watermark, 8k"
             file_goc = tai_anh_ai(p_card, 768, 768)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, dong_thiep, mau_chu=(255, 250, 235), bat_dau_y=0.34, kieu="postcard")
+            img = ve_chu_can_giua(img, dong_thiep, mau_chu=(255, 223, 128), bat_dau_y=0.38, kieu="postcard")
             img.save(file_goc, quality=95)
         elif cmd == "menu":
             import re
