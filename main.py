@@ -117,6 +117,7 @@ def tao_ban_phim(user_id):
         InlineKeyboardButton("💳 Danh Thiếp", callback_data="btn_danhthiep"),
         InlineKeyboardButton("💌 Postcard", callback_data="btn_postcard"),
         InlineKeyboardButton("✍️ Viết Content", callback_data="btn_content"),
+        InlineKeyboardButton("🎬 Kịch Bản Video", callback_data="btn_kichban"),
         InlineKeyboardButton("🔐 Mã Hóa 2x2", callback_data="btn_matma"),
         InlineKeyboardButton("🛡️ Mã VIP 3x3", callback_data="btn_matma3"),
         InlineKeyboardButton("🧾 Đơn Hàng", callback_data="btn_donhang"),
@@ -207,7 +208,8 @@ def xu_ly_nut_bam(call):
         "btn_logo": ("logo", "🎨 Nhập Tên thương hiệu & Mô tả Logo cách nhau dấu `|` (VD: `ANGEL AI | Đôi cánh thiên thần vàng kim sang trọng`):"),
         "btn_danhthiep": ("danhthiep", "💳 Nhập Danh Thiếp cách nhau dấu `|` (VD: `Sếp Thịnh | CEO Angel | 0909.888.999`):"),
         "btn_postcard": ("postcard", "💌 Nhập lời chúc Postcard cách nhau dấu `|` (VD: `Chúc Mừng | Vạn Sự Như Ý`):"),
-        "btn_content": ("content", "✍️ Nhập sản phẩm/ý tưởng muốn viết bài quảng cáo hoặc kịch bản:"),
+        "btn_content": ("content", "✍️ Nhập sản phẩm/ý tưởng muốn viết bài quảng cáo:"),
+        "btn_kichban": ("kichban", "🎬 Nhập chủ đề video TikTok/Reels/Shorts muốn lên kịch bản & xuất Prompt AI (VD: `Review quán cafe sân vườn chill`):"),
         "btn_matma": ("matma", "🔐 Nhập chữ muốn mã hóa 2x2 (hoặc dán mã cần giải vào đây):"),
         "btn_matma3": ("matma3", "🛡️ Nhập chữ muốn mã hóa VIP 3x3 (hoặc dán mã VIP cần giải vào đây):"),
         "btn_doikhoa": ("doikhoa", "🔑 Nhập 3 số nguyên cách nhau dấu cách (VD: `7 19 5`):")
@@ -326,7 +328,7 @@ def xu_ly_nhap_lieu_sau_nut(message):
         if not ok_hm:
             bot.reply_to(message, msg_hm, parse_mode="Markdown")
             return
-    if che_do in ("taoanh", "lego", "video", "taovideo", "banner", "logo", "danhthiep", "postcard", "menu", "content", "matma", "matma3"):
+    if che_do in ("taoanh", "lego", "video", "taovideo", "banner", "logo", "danhthiep", "postcard", "menu", "content", "kichban", "matma", "matma3"):
         hop_le, canh_bao = phong_phapche.kiemtra_phapche_ok(noi_dung)
         if not hop_le:
             return bot.reply_to(message, canh_bao, parse_mode="Markdown")
@@ -337,8 +339,8 @@ def xu_ly_nhap_lieu_sau_nut(message):
             return phong_ve.xu_ly_video(bot, message, ADMIN_ID)
         return phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
 
-    if che_do == "content":
-        message.text = f"/content {noi_dung}"
+    if che_do in ("content", "kichban"):
+        message.text = f"/{che_do} {noi_dung}"
         return phong_ve.xu_ly_content(bot, message, ADMIN_ID)
 
     if che_do == "matma":
