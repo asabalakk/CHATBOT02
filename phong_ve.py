@@ -743,6 +743,44 @@ def tao_anh_flux_net(prompt):
 def tao_video_ai(prompt):
     prompt_en = nang_cap_prompt(prompt)
     errors = []
+
+    # TANG 1A: Goi Hugging Face Video Model (Mien phi qua HF_TOKEN)
+    hf_tok = os.environ.get("HF_TOKEN", "").strip()
+    if hf_tok:
+        try:
+            hf_url = "https://huggingface.co"
+            r_hf = requests.post(
+                hf_url,
+                headers={"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"},
+                json={"inputs": prompt_en},
+                timeout=90
+            )
+            if r_hf.status_code == 200 and len(r_hf.content) > 10000 and r_hf.content[:1] != b"{":
+                return r_hf.content
+            errors.append(f"HF({r_hf.status_code})")
+        except Exception as e_hf:
+            errors.append(f"HF_err({e_hf})")
+
+    # TANG 1B: Goi Fal.ai LTX-Video chuyen dong thuc muot ma (qua FAL_KEY)
+    fal_key = os.environ.get("FAL_KEY", "").strip()
+    if fal_key:
+        try:
+            r_fal = requests.post(
+                "https://fal.run",
+                headers={"Authorization": f"Key {fal_key}", "Content-Type": "application/json"},
+                json={"prompt": prompt_en, "num_frames": 97, "frame_rate": 24},
+                timeout=110
+            )
+            if r_fal.status_code == 200:
+                v_url = r_fal.json().get("video", {}).get("url")
+                if v_url:
+                    v_bin = requests.get(v_url, timeout=45).content
+                    if len(v_bin) > 10000:
+                        return v_bin
+            errors.append(f"FAL({r_fal.status_code})")
+        except Exception as e_fal:
+            errors.append(f"FAL_err({e_fal})")
+
     # TANG 2: Luoi an toan vo han 0d (Goi truc tiep Cloudflare chuan JSON -> Video Zoom 9 giay)
     try:
         import imageio.v2 as imageio
