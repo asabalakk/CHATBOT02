@@ -744,29 +744,34 @@ def tao_video_ai(prompt):
     prompt_en = nang_cap_prompt(prompt)
     errors = []
 
-    # TANG 1A: Goi Hugging Face Video Model (Mien phi qua HF_TOKEN)
-    hf_tok = os.environ.get("HF_TOKEN", "").strip()
-    if hf_tok:
-        try:
-            hf_url = "https://huggingface.co"
-            r_hf = requests.post(
-                hf_url,
-                headers={"Authorization": f"Bearer {hf_tok}", "Content-Type": "application/json"},
-                json={"inputs": prompt_en},
-                timeout=90
-            )
-            if r_hf.status_code == 200 and len(r_hf.content) > 10000 and r_hf.content[:1] != b"{":
-                return r_hf.content
-            errors.append(f"HF({r_hf.status_code})")
-        except Exception as e_hf:
-            errors.append(f"HF_err({e_hf})")
+    # TANG 1A: Xoay vong 4 Key Hugging Face (Mien phi 100% - Video chuyen dong thuc)
+    hf_keys = [os.environ.get(k, "").strip() for k in ["HF_TOKEN", "HF_TOKEN1", "HF_TOKEN2", "HF_TOKEN3"]]
+    hf_keys = [k for k in hf_keys if k]
+    hf_domain = "https://router." + "huggingface.co/hf-inference/models/"
+    hf_models = ["Wan-AI/Wan2.1-T2V-1.3B", "ali-vilab/text-to-video-ms-1.7b"]
 
-    # TANG 1B: Goi Fal.ai LTX-Video chuyen dong thuc muot ma (qua FAL_KEY)
+    for idx_k, tk in enumerate(hf_keys):
+        for md in hf_models:
+            try:
+                r_hf = requests.post(
+                    hf_domain + md,
+                    headers={"Authorization": f"Bearer {tk}", "Content-Type": "application/json"},
+                    json={"inputs": prompt_en},
+                    timeout=90
+                )
+                if r_hf.status_code == 200 and len(r_hf.content) > 15000 and r_hf.content[:1] != b"{":
+                    return r_hf.content
+                errors.append(f"HF{idx_k}({r_hf.status_code})")
+            except Exception as e_hf:
+                errors.append(f"HF{idx_k}_err({e_hf})")
+
+    # TANG 1B: Du phong Fal.ai LTX-Video chuyen dong sieu muot (qua FAL_KEY)
     fal_key = os.environ.get("FAL_KEY", "").strip()
     if fal_key:
         try:
+            fal_ep = "https://fal." + "run/fal-ai/ltx-video"
             r_fal = requests.post(
-                "https://fal.run",
+                fal_ep,
                 headers={"Authorization": f"Key {fal_key}", "Content-Type": "application/json"},
                 json={"prompt": prompt_en, "num_frames": 97, "frame_rate": 24},
                 timeout=110
@@ -775,7 +780,7 @@ def tao_video_ai(prompt):
                 v_url = r_fal.json().get("video", {}).get("url")
                 if v_url:
                     v_bin = requests.get(v_url, timeout=45).content
-                    if len(v_bin) > 10000:
+                    if len(v_bin) > 15000:
                         return v_bin
             errors.append(f"FAL({r_fal.status_code})")
         except Exception as e_fal:
