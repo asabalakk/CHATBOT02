@@ -499,7 +499,7 @@ def xu_ly_ve(bot, message, admin_id):
             tu_khoa_sang = ['uền trắng', 'nền kem', 'nền sáng', 'nền hồng', 'pastel', 'white', 'cream', 'light']
             co_nen_rieng = any(k in icon_raw.lower() for k in ['nền ', 'background', 'pastel'])
             if co_nen_rieng:
-                bg_en = 'matching clean minimalist studio background requested in subject'
+                bg_en = 'solid deep pitch black luxury background' if 'đen' in icon_raw.lower() else f'solid {dich_sang_tieng_anh(icon_raw)} minimalist background'
                 mau_chu_logo = (35, 25, 20) if any(k in icon_raw.lower() for k in tu_khoa_sang) else (255, 215, 110)
             else:
                 bg_en, mau_chu_logo = ('solid matte pitch black luxury background', (255, 215, 110))
