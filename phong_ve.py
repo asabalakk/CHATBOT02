@@ -605,9 +605,32 @@ def xu_ly_ve(bot, message, admin_id):
                 img = dong_dau_ban_quyen(img)
                 img.save(file_goc, quality=95)
         elif cmd == "postcard":
-            file_goc = tai_anh_ai("artistic floral watercolor greeting card background, warm soft light, clean center, no text", 768, 768)
+            import re
+            raw_p = [p.strip() for p in noi_dung.split("|") if p.strip()]
+            yeu_cau_hinh = ""
+            dong_thiep = []
+            for idx_p, item_p in enumerate(raw_p):
+                if idx_p > 0 and re.match(r"^(?:có hình|hình nền|vẽ thêm|thêm hình|kèm hình|với hình|minh họa|nền)\b", item_p, flags=re.IGNORECASE):
+                    yeu_cau_hinh = re.sub(r"^(?:có hình|hình nền|vẽ thêm|thêm hình|kèm hình|với hình|minh họa|nền)\s*", "", item_p, flags=re.IGNORECASE).strip()
+                    continue
+                m_inline = re.search(r"(?:,\s*|\s+)(?:có hình|hình nền|vẽ thêm|thêm hình|kèm hình|với hình|nền)\s+(.+)$", item_p, flags=re.IGNORECASE)
+                if m_inline:
+                    yeu_cau_hinh = m_inline.group(1).strip()
+                    item_p = item_p[:m_inline.start()].strip(" ,.-")
+                if item_p:
+                    dong_thiep.append(item_p)
+            if not dong_thiep:
+                dong_thiep = ["CHÚC MỪNG", "Vạn Sự Như Ý"]
+            dong_thiep[0] = dong_thiep[0].upper()
+            chu_de_full = " ".join(dong_thiep)
+            if yeu_cau_hinh:
+                chu_de_en = dich_sang_anh(yeu_cau_hinh) if "dich_sang_anh" in globals() else yeu_cau_hinh
+            else:
+                chu_de_en = dich_sang_anh(chu_de_full) if "dich_sang_anh" in globals() else chu_de_full
+            p_card = f"Artistic elegant greeting card background themed around {chu_de_en}, decorative floral and festive motifs arranged at the borders and corners, spacious clean dark-tinted center area for high text contrast, strictly NO human, NO people, no text, no letters, no watermark, 8k"
+            file_goc = tai_anh_ai(p_card, 768, 768)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 255, 255))
+            img = ve_chu_can_giua(img, dong_thiep, mau_chu=(255, 250, 235), bat_dau_y=0.34, kieu="postcard")
             img.save(file_goc, quality=95)
         elif cmd == "menu":
             import re
