@@ -7,6 +7,7 @@ import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 import phong_mahoa
 import phong_ve
+import phong_web
 import phong_tietkiem
 import phong_tien
 
@@ -83,7 +84,7 @@ def _safe_reply(message, text, *args, **kwargs):
         return _orig_reply(message, html.unescape(clean_plain), *args, **kwargs)
 bot.reply_to = _safe_reply
 
-app = Flask(__name__)
+import phong_web as _pw; app = Flask(__name__)
 
 TRANG_THAI_USER = {}
 QUAN_TAM_NGHI = False
@@ -368,6 +369,7 @@ from flask import Flask
 
 app = Flask(__name__)
 
+_pw.khoi_tao_web(app)
 @app.route('/')
 def home():
     return "Bot is alive!"
