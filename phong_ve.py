@@ -449,14 +449,22 @@ def xu_ly_ve(bot, message, admin_id):
             img = Image.open(file_goc).convert("RGB")
             img.save(file_goc, quality=95)
         elif cmd == "banner":
+            import re
             parts_b = [p.strip() for p in noi_dung.split("|") if p.strip()]
             ten_chinh = parts_b[0] if len(parts_b) > 0 else noi_dung.strip()
             phu_de = parts_b[1] if len(parts_b) > 1 else "ƯU ĐÃI ĐẶC BIỆT"
+            yeu_cau_hinh = parts_b[2] if len(parts_b) > 2 else ""
+            if not yeu_cau_hinh:
+                m_hinh = re.search(r"(?:,\s*|\s+)(?:có hình|hình nền|vẽ thêm|thêm hình|kèm hình|với hình)\s+(.+)$", phu_de, flags=re.IGNORECASE)
+                if m_hinh:
+                    yeu_cau_hinh = m_hinh.group(1).strip()
+                    phu_de = phu_de[:m_hinh.start()].strip(" ,.-")
             dong_banner = [ten_chinh.upper(), phu_de]
-            p_banner = (
-                "Vibrant commercial promotional advertising poster background, close-up table of appetizing cafe drinks and sweet pastries with dynamic golden splashes, empty blurred cafe interior background, strictly NO human, NO people, NO face, NO hands, "
-                "dark warm gradient center area for high text contrast, no text, no letters, no watermark, 8k"
-            )
+            if yeu_cau_hinh:
+                hinh_en = dich_sang_anh(yeu_cau_hinh) if "dich_sang_anh" in globals() else yeu_cau_hinh
+                p_banner = f"Vibrant commercial promotional advertising poster background featuring {hinh_en}, appetizing aesthetic composition, empty blurred background, strictly NO human, NO people, NO face, NO hands, dark warm gradient upper center area for high text contrast, no text, no letters, no watermark, 8k"
+            else:
+                p_banner = "Vibrant commercial promotional advertising poster background, close-up table of appetizing cafe drinks and sweet pastries with dynamic golden splashes, empty blurred cafe interior background, strictly NO human, NO people, NO face, NO hands, dark warm gradient upper center area for high text contrast, no text, no letters, no watermark, 8k"
             file_goc = tai_anh_ai(p_banner, 896, 512)
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, dong_banner, mau_chu=(255, 240, 180), bat_dau_y=0.20, kieu="banner")
