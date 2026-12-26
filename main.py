@@ -290,7 +290,7 @@ def cmd_ve(message):
 def cmd_tiet_kiem(message):
     phong_tietkiem.xu_ly_tiet_kiem(bot, message, ADMIN_ID)
 
-@bot.message_handler(commands=["content"])
+@bot.message_handler(commands=["content", "kichban", "reels"])
 def cmd_content(message):
     if not kiem_tra_mo_cua(message):
         return

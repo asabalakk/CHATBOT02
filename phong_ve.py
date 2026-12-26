@@ -668,10 +668,25 @@ def xu_ly_ve(bot, message, admin_id):
             os.remove(file_preview)
 
 def xu_ly_content(bot, message, admin_id):
-    parts = message.text.split(maxsplit=1)
+    raw_txt = message.text.strip()
+    cmd_used = raw_txt.split()[0].lower() if raw_txt else ""
+    is_script_mode = any(k in cmd_used for k in ["kichban", "reels"])
+    parts = raw_txt.split(maxsplit=1)
     noi_dung = parts[1].strip() if len(parts) > 1 else ""
     if not noi_dung:
+        if is_script_mode:
+            return bot.reply_to(message, "🎬 Nhập chủ đề video muốn lên kịch bản. VD: `/kichban Review son dưỡng môi cho nữ văn phòng`", parse_mode="Markdown")
         return bot.reply_to(message, "⚠️ Nhập sản phẩm/ý tưởng muốn viết bài. VD: `/content Viết bài quảng cáo quán cafe mới khai trương`", parse_mode="Markdown")
+    if is_script_mode or any(k in noi_dung.lower() for k in ["kịch bản", "kich ban", "tiktok", "reels", "shorts"]):
+        noi_dung = (
+            f"Hãy đóng vai Đạo diễn Video ngắn (TikTok/Reels/Shorts) triệu view. "
+            f"Viết kịch bản video chi tiết (thời lượng 30-45 giây) cho chủ đề: '{noi_dung}'.\n"
+            f"Bắt buộc trình bày rõ ràng theo 4 phần:\n"
+            f"1. 🎯 HOOK (0-3s): Câu mở đầu gây tò mò cực mạnh giữ chân người xem.\n"
+            f"2. 🎬 PHÂN CẢNH & LỜI THOẠI (3-35s): Chia làm 3-4 cảnh, mỗi cảnh ghi rõ [Góc quay/Hành động] + [Lời thoại Voice-over tự nhiên].\n"
+            f"3. 🔥 KÊU GỌI HÀNH ĐỘNG (CTA 35-45s): Chốt đơn hoặc kêu gọi tương tác.\n"
+            f"4. 🤖 BỘ PROMPT TẠO ẢNH/VIDEO AI (Tiếng Anh): Viết sẵn 3-4 câu lệnh tiếng Anh chuẩn điện ảnh (cinematic lighting, 8k, smooth camera movement) tương ứng từng cảnh để dùng cho Kling/Runway/Sora hoặc lệnh /taoanh."
+        )
 
     msg_cho = bot.reply_to(message, "✍️ Đang khởi tạo ý tưởng và viết content chuyên nghiệp...")
     file_goc = None
