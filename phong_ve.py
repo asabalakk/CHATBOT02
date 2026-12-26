@@ -468,8 +468,25 @@ def xu_ly_ve(bot, message, admin_id):
                 tagline = ""
                 icon_raw = "minimalist luxury emblem"
             low_ic = icon_raw.lower()
-            if "cánh" in low_ic and "bướm" not in low_ic:
-                icon_en = "majestic symmetrical sparkling golden feathered angel wings spread wide, NOT butterfly wings"
+            tu_dien_icon = {
+                "cánh": "majestic symmetrical sparkling golden feathered angel wings spread wide, NOT butterfly wings",
+                "wing": "majestic symmetrical sparkling golden feathered angel wings spread wide, NOT butterfly wings",
+                "vương miện": "luxury 3D royal golden crown emblem with glowing gemstones",
+                "crown": "luxury 3D royal golden crown emblem with glowing gemstones",
+                "rồng": "majestic 3D golden dragon emblem coiled powerfully, metallic texture",
+                "sư tử": "fierce majestic 3D golden lion head emblem, royal luxury style",
+                "kim cương": "brilliant 3D cut diamond emblem with sparkling light reflections",
+                "cà phê": "minimalist luxury golden coffee cup with rising aromatic steam emblem",
+                "cafe": "minimalist luxury golden coffee cup with rising aromatic steam emblem",
+                "sen": "elegant 3D golden lotus flower emblem, serene luxury aesthetic"
+            }
+            matched_icon = None
+            for k, v in tu_dien_icon.items():
+                if k in low_ic:
+                    matched_icon = v
+                    break
+            if matched_icon:
+                icon_en = matched_icon
             else:
                 try:
                     icon_en = dich_sang_tieng_anh(icon_raw) if "dich_sang_tieng_anh" else icon_raw
