@@ -368,8 +368,8 @@ import threading
 from flask import Flask
 
 app = Flask(__name__)
+import phong_web as _pw; _pw.khoi_tao_web(app)
 
-_pw.khoi_tao_web(app)
 @app.route('/')
 def home():
     return "Bot is alive!"

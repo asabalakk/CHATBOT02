@@ -28,6 +28,8 @@ def khoi_tao_web(app):
     app.secret_key = os.environ.get("BOT_TOKEN", "angel_secret_2026")
     P_AD = os.environ.get("MATRIX_PIN", "88889999").strip()
     P_NV = os.environ.get("STAFF_PIN", "123456").strip()
+    @app.route("/")
+    def idx(): return redirect(url_for("login"))
     @app.route("/login", methods=["GET", "POST"])
     def login():
         err = ""
