@@ -314,7 +314,7 @@ def cmd_ve(message):
     if "4k" in txt_low or "8k" in txt_low:
         bot.reply_to(message, "💡 **Mẹo Phòng Tiết Kiệm:** Ảnh 4K/8K tốn gấp 3 lần ảnh thường. Nếu Sếp chỉ đăng Facebook hoặc Story thì lần sau bỏ chữ 4K/8K đi cho đỡ tốn tiền mà Facebook vẫn nén như nhau nhé!", parse_mode="Markdown")
     if message.text.startswith("/thucdon"):
-        message.text = message.text.replace("/thucdon", "/logo", 1)
+        message.text = message.text.replace("/thucdon", "/menu", 1)
     if message.text and message.text.startswith("/taovideo"):
         if message.from_user.id != ADMIN_ID:
             return bot.reply_to(message, "⛔ Tính năng Tạo Video AI hiện chỉ mở riêng cho Sếp!")
