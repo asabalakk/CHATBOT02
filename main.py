@@ -113,7 +113,6 @@ def tao_ban_phim(user_id):
     kb = InlineKeyboardMarkup(row_width=2)
     kb.add(
         InlineKeyboardButton("🎨 Vẽ Ảnh AI", callback_data="btn_taoanh"),
-        InlineKeyboardButton("🎬 Tạo Video AI", callback_data="btn_taovideo"),
         InlineKeyboardButton("🖼️ Tạo Banner", callback_data="btn_banner"),
         InlineKeyboardButton("🎨 Tạo Logo", callback_data="btn_logo"),
         InlineKeyboardButton("📋 Tạo Menu", callback_data="btn_menu"),
@@ -130,7 +129,8 @@ def tao_ban_phim(user_id):
     if user_id == ADMIN_ID:
         nut_nghi = "🟢 Mở Tiếp Khách" if QUAN_TAM_NGHI else "⏸️ Tạm Nghỉ Quán"
         kb.add(
-            InlineKeyboardButton("📊 Doanh Thu (Sếp)", callback_data="btn_doanhthu"),
+            InlineKeyboardButton("🎬 Tạo Video AI", callback_data="btn_taovideo"),
+        InlineKeyboardButton("📊 Doanh Thu (Sếp)", callback_data="btn_doanhthu"),
             InlineKeyboardButton(nut_nghi, callback_data="btn_nghi"),
             InlineKeyboardButton("🔑 Đổi Khóa (Sếp)", callback_data="btn_doikhoa"),
             InlineKeyboardButton("🔄 Sang Bot 1 (Sếp)", callback_data="btn_sangbot1"),
@@ -300,7 +300,13 @@ def cmd_doikey(message):
     except ValueError:
         bot.reply_to(message, "❌ Chỉ nhập số nguyên.")
 
-@bot.message_handler(commands=["taoanh", "lego", "video", "taovideo", "banner", "logo", "thucdon", "danhthiep", "postcard", "menu"])
+@bot.message_handler(commands=["video", "taovideo"])
+def cmd_video_sep(message):
+    if message.from_user.id != ADMIN_ID:
+        return bot.reply_to(message, "⛔ Tính năng Tạo Video AI hiện chỉ mở riêng cho Sếp!")
+    phong_ve.xu_ly_video(bot, message, ADMIN_ID)
+
+@bot.message_handler(commands=["taoanh", "lego", "banner", "logo", "thucdon", "danhthiep", "postcard", "menu"])
 def cmd_ve(message):
     if not kiem_tra_mo_cua(message):
         return
@@ -310,6 +316,8 @@ def cmd_ve(message):
     if message.text.startswith("/thucdon"):
         message.text = message.text.replace("/thucdon", "/logo", 1)
     if message.text and message.text.startswith("/taovideo"):
+        if message.from_user.id != ADMIN_ID:
+            return bot.reply_to(message, "⛔ Tính năng Tạo Video AI hiện chỉ mở riêng cho Sếp!")
         return phong_ve.xu_ly_video(bot, message, ADMIN_ID)
     phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
 
@@ -361,6 +369,8 @@ def xu_ly_nhap_lieu_sau_nut(message):
     if che_do in ("taoanh", "lego", "video", "taovideo", "banner", "logo", "danhthiep", "postcard", "menu"):
         message.text = f"/{che_do} {noi_dung}"
         if che_do in ("taovideo", "video"):
+            if message.from_user.id != ADMIN_ID:
+                return bot.reply_to(message, "⛔ Tính năng Tạo Video AI hiện chỉ mở riêng cho Sếp!")
             return phong_ve.xu_ly_video(bot, message, ADMIN_ID)
         return phong_ve.xu_ly_ve(bot, message, ADMIN_ID)
 
