@@ -86,7 +86,6 @@ bot.reply_to = _safe_reply
 
 import phong_web as _pw
 app = Flask(__name__)
-_pw.khoi_tao_web(app)
 
 TRANG_THAI_USER = {}
 QUAN_TAM_NGHI = False
@@ -94,6 +93,7 @@ QUAN_TAM_NGHI = False
 @app.route("/")
 def keep_alive():
     return "ANGEL_AI_KING V2 COMPLETE EDITION IS RUNNING!"
+_pw.khoi_tao_web(app)
 
 def run_web():
     port = int(os.environ.get("PORT", 8080))
@@ -365,39 +365,3 @@ if __name__ == "__main__":
     threading.Thread(target=run_web, daemon=True).start()
     print("🚀 Bot ANGEL_AI_KING V2 COMPLETE EDITION đang chạy...")
     bot.infinity_polling(skip_pending=True)
-import os
-import threading
-from flask import Flask
-
-app = Flask(__name__)
-import phong_web as _pw; _pw.khoi_tao_web(app)
-
-@app.route('/')
-def home():
-    return "Bot is alive!"
-
-def run_web():
-    port = int(os.environ.get("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
-
-if __name__ == "__main__":
-    # 1. Mở luồng chạy Web Server trước để Render nhận diện cổng ngay lập tức
-    threading.Thread(target=run_web, daemon=True).start()
-    
-    # 2. Sau đó mới chạy Bot Telegram ở luồng chính
-    print("🚀 Bot ANGEL_AI_KING V2 COMPLETE EDITION đang chạy...")
-    bot.infinity_polling() # (Hoặc hàm chạy bot tương ứng của bạn)
-
-import time
-
-# Thêm đoạn này trước khi chạy bot để bản cũ kịp tắt hẳn
-time.sleep(5)
-bot.remove_webhook()
-
-while True:
-    try:
-        print("🚀 Bot ANGEL_AI_KING V2 COMPLETE EDITION đang kết nối Telegram...")
-        bot.infinity_polling(skip_pending=True, timeout=60, long_polling_timeout=60)
-    except Exception as e:
-        print(f"⚠️ Lỗi kết nối (đang thử lại sau 5s): {e}")
-        time.sleep(5)
