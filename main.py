@@ -84,7 +84,9 @@ def _safe_reply(message, text, *args, **kwargs):
         return _orig_reply(message, html.unescape(clean_plain), *args, **kwargs)
 bot.reply_to = _safe_reply
 
-import phong_web as _pw; app = Flask(__name__)
+import phong_web as _pw
+app = Flask(__name__)
+_pw.khoi_tao_web(app)
 
 TRANG_THAI_USER = {}
 QUAN_TAM_NGHI = False
