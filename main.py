@@ -161,6 +161,13 @@ def menu(message):
         text += "\n\n🔐 _Đã mở khóa bảng điều khiển Admin của Sếp._"
     bot.reply_to(message, text, parse_mode="Markdown", reply_markup=tao_ban_phim(message.from_user.id))
 
+@bot.callback_query_handler(func=lambda call: call.data.startswith("btn_kn_"))
+def cb_khieu_nai_don(call):
+    ma_don = call.data.replace("btn_kn_", "")
+    TRANG_THAI_USER[call.from_user.id] = f"kn_{ma_don}"
+    bot.answer_callback_query(call.id)
+    bot.send_message(call.message.chat.id, f"📩 **KHIẾU NẠI ĐƠN HÀNG #{ma_don}**\nVui lòng nhập nội dung phản ánh của bạn bên dưới:", parse_mode="Markdown")
+
 @bot.callback_query_handler(func=lambda call: call.data in ["btn_luuanh", "btn_khoanh"] or call.data.startswith("layanh_"))
 def cb_tiet_kiem(call):
     phong_tietkiem.xu_ly_nut_tiet_kiem(bot, call)
@@ -371,6 +378,10 @@ def xu_ly_nhap_lieu_sau_nut(message):
             return bot.reply_to(message, f"🔓 *Giải mã VIP 3x3:*\n`{phong_mahoa.giai_ma_3x3(noi_dung)}`", parse_mode="Markdown")
         return bot.reply_to(message, f"🛡️ *Mã VIP 3x3:*\n`{phong_mahoa.ma_hoa_3x3(noi_dung)}`", parse_mode="Markdown")
 
+    if che_do.startswith("kn_"):
+        ma_don = che_do.replace("kn_", "")
+        message.text = f"/khieu_nai [Đơn #{ma_don}] {noi_dung}"
+        return phong_phapche.xu_ly_lenh_phapche(bot, message, ADMIN_ID)
     if che_do == "passweb" and uid == ADMIN_ID:
         message.text = f"/passweb {noi_dung}"
         return xu_ly_passweb(message)

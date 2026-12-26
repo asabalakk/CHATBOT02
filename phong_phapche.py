@@ -1,3 +1,4 @@
+import phong_web
 import os
 import time
 import hashlib
@@ -115,6 +116,11 @@ def chay_phong_phapche(bot: telebot.TeleBot, message):
                 parse_mode="Markdown"
             )
             return
+        try:
+            _ten = message.from_user.first_name or str(message.from_user.id)
+            phong_web.ghi_nhan_khieu_nai(message.from_user.id, _ten, noi_dung)
+        except Exception:
+            pass
 
         LICH_SU_KHIEU_NAI[user_id] = now
 
