@@ -505,8 +505,8 @@ def xu_ly_ve(bot, message, admin_id):
                 bg_en = 'matching clean minimalist studio background requested in subject'
                 mau_chu_logo = (35, 25, 20) if any(k in icon_raw.lower() for k in tu_khoa_sang) else (255, 215, 110)
             else:
-                bg_en, mau_chu_logo = random.choice(ds_nen)
-            p_logo = f'Minimalist luxury 3D vector logo icon of {icon_en}, centered in the top 45% of the frame, thin golden circle frame, on {bg_en}, large clean empty space at the bottom, flat vector graphic style, strictly NO SCENERY, NO PEOPLE, NO TEXT, NO LETTERS, 8k'
+                bg_en, mau_chu_logo = ('solid matte pitch black luxury background', (255, 215, 110))
+            p_logo = f'Minimalist luxury 3D metallic logo mark of {icon_en}, centered in the top 45% of the frame, on {bg_en}, large clean empty space at the bottom, ultra sharp studio lighting, strictly NO CIRCLE, NO RING, NO FRAME, NO SCENERY, NO PEOPLE, NO TEXT, NO LETTERS, 8k'
             file_goc = tai_anh_ai(p_logo, 768, 768)
             img = Image.open(file_goc).convert('RGB')
             tagline_fmt = f'—  {tagline.upper()}  —' if tagline else ''
