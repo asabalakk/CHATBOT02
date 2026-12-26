@@ -103,6 +103,15 @@ def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.24, kieu="d
             while size > 18 and draw.textbbox((0, 0), line.strip(), font=font)[2] > max_w:
                 size -= 2
                 font = lay_font(size, kieu)
+        elif kieu == "banner":
+            size = max(28, int(w * (0.075 if idx == 0 else 0.048)))
+            font = lay_font(size, kieu)
+            max_w = int(w * 0.86)
+            wrapped = textwrap.wrap(line.strip(), width=28)
+            for wl in wrapped:
+                while size > 22 and draw.textbbox((0, 0), wl, font=font)[2] > max_w:
+                    size -= 2
+                    font = lay_font(size, kieu)
         else:
             size = max(16, w // (28 if idx == 0 else 36))
             font = lay_font(size, kieu)
@@ -450,7 +459,7 @@ def xu_ly_ve(bot, message, admin_id):
             )
             file_goc = tai_anh_ai(p_banner, 896, 512)
             img = Image.open(file_goc).convert("RGB")
-            img = ve_chu_can_giua(img, dong_banner, mau_chu=(255, 240, 180), bat_dau_y=0.28, kieu="banner")
+            img = ve_chu_can_giua(img, dong_banner, mau_chu=(255, 240, 180), bat_dau_y=0.20, kieu="banner")
             img.save(file_goc, quality=95)
         elif cmd == "logo":
             parts_l = [p.strip() for p in noi_dung.split("|") if p.strip()]
