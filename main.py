@@ -135,7 +135,9 @@ def tao_ban_phim(user_id):
             InlineKeyboardButton("🔑 Đổi Khóa (Sếp)", callback_data="btn_doikhoa"),
             InlineKeyboardButton("🔄 Sang Bot 1 (Sếp)", callback_data="btn_sangbot1"),
             InlineKeyboardButton("💾 Lưu Ảnh (Sếp)", callback_data="btn_luuanh"),
-            InlineKeyboardButton("📂 Kho Ảnh 0đ (Sếp)", callback_data="btn_khoanh")
+            InlineKeyboardButton("📂 Kho Ảnh 0đ (Sếp)", callback_data="btn_khoanh"),
+            InlineKeyboardButton("📊 Web Số Liệu (Sếp)", url="https://chatbot02-gbnw.onrender.com"),
+            InlineKeyboardButton("🔐 Đổi Pass Web (Sếp)", callback_data="btn_passweb")
         )
     return kb
 
