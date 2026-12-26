@@ -454,7 +454,7 @@ def xu_ly_ve(bot, message, admin_id):
             phu_de = parts_b[1] if len(parts_b) > 1 else "ƯU ĐÃI ĐẶC BIỆT"
             dong_banner = [ten_chinh.upper(), phu_de]
             p_banner = (
-                "Vibrant commercial promotional advertising poster background, appetizing cafe drinks and sweet pastries with dynamic golden splashes, "
+                "Vibrant commercial promotional advertising poster background, close-up table of appetizing cafe drinks and sweet pastries with dynamic golden splashes, empty blurred cafe interior background, strictly NO human, NO people, NO face, NO hands, "
                 "dark warm gradient center area for high text contrast, no text, no letters, no watermark, 8k"
             )
             file_goc = tai_anh_ai(p_banner, 896, 512)
