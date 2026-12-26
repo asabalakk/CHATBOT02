@@ -90,7 +90,7 @@ app = Flask(__name__)
 TRANG_THAI_USER = {}
 QUAN_TAM_NGHI = False
 
-@app.route("/")
+@app.route("/ping")
 def keep_alive():
     return "ANGEL_AI_KING V2 COMPLETE EDITION IS RUNNING!"
 _pw.khoi_tao_web(app)
