@@ -103,6 +103,15 @@ def ve_chu_can_giua(img, lines, mau_chu=(255, 255, 255), bat_dau_y=0.24, kieu="d
             while size > 18 and draw.textbbox((0, 0), line.strip(), font=font)[2] > max_w:
                 size -= 2
                 font = lay_font(size, kieu)
+        elif kieu == "menu":
+            size = max(24, int(w * (0.068 if idx == 0 else 0.044)))
+            font = lay_font(size, kieu)
+            max_w = int(w * 0.74)
+            wrapped = textwrap.wrap(line.strip(), width=26)
+            for wl in wrapped:
+                while size > 20 and draw.textbbox((0, 0), wl, font=font)[2] > max_w:
+                    size -= 2
+                    font = lay_font(size, kieu)
         elif kieu == "banner":
             size = max(28, int(w * (0.075 if idx == 0 else 0.048)))
             font = lay_font(size, kieu)
@@ -601,14 +610,31 @@ def xu_ly_ve(bot, message, admin_id):
             img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 255, 255))
             img.save(file_goc, quality=95)
         elif cmd == "menu":
-            file_goc = tai_anh_ai("luxury minimalist cream and gold cafe menu paper frame background, soft botanical border, clean empty center space, no text, no letters", 768, 1024)
-            img = Image.open(file_goc).convert("RGB")
-            dong_menu = [p.strip() for p in noi_dung.split("|") if p.strip()]
+            import re
+            raw_m = [p.strip() for p in noi_dung.split("|") if p.strip()]
+            yeu_cau_hinh = ""
+            dong_menu = []
+            for idx_m, item_m in enumerate(raw_m):
+                if idx_m > 0 and re.match(r"^(?:có hình|hình nền|vẽ thêm|thêm hình|kèm hình|với hình|minh họa)\b", item_m, flags=re.IGNORECASE):
+                    yeu_cau_hinh = re.sub(r"^(?:có hình|hình nền|vẽ thêm|thêm hình|kèm hình|với hình|minh họa)\s*", "", item_m, flags=re.IGNORECASE).strip()
+                    continue
+                m_inline = re.search(r"(?:,\s*|\s+)(?:có hình|hình nền|vẽ thêm|thêm hình|kèm hình|với hình)\s+(.+)$", item_m, flags=re.IGNORECASE)
+                if m_inline:
+                    yeu_cau_hinh = m_inline.group(1).strip()
+                    item_m = item_m[:m_inline.start()].strip(" ,.-")
+                if item_m:
+                    dong_menu.append(item_m)
             if dong_menu:
-                dong_menu[0] = f"★ {dong_menu[0].upper()} ★"
-            img = ve_chu_can_giua(img, dong_menu, mau_chu=(255, 248, 225), bat_dau_y=0.22, kieu="menu")
+                dong_menu[0] = f"- {dong_menu[0].upper()} -"
+            if not yeu_cau_hinh and len(dong_menu) > 1:
+                mon_clean = [re.sub(r"\d+[kKđĐdD.,]*", "", x).strip() for x in dong_menu[1:4]]
+                yeu_cau_hinh = ", ".join([x for x in mon_clean if x])
+            hinh_en = dich_sang_anh(yeu_cau_hinh) if (yeu_cau_hinh and "dich_sang_anh" in globals()) else (yeu_cau_hinh or "appetizing cafe drinks and pastries")
+            p_menu = f"Luxury minimalist cream and gold menu poster frame background, spacious clean dark-tinted center area for menu text, aesthetic illustrations of {hinh_en} arranged artistically at the bottom border and corners, strictly NO human, NO people, no text, no letters, 8k"
+            file_goc = tai_anh_ai(p_menu, 768, 1024)
+            img = Image.open(file_goc).convert("RGB")
+            img = ve_chu_can_giua(img, dong_menu, mau_chu=(255, 248, 225), bat_dau_y=0.20, kieu="menu")
             img.save(file_goc, quality=95)
-
         phong_kholuu.tu_dong_luu_san_pham(bot, admin_id, message.from_user, cmd, noi_dung, file_goc, la_video=False)
         if message.from_user.id == admin_id:
             with open(file_goc, "rb") as doc:
