@@ -215,6 +215,7 @@ def xu_ly_nut_bam(call):
         "btn_kichban": ("kichban", "🎬 Nhập chủ đề video TikTok/Reels/Shorts muốn lên kịch bản & xuất Prompt AI (VD: `Review quán cafe sân vườn chill`):"),
         "btn_matma": ("matma", "🔐 Nhập chữ muốn mã hóa 2x2 (hoặc dán mã cần giải vào đây):"),
         "btn_matma3": ("matma3", "🛡️ Nhập chữ muốn mã hóa VIP 3x3 (hoặc dán mã VIP cần giải vào đây):"),
+        "btn_passweb": ("passweb", "🔐 Nhập tài khoản (`sep` hoặc `nhanvien`) và mật khẩu mới cách nhau dấu cách (VD: `sep 99998888` hoặc `nhanvien 654321`):" ),
         "btn_doikhoa": ("doikhoa", "🔑 Nhập 3 số nguyên cách nhau dấu cách (VD: `7 19 5`):")
     }
 
@@ -263,6 +264,18 @@ def cmd_mahoa(message):
         bot.reply_to(message, f"🛡️ *Mã VIP 3x3:*\n`{phong_mahoa.ma_hoa_3x3(nd)}`", parse_mode="Markdown")
     elif cmd == "/giaima3":
         bot.reply_to(message, f"🔓 *Giải mã VIP 3x3:*\n`{phong_mahoa.giai_ma_3x3(nd)}`", parse_mode="Markdown")
+
+@bot.message_handler(commands=["passweb"])
+def xu_ly_passweb(message):
+    if message.from_user.id != ADMIN_ID:
+        return
+    parts = message.text.split()
+    if len(parts) < 3 or parts[1].lower() not in ("sep", "nhanvien"):
+        return bot.reply_to(message, "⚠️ Sai cú pháp! Nhập: `/passweb sep mat_khau_moi` hoặc `/passweb nhanvien mat_khau_moi`", parse_mode="Markdown")
+    acc = parts[1].lower()
+    mk = parts[2].strip()
+    phong_web.doi_pass_web(acc, mk)
+    bot.reply_to(message, f"✅ Đã đổi mật khẩu Web cho tài khoản `{acc}` thành: `{mk}`", parse_mode="Markdown")
 
 @bot.message_handler(commands=["doimatkhau"])
 def cmd_doikey(message):
@@ -356,6 +369,9 @@ def xu_ly_nhap_lieu_sau_nut(message):
             return bot.reply_to(message, f"🔓 *Giải mã VIP 3x3:*\n`{phong_mahoa.giai_ma_3x3(noi_dung)}`", parse_mode="Markdown")
         return bot.reply_to(message, f"🛡️ *Mã VIP 3x3:*\n`{phong_mahoa.ma_hoa_3x3(noi_dung)}`", parse_mode="Markdown")
 
+    if che_do == "passweb" and uid == ADMIN_ID:
+        message.text = f"/passweb {noi_dung}"
+        return xu_ly_passweb(message)
     if che_do == "doikhoa" and uid == ADMIN_ID:
         message.text = f"/doimatkhau {noi_dung}"
         return cmd_doikey(message)
