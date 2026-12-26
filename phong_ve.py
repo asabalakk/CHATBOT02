@@ -433,13 +433,11 @@ def xu_ly_ve(bot, message, admin_id):
             except Exception:
                 file_goc = tai_anh_ai(noi_dung, 768, 768)
             img = Image.open(file_goc).convert("RGB")
-            img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "lego":
             p_lego = f"Official LEGO set photography, LEGO minifigure and brick diorama of {noi_dung}, glossy ABS plastic texture, macro studio lighting, vibrant colors, 8k"
             file_goc = tai_anh_ai(p_lego, 768, 768)
             img = Image.open(file_goc).convert("RGB")
-            img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "banner":
             parts_b = [p.strip() for p in noi_dung.split("|") if p.strip()]
@@ -453,7 +451,6 @@ def xu_ly_ve(bot, message, admin_id):
             file_goc = tai_anh_ai(p_banner, 896, 512)
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, dong_banner, mau_chu=(255, 240, 180), bat_dau_y=0.28, kieu="banner")
-            img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "logo":
             parts_l = [p.strip() for p in noi_dung.split("|") if p.strip()]
@@ -506,12 +503,11 @@ def xu_ly_ve(bot, message, admin_id):
                 mau_chu_logo = (35, 25, 20) if any(k in icon_raw.lower() for k in tu_khoa_sang) else (255, 215, 110)
             else:
                 bg_en, mau_chu_logo = ('solid matte pitch black luxury background', (255, 215, 110))
-            p_logo = f'Minimalist luxury 3D metallic logo mark of {icon_en}, centered in the top 45% of the frame, on {bg_en}, large clean empty space at the bottom, ultra sharp studio lighting, strictly NO CIRCLE, NO RING, NO FRAME, NO SCENERY, NO PEOPLE, NO TEXT, NO LETTERS, 8k'
+            p_logo = f'Minimalist luxury 3D metallic sculpture of {icon_en}, centered in the upper middle, floating cleanly against {bg_en}, vast empty pure black space around and below, ultra sharp studio lighting, clean minimalist composition, strictly NO TEXT, NO LETTERS, 8k'
             file_goc = tai_anh_ai(p_logo, 768, 768)
             img = Image.open(file_goc).convert('RGB')
             tagline_fmt = f'—  {tagline.upper()}  —' if tagline else ''
             img = ve_chu_can_giua(img, [brand_name.upper(), tagline_fmt], mau_chu=mau_chu_logo, bat_dau_y=0.68, kieu='logo')
-            img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "danhthiep":
                 dong_dt = [p.strip() for p in noi_dung.split("|") if p.strip()]
@@ -586,7 +582,6 @@ def xu_ly_ve(bot, message, admin_id):
             file_goc = tai_anh_ai("artistic floral watercolor greeting card background, warm soft light, clean center, no text", 768, 768)
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, chuan_hoa_dong_chu(noi_dung, 24), mau_chu=(255, 255, 255))
-            img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "menu":
             file_goc = tai_anh_ai("luxury minimalist cream and gold cafe menu paper frame background, soft botanical border, clean empty center space, no text, no letters", 768, 1024)
@@ -595,7 +590,6 @@ def xu_ly_ve(bot, message, admin_id):
             if dong_menu:
                 dong_menu[0] = f"★ {dong_menu[0].upper()} ★"
             img = ve_chu_can_giua(img, dong_menu, mau_chu=(255, 248, 225), bat_dau_y=0.22, kieu="menu")
-            img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
 
         phong_kholuu.tu_dong_luu_san_pham(bot, admin_id, message.from_user, cmd, noi_dung, file_goc, la_video=False)
