@@ -469,8 +469,8 @@ def xu_ly_ve(bot, message, admin_id):
                 icon_raw = "minimalist luxury emblem"
             low_ic = icon_raw.lower()
             tu_dien_icon = {
-                "cánh": "majestic symmetrical sparkling golden feathered angel wings spread wide, NOT butterfly wings",
-                "wing": "majestic symmetrical sparkling golden feathered angel wings spread wide, NOT butterfly wings",
+                "cánh": "pure symmetrical 3D metallic golden feathered wings spread wide, standalone iconic brand mark, NO face, NO head, NO circle frame, NO ring, clean minimalist luxury composition",
+                "wing": "pure symmetrical 3D metallic golden feathered wings spread wide, standalone iconic brand mark, NO face, NO head, NO circle frame, NO ring, clean minimalist luxury composition",
                 "vương miện": "luxury 3D royal golden crown emblem with glowing gemstones",
                 "crown": "luxury 3D royal golden crown emblem with glowing gemstones",
                 "rồng": "majestic 3D golden dragon emblem coiled powerfully, metallic texture",
