@@ -79,7 +79,9 @@ def xu_ly_tien(bot, message, admin_id):
                 luu_du_lieu(data)
                 bot.reply_to(message, f"✅ Đã duyệt đơn `{ma_can_duyet}` (+{d['gia']:,}đ)!", parse_mode="Markdown")
                 try:
-                    bot.send_message(d["user_id"], f"🎉 Đơn hàng `{ma_can_duyet}` ({d['dich_vu']}) đã được Sếp duyệt thanh toán!", parse_mode="Markdown")
+                    from telebot.types import InlineKeyboardMarkup as _IKM, InlineKeyboardButton as _IKB
+                    _kb = _IKM(); _kb.add(_IKB("📩 Khiếu Nại / Hỗ Trợ Đơn Hàng", callback_data=f"btn_kn_{ma_can_duyet}"))
+                    bot.send_message(d["user_id"], f"🎉 Đơn hàng `{ma_can_duyet}` ({d['dich_vu']}) đã được Sếp duyệt thanh toán!", parse_mode="Markdown", reply_markup=_kb)
                     if d.get("file_goc") and os.path.exists(d["file_goc"]):
                         with open(d["file_goc"], "rb") as doc:
                             bot.send_document(d["user_id"], doc, caption=f"💎 File gốc chất lượng cao - Đơn `{ma_can_duyet}`", parse_mode="Markdown")
