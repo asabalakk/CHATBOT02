@@ -477,7 +477,7 @@ def xu_ly_ve(bot, message, admin_id):
                     fg.write(raw_net)
             except Exception:
                 file_goc = tai_anh_ai(noi_dung, 768, 768)
-            img = Image.open(file_goc).convert("RGB")
+            img = Image.open(file_goc).convert("RGB"); _d = ImageDraw.Draw(img); _w, _h = img.size; _d.rectangle([20, 20, _w-20, _h-20], outline=(212, 175, 55), width=3); _d.rectangle([30, 30, _w-30, _h-30], outline=(212, 175, 55), width=1)
             img.save(file_goc, quality=95)
         elif cmd == "lego":
             p_lego = f"Official LEGO set photography, LEGO minifigure and brick diorama of {noi_dung}, glossy ABS plastic texture, macro studio lighting, vibrant colors, 8k"
@@ -583,25 +583,25 @@ def xu_ly_ve(bot, message, admin_id):
                 thong_tin_chu[0] = thong_tin_chu[0].upper()
             mau_chu_dt = (255, 225, 140)
             kn_low = kieu_nen.lower()
-            if any(k in kn_low for k in ["trang", "trắng", "spa", "hoa", "kem", "sáng"]):
-                p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, glowing gold metallic foil border and soft floral filigree, dramatic studio lighting, clean light area in the center and right for text, 8k, photorealistic"
-                mau_chu_dt = (65, 45, 15)
-            elif any(k in kn_low for k in ["xanh", "navy", "congnghe", "công nghệ"]):
-                p_card = "Luxury deep navy blue and gold geometric business card background template, modern executive metallic frame, Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, intricate glowing golden swirls and ornate gold metallic foil border, dramatic studio lighting, clean dark area in the center and right for text, 8k, photorealistic"
-                mau_chu_dt = (240, 248, 255)
-            elif any(k in kn_low for k in ["go", "gỗ", "cafe", "nau", "nâu"]):
-                p_card = "Luxury dark walnut wood and warm gold line business card background template, Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, glowing gold metallic foil border, dramatic studio lighting, clean dark area in the center and right for text, 8k, photorealistic"
-                mau_chu_dt = (255, 238, 195)
-            elif any(k in kn_low for k in ["do", "đỏ", "mayman", "may mắn", "tet", "tết"]):
-                p_card = "Luxury deep crimson red velvet and gold filigree business card background template, Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, intricate glowing golden swirls and ornate gold metallic foil border, dramatic studio lighting, clean dark area in the center and right for text, 8k, photorealistic"
-                mau_chu_dt = (255, 225, 130)
-            elif kieu_nen:
-                nen_en = dich_sang_tieng_anh(kieu_nen)
-                p_card = f"Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, intricate glowing golden swirls and gold metallic foil border, dark luxury aesthetic, clean dark area in the center and right for text, 8k, photorealistic"
-                mau_chu_dt = (255, 230, 150)
-            else:
-                p_card = "Luxury dark marble and gold business card background template, subtle golden geometric border frame, rich luxury golden foil pattern and dark metallic texture, Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, rich black marble texture with intricate glowing golden swirls and ornate gold metallic foil border, dark luxury aesthetic, clean dark space in the center and right for text, 8k, photorealistic"
-            file_goc = tai_anh_ai(p_card, 1024, 576)
+            hinh_p = f"with an intricate golden metallic embossed relief of {dich_sang_tieng_anh(mo_ta_ceo)} on the left side, " if mo_ta_ceo else ""
+        if any(k in kn_low for k in ["trang", "trắng", "spa", "hoa", "kem", "sáng"]):
+            p_card = f"Abstract luxury white pearl silk marble wallpaper texture {hinh_p}with subtle golden dust on the left, clean empty bright surface on the right, flat overhead macro photography, 8k"
+            mau_chu_dt = (65, 45, 15)
+        elif any(k in kn_low for k in ["xanh", "navy", "congnghe", "công nghệ"]):
+            p_card = f"Abstract luxury deep navy blue brushed metal wallpaper texture {hinh_p}with glowing gold geometric lines on the left, clean empty dark surface on the right, flat overhead macro photography, 8k"
+            mau_chu_dt = (240, 248, 255)
+        elif any(k in kn_low for k in ["go", "gỗ", "cafe", "nau", "nâu"]):
+            p_card = f"Abstract luxury dark walnut wood grain wallpaper texture {hinh_p}with warm golden metallic accents on the left, clean empty dark surface on the right, flat overhead macro photography, 8k"
+            mau_chu_dt = (255, 238, 195)
+        elif any(k in kn_low for k in ["do", "đỏ", "mayman", "may mắn", "tet", "tết"]):
+            p_card = f"Abstract luxury deep crimson red silk velvet wallpaper texture {hinh_p}with ornate golden filigree swirls on the left, clean empty dark red surface on the right, flat overhead macro photography, 8k"
+            mau_chu_dt = (255, 225, 130)
+        elif kieu_nen:
+            p_card = f"Abstract luxury {dich_sang_tieng_anh(kieu_nen)} surface wallpaper texture {hinh_p}with glowing golden metallic accents on the left, clean empty surface on the right, flat overhead macro photography, 8k"
+            mau_chu_dt = (255, 230, 150)
+        else:
+            p_card = f"Abstract luxury black obsidian marble wallpaper texture {hinh_p}with glowing golden metallic swirls on the left, clean empty matte black surface on the right, flat overhead macro photography, 8k"
+        file_goc = tai_anh_ai(p_card, 1024, 576)
             img = Image.open(file_goc).convert("RGB")
             fid = None
             if message.reply_to_message and (message.reply_to_message.photo or message.reply_to_message.document):
