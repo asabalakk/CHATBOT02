@@ -223,7 +223,7 @@ def tai_anh_ai(prompt, width=768, height=768):
                 prompt_en = prompt_en.rstrip(" ,.") + ", deep depth of field, sharp focus throughout, crisp background details, razor sharp, no bokeh, no blur"
             else:
                 prompt_en = prompt_en.rstrip(" ,.") + ", razor sharp focus, ultra detailed, cinematic lighting, no blur"
-            cf_payload = {"prompt": prompt_en, "steps": 8}
+            cf_payload = {"prompt": prompt_en, "steps": 4}
             resp = requests.post(url_cf, headers=headers, json=cf_payload, timeout=45)
             if resp.status_code == 200:
                 b64_img = resp.json().get("result", {}).get("image")
@@ -235,6 +235,23 @@ def tai_anh_ai(prompt, width=768, height=768):
             errors.append(f"CF_Err: {str(e)[:60]}")
     else:
         errors.append("Chua cai CLOUDFLARE_ACCOUNT_ID/TOKEN")
+
+    # 1.5. Tang Du Phong Toc Do Cao: Hugging Face (Xoay vong HF_TOKEN, HF_TOKEN2, HF_TOKEN3)
+    if not img_bytes:
+        hf_tokens = [os.environ.get(k, "").strip() for k in ["HF_TOKEN", "HF_TOKEN2", "HF_TOKEN3", "HF_TOKEN1"] if os.environ.get(k, "").strip()]
+        for h_idx, h_tok in enumerate(hf_tokens):
+            try:
+                hf_url = f"{h}router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
+                hf_headers = {"Authorization": f"Bearer {h_tok}", "Content-Type": "application/json"}
+                hf_payload = {"inputs": prompt_en, "parameters": {"width": width, "height": height, "num_inference_steps": 4}}
+                resp = requests.post(hf_url, headers=hf_headers, json=hf_payload, timeout=45)
+                if resp.status_code == 200 and len(resp.content) > 5000:
+                    img_bytes = resp.content
+                    break
+                else:
+                    errors.append(f"HF{h_idx+1}({resp.status_code})")
+            except Exception as e:
+                errors.append(f"HF{h_idx+1}_Err")
 
     # 2. Tang 2: Pollinations Sieu Toc (4-5s)
     # 3. Tang 3: AI Horde Du Phong (Khong ep model, GPU ranh nhan don ngay lap tuc)
@@ -821,7 +838,7 @@ def tao_anh_flux_net(prompt):
     if cf_acc and cf_tok:
         h = "https://"
         cf_url = f"https://cloudflare.com{cf_acc}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-        r = requests.post(cf_url, headers={"Authorization": f"Bearer {cf_tok}"}, json={"prompt": full_p, "steps": 8}, timeout=45)
+        r = requests.post(cf_url, headers={"Authorization": f"Bearer {cf_tok}"}, json={"prompt": full_p, "steps": 4}, timeout=45)
         if r.status_code == 200 and r.json().get("result", {}).get("image"):
             raw = base64.b64decode(r.json()["result"]["image"])
             im = Image.open(io.BytesIO(raw)).convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS)
