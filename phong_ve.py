@@ -200,7 +200,7 @@ def tai_anh_ai(prompt, width=768, height=768):
         if vi_kw in prompt_en.lower():
             prompt_en = re.sub(vi_kw, en_kw, prompt_en, flags=re.IGNORECASE)
     p_check = prompt_en.lower()
-    is_human = any(k in p_check for k in ["mermaid", "seraph", "angel", "goddess", "princess", "girl", "woman", "boy", "man", "lady", "person", "people", "portrait", "warrior", "king", "queen", "model", "human", "người", "cô gái", "chàng trai", "tiên cá", "thiên sứ", "thiên thần", "nữ thần", "công chúa", "nữ hoàng", "nhân vật"])
+    is_human = ("business card" not in p_check and "postcard" not in p_check and "menu" not in p_check) and any(k in p_check for k in ["mermaid", "seraph", "angel", "goddess", "princess", "girl", "woman", "boy", "man", "lady", "person", "people", "portrait", "warrior", "king", "queen", "model", "human", "người", "cô gái", "chàng trai", "tiên cá", "thiên sứ", "thiên thần", "nữ thần", "công chúa", "nữ hoàng", "nhân vật"])
     anti_bug = "highly detailed sharp face, clear eyes, crisp focus, strictly two arms, two hands, five fingers per hand, natural anatomy, no extra limbs"
     if is_human:
         prompt_en = f"{prompt_en}, {anti_bug}"
@@ -555,19 +555,19 @@ def xu_ly_ve(bot, message, admin_id):
 
                 mau_chu_dt = (255, 225, 140)
                 if any(k in kieu_nen for k in ["trang", "spa", "hoa"]):
-                    p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, clean bright empty center space, strictly NO human, NO hands, NO fingers, NO arms, NO body parts, NO text, NO letters, 8k"
+                    p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, clean bright empty center space, flat lay minimalist graphic design texture, empty center space, border frame only, 8k"
                     mau_chu_dt = (95, 65, 20)
                 elif any(k in kieu_nen for k in ["xanh", "navy", "congnghe"]):
-                    p_card = "Luxury deep navy blue and gold geometric business card background template, modern executive metallic frame, clean dark blue empty center space, strictly NO human, NO hands, NO fingers, NO arms, NO body parts, NO text, NO letters, 8k"
+                    p_card = "Luxury deep navy blue and gold geometric business card background template, modern executive metallic frame, clean dark blue empty center space, flat lay minimalist graphic design texture, empty center space, border frame only, 8k"
                     mau_chu_dt = (240, 248, 255)
                 elif any(k in kieu_nen for k in ["go", "cafe", "nau"]):
-                    p_card = "Luxury dark walnut wood and warm gold line business card background template, clean dark brown empty center space, strictly NO human, NO hands, NO fingers, NO arms, NO body parts, NO text, NO letters, 8k"
+                    p_card = "Luxury dark walnut wood and warm gold line business card background template, clean dark brown empty center space, flat lay minimalist graphic design texture, empty center space, border frame only, 8k"
                     mau_chu_dt = (255, 238, 195)
                 elif any(k in kieu_nen for k in ["do", "mayman", "tet"]):
-                    p_card = "Luxury deep crimson red velvet and gold filigree business card background template, clean dark red empty center space, strictly NO human, NO hands, NO fingers, NO arms, NO body parts, NO text, NO letters, 8k"
+                    p_card = "Luxury deep crimson red velvet and gold filigree business card background template, clean dark red empty center space, flat lay minimalist graphic design texture, empty center space, border frame only, 8k"
                     mau_chu_dt = (255, 225, 130)
                 else:
-                    p_card = "Luxury dark marble and gold business card background template, subtle golden geometric border frame, clean dark empty space, strictly NO human, NO hands, NO fingers, NO arms, NO body parts, NO text, NO letters, 8k"
+                    p_card = "Luxury dark marble and gold business card background template, subtle golden geometric border frame, clean dark empty space, flat lay minimalist graphic design texture, empty center space, border frame only, 8k"
                 file_goc = tai_anh_ai(p_card, 1024, 576)
                 img = Image.open(file_goc).convert("RGB")
 
@@ -586,7 +586,7 @@ def xu_ly_ve(bot, message, admin_id):
                         with open(av_tmp, "wb") as fav:
                             fav.write(downloaded)
                     elif mo_ta_ceo:
-                        p_ceo = f"Luxury centered emblem design of {mo_ta_ceo}, clean dark solid background, sharp vector aesthetic, centered composition, strictly NO human, NO hands, NO fingers, NO arms, NO body parts, NO man, NO woman, NO portrait, NO face, NO text, 8k"
+                        p_ceo = f"Luxury centered emblem design of {mo_ta_ceo}, clean dark solid background, sharp vector aesthetic, centered composition, flat lay minimalist vector emblem design, clean dark background, 8k"
                         av_tmp = tai_anh_ai(p_ceo, 1024, 576)
 
                     if av_tmp and os.path.exists(av_tmp):
