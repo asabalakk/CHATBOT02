@@ -546,74 +546,88 @@ def xu_ly_ve(bot, message, admin_id):
             img = ve_chu_can_giua(img, [brand_name.upper(), tagline_fmt], mau_chu=mau_chu_logo, bat_dau_y=0.68, kieu='logo')
             img.save(file_goc, quality=95)
         elif cmd == "danhthiep":
-                dong_dt = [p.strip() for p in noi_dung.split("|") if p.strip()]
-                mo_ta_ceo = dong_dt[3] if len(dong_dt) > 3 else ""
-                kieu_nen = dong_dt[4].lower() if len(dong_dt) > 4 else ""
-                thong_tin_chu = dong_dt[:3]
-                if thong_tin_chu:
-                    thong_tin_chu[0] = thong_tin_chu[0].upper()
-
-                mau_chu_dt = (255, 225, 140)
-                if any(k in kieu_nen for k in ["trang", "spa", "hoa"]):
-                    p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, clean bright empty center space, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
-                    mau_chu_dt = (95, 65, 20)
-                elif any(k in kieu_nen for k in ["xanh", "navy", "congnghe"]):
-                    p_card = "Luxury deep navy blue and gold geometric business card background template, modern executive metallic frame, clean dark blue empty center space, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
-                    mau_chu_dt = (240, 248, 255)
-                elif any(k in kieu_nen for k in ["go", "cafe", "nau"]):
-                    p_card = "Luxury dark walnut wood and warm gold line business card background template, clean dark brown empty center space, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
-                    mau_chu_dt = (255, 238, 195)
-                elif any(k in kieu_nen for k in ["do", "mayman", "tet"]):
-                    p_card = "Luxury deep crimson red velvet and gold filigree business card background template, clean dark red empty center space, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
-                    mau_chu_dt = (255, 225, 130)
+            import re
+            raw_dt = [p.strip() for p in noi_dung.split("|") if p.strip()]
+            mo_ta_ceo = ""
+            kieu_nen = ""
+            thong_tin_chu = []
+            for idx_p, item_p in enumerate(raw_dt):
+                if idx_p >= 1 and re.match(r"^(?:nền|nen|background|màu nền)\b", item_p, flags=re.IGNORECASE):
+                    kieu_nen = re.sub(r"^(?:nền|nen|background|màu nền)\s*", "", item_p, flags=re.IGNORECASE).strip()
+                elif idx_p >= 1 and re.match(r"^(?:có hình|thêm hình|vẽ thêm|kèm hình|với hình|hình|logo|biểu tượng)\b", item_p, flags=re.IGNORECASE):
+                    mo_ta_ceo = re.sub(r"^(?:có hình|thêm hình|vẽ thêm|kèm hình|với hình|hình|logo|biểu tượng)\s*", "", item_p, flags=re.IGNORECASE).strip()
+                elif len(thong_tin_chu) < 3:
+                    thong_tin_chu.append(item_p)
+                elif not mo_ta_ceo:
+                    mo_ta_ceo = item_p
+                elif not kieu_nen:
+                    kieu_nen = item_p
+            if thong_tin_chu:
+                thong_tin_chu[0] = thong_tin_chu[0].upper()
+            mau_chu_dt = (255, 225, 140)
+            kn_low = kieu_nen.lower()
+            if any(k in kn_low for k in ["trang", "trắng", "spa", "hoa", "kem", "sáng"]):
+                p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, 3D luxury VIP business card mockup resting on a light marble surface, rounded corners, glowing gold metallic foil accents, dramatic studio lighting, clean area for text, 8k, photorealistic"
+                mau_chu_dt = (65, 45, 15)
+            elif any(k in kn_low for k in ["xanh", "navy", "congnghe", "công nghệ"]):
+                p_card = "Luxury deep navy blue and gold geometric business card background template, modern executive metallic frame, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dramatic studio rim lighting, clean dark area for text, 8k, photorealistic"
+                mau_chu_dt = (240, 248, 255)
+            elif any(k in kn_low for k in ["go", "gỗ", "cafe", "nau", "nâu"]):
+                p_card = "Luxury dark walnut wood and warm gold line business card background template, 3D luxury VIP business card mockup resting on a dark marble surface, rounded corners, glowing gold metallic foil accents, dramatic studio rim lighting, clean dark area for text, 8k, photorealistic"
+                mau_chu_dt = (255, 238, 195)
+            elif any(k in kn_low for k in ["do", "đỏ", "mayman", "may mắn", "tet", "tết"]):
+                p_card = "Luxury deep crimson red velvet and gold filigree business card background template, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dramatic studio rim lighting, clean dark area for text, 8k, photorealistic"
+                mau_chu_dt = (255, 225, 130)
+            elif kieu_nen:
+                nen_en = dich_sang_tieng_anh(kieu_nen)
+                p_card = f"3D luxury VIP business card mockup with {nen_en} theme, resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the card for text, 8k, photorealistic"
+                mau_chu_dt = (255, 230, 150)
+            else:
+                p_card = "Luxury dark marble and gold business card background template, subtle golden geometric border frame, rich luxury golden foil pattern and dark metallic texture, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
+            file_goc = tai_anh_ai(p_card, 1024, 576)
+            img = Image.open(file_goc).convert("RGB")
+            fid = None
+            if message.reply_to_message and (message.reply_to_message.photo or message.reply_to_message.document):
+                fid = message.reply_to_message.photo[-1].file_id if message.reply_to_message.photo else message.reply_to_message.document.file_id
+            elif not mo_ta_ceo and message.chat.id in last_user_media:
+                fid = last_user_media[message.chat.id]
+            av_tmp = None
+            try:
+                if fid:
+                    f_info = bot.get_file(fid)
+                    downloaded = bot.download_file(f_info.file_path)
+                    av_tmp = f"/tmp/av_{message.chat.id}.jpg"
+                    with open(av_tmp, "wb") as fav:
+                        fav.write(downloaded)
+                elif mo_ta_ceo:
+                    hinh_en = dich_sang_tieng_anh(mo_ta_ceo)
+                    p_ceo = f"Luxury centered emblem design of {hinh_en}, clean dark solid background, sharp vector aesthetic, centered composition, flat lay minimalist vector emblem design, 8k"
+                    av_tmp = tai_anh_ai(p_ceo, 768, 768)
+                if av_tmp and os.path.exists(av_tmp):
+                    img = ghep_chan_dung_ceo(img, av_tmp)
+                    draw = ImageDraw.Draw(img)
+                    w, h = img.size
+                    y_cur = int(h * 0.41)
+                    for idx, line in enumerate(thong_tin_chu):
+                        sz = max(20, w // (22 if idx == 0 else 32))
+                        ft = lay_font(sz)
+                        for wl in textwrap.wrap(line, width=22):
+                            bb = draw.textbbox((0, 0), wl, font=ft)
+                            tw, th = bb[2] - bb[0], bb[3] - bb[1]
+                            x_right = int(w * 0.44) + (int(w * 0.48) - tw) // 2
+                            for dx, dy in [(-2,0),(2,0),(0,-2),(0,2),(2,2)]:
+                                draw.text((x_right + dx, y_cur + dy), wl, font=ft, fill=(0, 0, 0))
+                            draw.text((x_right, y_cur), wl, font=ft, fill=mau_chu_dt)
+                            y_cur += th + 18
                 else:
-                    p_card = "Luxury dark marble and gold business card background template, subtle golden geometric border frame, rich luxury golden foil pattern and dark metallic texture, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
-                file_goc = tai_anh_ai(p_card, 1024, 576)
-                img = Image.open(file_goc).convert("RGB")
-
-                fid = None
-                if message.reply_to_message and (message.reply_to_message.photo or message.reply_to_message.document):
-                    fid = message.reply_to_message.photo[-1].file_id if message.reply_to_message.photo else message.reply_to_message.document.file_id
-                elif not mo_ta_ceo and message.chat.id in last_user_media:
-                    fid = last_user_media[message.chat.id]
-
-                av_tmp = None
-                try:
-                    if fid:
-                        f_info = bot.get_file(fid)
-                        downloaded = bot.download_file(f_info.file_path)
-                        av_tmp = f"/tmp/av_{message.chat.id}.jpg"
-                        with open(av_tmp, "wb") as fav:
-                            fav.write(downloaded)
-                    elif mo_ta_ceo:
-                        p_ceo = f"Luxury centered emblem design of {mo_ta_ceo}, clean dark solid background, sharp vector aesthetic, centered composition, flat lay minimalist vector emblem design, clean dark background, 8k"
-                        av_tmp = tai_anh_ai(p_ceo, 1024, 576)
-
-                    if av_tmp and os.path.exists(av_tmp):
-                        img = ghep_chan_dung_ceo(img, av_tmp)
-                        draw = ImageDraw.Draw(img)
-                        w, h = img.size
-                        y_cur = int(h * 0.28)
-                        for idx, line in enumerate(thong_tin_chu):
-                            sz = max(18, w // (24 if idx == 0 else 34))
-                            ft = lay_font(sz)
-                            for wl in textwrap.wrap(line, width=22):
-                                bb = draw.textbbox((0, 0), wl, font=ft)
-                                tw, th = bb[2] - bb[0], bb[3] - bb[1]
-                                x_right = int(w * 0.42) + (int(w * 0.50) - tw) // 2
-                                draw.text((x_right + 2, y_cur + 2), wl, font=ft, fill=(0, 0, 0))
-                                draw.text((x_right, y_cur), wl, font=ft, fill=mau_chu_dt)
-                                y_cur += th + 14
-                    else:
-                        img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=mau_chu_dt, bat_dau_y=0.30)
-                except Exception:
-                    img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=mau_chu_dt, bat_dau_y=0.30)
-                finally:
-                    if av_tmp and os.path.exists(av_tmp):
-                        os.remove(av_tmp)
-
-                img = dong_dau_ban_quyen(img)
-                img.save(file_goc, quality=95)
+                    img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=mau_chu_dt, bat_dau_y=0.45)
+            except Exception:
+                img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=mau_chu_dt, bat_dau_y=0.45)
+            finally:
+                if av_tmp and os.path.exists(av_tmp):
+                    os.remove(av_tmp)
+            img = dong_dau_ban_quyen(img)
+            img.save(file_goc, quality=95)
         elif cmd == "postcard":
             import re
             raw_p = [p.strip() for p in noi_dung.split("|") if p.strip()]
