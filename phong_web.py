@@ -5,7 +5,7 @@ START_TIME = time.time()
 FILE_CFG = "cau_hinh_web.json"
 def lay_pass_web():
     cfg = doc_j(FILE_CFG, {})
-    ad = cfg.get("sep") or os.environ.get("MATRIX_PIN", "88889999").strip()
+    ad = cfg.get("sep") or os.environ.get("BOSS_PIN") or os.environ.get("MATRIX_PIN", "88889999").strip()
     nv = cfg.get("nhanvien") or os.environ.get("STAFF_PIN", "123456").strip()
     return ad, nv
 def doi_pass_web(role_acc, new_pass):
