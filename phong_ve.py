@@ -555,19 +555,19 @@ def xu_ly_ve(bot, message, admin_id):
 
                 mau_chu_dt = (255, 225, 140)
                 if any(k in kieu_nen for k in ["trang", "spa", "hoa"]):
-                    p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, clean bright empty center space, flat lay minimalist graphic design texture, empty center space, border frame only, 8k"
+                    p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, clean bright empty center space, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
                     mau_chu_dt = (95, 65, 20)
                 elif any(k in kieu_nen for k in ["xanh", "navy", "congnghe"]):
-                    p_card = "Luxury deep navy blue and gold geometric business card background template, modern executive metallic frame, clean dark blue empty center space, flat lay minimalist graphic design texture, empty center space, border frame only, 8k"
+                    p_card = "Luxury deep navy blue and gold geometric business card background template, modern executive metallic frame, clean dark blue empty center space, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
                     mau_chu_dt = (240, 248, 255)
                 elif any(k in kieu_nen for k in ["go", "cafe", "nau"]):
-                    p_card = "Luxury dark walnut wood and warm gold line business card background template, clean dark brown empty center space, flat lay minimalist graphic design texture, empty center space, border frame only, 8k"
+                    p_card = "Luxury dark walnut wood and warm gold line business card background template, clean dark brown empty center space, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
                     mau_chu_dt = (255, 238, 195)
                 elif any(k in kieu_nen for k in ["do", "mayman", "tet"]):
-                    p_card = "Luxury deep crimson red velvet and gold filigree business card background template, clean dark red empty center space, flat lay minimalist graphic design texture, empty center space, border frame only, 8k"
+                    p_card = "Luxury deep crimson red velvet and gold filigree business card background template, clean dark red empty center space, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
                     mau_chu_dt = (255, 225, 130)
                 else:
-                    p_card = "Luxury dark marble and gold business card background template, subtle golden geometric border frame, clean dark empty space, flat lay minimalist graphic design texture, empty center space, border frame only, 8k"
+                    p_card = "Luxury dark marble and gold business card background template, subtle golden geometric border frame, rich luxury golden foil pattern and dark metallic texture, 3D luxury VIP business card mockup resting on a dark black marble surface, rounded corners, intricate golden swirls, glowing gold metallic foil accents, dark luxury aesthetic, dramatic studio rim lighting, clean dark area on the right side for text, 8k, photorealistic"
                 file_goc = tai_anh_ai(p_card, 1024, 576)
                 img = Image.open(file_goc).convert("RGB")
 
