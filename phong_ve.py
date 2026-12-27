@@ -633,7 +633,7 @@ def xu_ly_ve(bot, message, admin_id):
                     hinh_en = dich_sang_tieng_anh(mo_ta_ceo)
                     p_icon = f"Detailed 3D luxury golden metallic relief sculpture of {hinh_en}, isolated on pure pitch black background, centered, no text, no signature, no watermark, ultra sharp, 8k"
                     av_tmp = tai_anh_ai(p_icon, 512, 512)
-                    if av_tmp and os.path.exists(av_tmp):
+                    if isinstance(av_tmp, str) and os.path.exists(av_tmp):
                         ic = Image.open(av_tmp).convert("RGB").resize((250, 250))
                         ic_rgba = ic.convert("RGBA")
                         px = ic_rgba.load()
@@ -674,7 +674,7 @@ def xu_ly_ve(bot, message, admin_id):
                         y_cur += 10
                     y_cur += th + 20
             finally:
-                if av_tmp and os.path.exists(av_tmp):
+                if isinstance(av_tmp, str) and os.path.exists(av_tmp):
                     os.remove(av_tmp)
 
             file_goc = f"/tmp/dt_{message.chat.id}_{int(time.time())}.jpg"
