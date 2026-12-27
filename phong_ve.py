@@ -585,22 +585,22 @@ def xu_ly_ve(bot, message, admin_id):
             kn_low = kieu_nen.lower()
             hinh_p = f"with an intricate golden metallic embossed relief of {dich_sang_tieng_anh(mo_ta_ceo)} on the left side, " if mo_ta_ceo else ""
         if any(k in kn_low for k in ["trang", "trắng", "spa", "hoa", "kem", "sáng"]):
-            p_card = f"Abstract luxury white pearl silk marble wallpaper texture {hinh_p}with subtle golden dust on the left, clean empty bright surface on the right, flat overhead macro photography, 8k"
+            p_card = f"Abstract luxury white pearl silk marble seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with subtle golden dust on the left, clean empty bright surface on the right, flat overhead macro photography, 8k"
             mau_chu_dt = (65, 45, 15)
         elif any(k in kn_low for k in ["xanh", "navy", "congnghe", "công nghệ"]):
-            p_card = f"Abstract luxury deep navy blue brushed metal wallpaper texture {hinh_p}with glowing gold geometric lines on the left, clean empty dark surface on the right, flat overhead macro photography, 8k"
+            p_card = f"Abstract luxury deep navy blue brushed metal seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with glowing gold geometric lines on the left, clean empty dark surface on the right, flat overhead macro photography, 8k"
             mau_chu_dt = (240, 248, 255)
         elif any(k in kn_low for k in ["go", "gỗ", "cafe", "nau", "nâu"]):
-            p_card = f"Abstract luxury dark walnut wood grain wallpaper texture {hinh_p}with warm golden metallic accents on the left, clean empty dark surface on the right, flat overhead macro photography, 8k"
+            p_card = f"Abstract luxury dark walnut wood grain seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with warm golden metallic accents on the left, clean empty dark surface on the right, flat overhead macro photography, 8k"
             mau_chu_dt = (255, 238, 195)
         elif any(k in kn_low for k in ["do", "đỏ", "mayman", "may mắn", "tet", "tết"]):
-            p_card = f"Abstract luxury deep crimson red silk velvet wallpaper texture {hinh_p}with ornate golden filigree swirls on the left, clean empty dark red surface on the right, flat overhead macro photography, 8k"
+            p_card = f"Abstract luxury deep crimson red silk velvet seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with ornate golden filigree swirls on the left, clean empty dark red surface on the right, flat overhead macro photography, 8k"
             mau_chu_dt = (255, 225, 130)
         elif kieu_nen:
-            p_card = f"Abstract luxury {dich_sang_tieng_anh(kieu_nen)} surface wallpaper texture {hinh_p}with glowing golden metallic accents on the left, clean empty surface on the right, flat overhead macro photography, 8k"
+            p_card = f"Abstract luxury {dich_sang_tieng_anh(kieu_nen)} surface seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with glowing golden metallic accents on the left, clean empty surface on the right, flat overhead macro photography, 8k"
             mau_chu_dt = (255, 230, 150)
         else:
-            p_card = f"Abstract luxury black obsidian marble wallpaper texture {hinh_p}with glowing golden metallic swirls on the left, clean empty matte black surface on the right, flat overhead macro photography, 8k"
+            p_card = f"Abstract luxury black obsidian marble seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with glowing golden metallic swirls on the left, clean empty matte black surface on the right, flat overhead macro photography, 8k"
         file_goc = tai_anh_ai(p_card, 1024, 576)
             img = Image.open(file_goc).convert("RGB")
             fid = None
