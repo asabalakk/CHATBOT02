@@ -544,9 +544,9 @@ def xu_ly_ve(bot, message, admin_id):
                     icon_en = icon_raw
             ds_nen = [
                 ('solid matte pitch black background', (255, 215, 110)),
-                ('deep royal navy blue matte background', (255, 220, 130)),
+                ('deep royal navy blue matte background', (255, 250, 130)),
                 (' rich dark burgundy crimson matte background', (255, 215, 110)),
-                ('deep emerald forest green matte background', (255, 220, 130)),
+                ('deep emerald forest green matte background', (255, 250, 130)),
                 ('clean warm ivory off-white minimalist studio background', (45, 30, 20)),
             ]
             tu_khoa_sang = ['uền trắng', 'nền kem', 'nền sáng', 'nền hồng', 'pastel', 'white', 'cream', 'light']
@@ -616,6 +616,8 @@ def xu_ly_ve(bot, message, admin_id):
             fid = None
             if message.reply_to_message and (message.reply_to_message.photo or message.reply_to_message.document):
                 fid = message.reply_to_message.photo[-1].file_id if message.reply_to_message.photo else message.reply_to_message.document.file_id
+        elif not mo_ta_ceo and message.chat.id in last_user_media:
+            fid = last_user_media[message.chat.id]
 
             av_tmp = None
             try:
@@ -629,18 +631,18 @@ def xu_ly_ve(bot, message, admin_id):
                     draw = ImageDraw.Draw(img)
                 elif mo_ta_ceo:
                     hinh_en = dich_sang_tieng_anh(mo_ta_ceo)
-                    p_icon = f"Minimalist luxury golden metallic icon emblem of {hinh_en} on solid pitch black background, vector gold foil logo, centered, sharp, 8k"
+                    p_icon = f"Detailed 3D luxury golden metallic relief sculpture of {hinh_en}, isolated on pure pitch black background, centered, no text, no signature, no watermark, ultra sharp, 8k"
                     av_tmp = tai_anh_ai(p_icon, 512, 512)
                     if av_tmp and os.path.exists(av_tmp):
-                        ic = Image.open(av_tmp).convert("RGB").resize((220, 220))
+                        ic = Image.open(av_tmp).convert("RGB").resize((250, 250))
                         ic_rgba = ic.convert("RGBA")
                         px = ic_rgba.load()
-                        for iy in range(220):
-                            for ix in range(220):
+                        for iy in range(250):
+                            for ix in range(250):
                                 rr, gg, bb, _ = px[ix, iy]
                                 lum = max(rr, gg, bb)
                                 px[ix, iy] = (rr, gg, bb, 0 if lum < 45 else min(255, int((lum - 45) * 2.2)))
-                        img.paste(ic_rgba, (75, (h - 220) // 2), ic_rgba)
+                        img.paste(ic_rgba, (58, (h - 250) // 2), ic_rgba)
                         draw = ImageDraw.Draw(img)
 
                 cac_dong, tong_h = [], 0
@@ -786,7 +788,7 @@ def xu_ly_ve(bot, message, admin_id):
             stk = str(phong_tien.SO_TAI_KHOAN)
             amt = str(int(don["gia"]))
             nd = f"THANH TOAN {don['ma']}"
-            b_info = f"000697042201{len(stk):02d}{stk}"
+            b_info = f"000697042501{len(stk):02d}{stk}"
             m_acc = f"0010A00000072701{len(b_info):02d}{b_info}0208QRIBFTTA"
             add_f = f"08{len(nd):02d}{nd}"
             raw_qr = f"00020101021238{len(m_acc):02d}{m_acc}530370454{len(amt):02d}{amt}5802VN62{len(add_f):02d}{add_f}6304"
