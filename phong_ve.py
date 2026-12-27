@@ -625,7 +625,7 @@ def xu_ly_ve(bot, message, admin_id):
                 img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=mau_chu_dt, bat_dau_y=0.38)
             finally:
                 if (av_tmp and (av_tmp is not None and os.path.exists(av_tmp))) or mo_ta_ceo:
-                    os.remove(av_tmp)
+                    os.remove(av_tmp) if av_tmp else None
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "postcard":
