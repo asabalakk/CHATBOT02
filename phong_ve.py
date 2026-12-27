@@ -603,7 +603,7 @@ def xu_ly_ve(bot, message, admin_id):
                     hinh_en = dich_sang_tieng_anh(mo_ta_ceo)
                     p_ceo = f"Luxury centered emblem design of {hinh_en}, clean dark solid background, sharp vector aesthetic, centered composition, flat lay minimalist vector emblem design, 8k"
                     av_tmp = tai_anh_ai(p_ceo, 768, 768)
-                if (av_tmp and os.path.exists(av_tmp)) or mo_ta_ceo:
+                if (av_tmp and (av_tmp is not None and os.path.exists(av_tmp))) or mo_ta_ceo:
                     img = ghep_chan_dung_ceo(img, av_tmp) if av_tmp else img
                     draw = ImageDraw.Draw(img)
                     w, h = img.size
@@ -624,7 +624,7 @@ def xu_ly_ve(bot, message, admin_id):
             except Exception:
                 img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=mau_chu_dt, bat_dau_y=0.38)
             finally:
-                if (av_tmp and os.path.exists(av_tmp)) or mo_ta_ceo:
+                if (av_tmp and (av_tmp is not None and os.path.exists(av_tmp))) or mo_ta_ceo:
                     os.remove(av_tmp)
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
