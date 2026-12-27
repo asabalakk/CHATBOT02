@@ -206,9 +206,9 @@ def tai_anh_ai(prompt, width=768, height=768):
         prompt_en = f"{prompt_en}, {anti_bug}"
     else:
         if any(w in p_check for w in ["cup", "coffee", "tea", "mug", "glass", "food", "drink", "ly", "cafe", "cà phê", "tách", "cốc"]):
-            prompt_en = f"close-up commercial photography of {prompt_en}, foreground focus, crisp details, natural morning sunlight, 8k uhd, photorealistic, still life photography, scenic view, empty environment"
+            prompt_en = f"close-up commercial photography of {prompt_en}, foreground focus, crisp details, natural morning sunlight, 8k uhd, photorealistic, still life photography, flat graphic background, ultra sharp vector details"
         else:
-            prompt_en = f"{prompt_en}, 8k uhd, sharp focus, highly detailed, photorealistic, still life photography, scenic view, empty environment"
+            prompt_en = f"{prompt_en}, 8k uhd, sharp focus, highly detailed, photorealistic, still life photography, flat graphic background, ultra sharp vector details"
     img_bytes = None
     errors = []
     h = "https" + "://"
@@ -243,7 +243,7 @@ def tai_anh_ai(prompt, width=768, height=768):
             try:
                 hf_url = f"{h}router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
                 hf_headers = {"Authorization": f"Bearer {h_tok}", "Content-Type": "application/json"}
-                hf_payload = {"inputs": prompt_en, "parameters": {"width": width, "height": height, "num_inference_steps": 4}}
+                hf_payload = {"inputs": prompt_en, "parameters": {"width": width, "height": height, "num_inference_steps": 8}}
                 resp = requests.post(hf_url, headers=hf_headers, json=hf_payload, timeout=45)
                 if resp.status_code == 200 and len(resp.content) > 5000:
                     img_bytes = resp.content
@@ -584,23 +584,23 @@ def xu_ly_ve(bot, message, admin_id):
             mau_chu_dt = (255, 225, 140)
             kn_low = kieu_nen.lower()
             if any(k in kn_low for k in ["trang", "trắng", "spa", "hoa", "kem", "sáng"]):
-                p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, 2D flat graphic design layout, full-frame horizontal rectangular luxury VIP business card filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, glowing gold metallic foil border and soft floral filigree, dramatic studio lighting, clean light area in the center and right for text, 8k, photorealistic"
+                p_card = "Luxury white pearl silk and soft botanical white flowers business card background template, subtle gold border frame, Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, glowing gold metallic foil border and soft floral filigree, dramatic studio lighting, clean light area in the center and right for text, 8k, photorealistic"
                 mau_chu_dt = (65, 45, 15)
             elif any(k in kn_low for k in ["xanh", "navy", "congnghe", "công nghệ"]):
-                p_card = "Luxury deep navy blue and gold geometric business card background template, modern executive metallic frame, 2D flat graphic design layout, full-frame horizontal rectangular luxury VIP business card filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, intricate glowing golden swirls and ornate gold metallic foil border, dramatic studio lighting, clean dark area in the center and right for text, 8k, photorealistic"
+                p_card = "Luxury deep navy blue and gold geometric business card background template, modern executive metallic frame, Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, intricate glowing golden swirls and ornate gold metallic foil border, dramatic studio lighting, clean dark area in the center and right for text, 8k, photorealistic"
                 mau_chu_dt = (240, 248, 255)
             elif any(k in kn_low for k in ["go", "gỗ", "cafe", "nau", "nâu"]):
-                p_card = "Luxury dark walnut wood and warm gold line business card background template, 2D flat graphic design layout, full-frame horizontal rectangular luxury VIP business card filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, glowing gold metallic foil border, dramatic studio lighting, clean dark area in the center and right for text, 8k, photorealistic"
+                p_card = "Luxury dark walnut wood and warm gold line business card background template, Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, glowing gold metallic foil border, dramatic studio lighting, clean dark area in the center and right for text, 8k, photorealistic"
                 mau_chu_dt = (255, 238, 195)
             elif any(k in kn_low for k in ["do", "đỏ", "mayman", "may mắn", "tet", "tết"]):
-                p_card = "Luxury deep crimson red velvet and gold filigree business card background template, 2D flat graphic design layout, full-frame horizontal rectangular luxury VIP business card filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, intricate glowing golden swirls and ornate gold metallic foil border, dramatic studio lighting, clean dark area in the center and right for text, 8k, photorealistic"
+                p_card = "Luxury deep crimson red velvet and gold filigree business card background template, Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, intricate glowing golden swirls and ornate gold metallic foil border, dramatic studio lighting, clean dark area in the center and right for text, 8k, photorealistic"
                 mau_chu_dt = (255, 225, 130)
             elif kieu_nen:
                 nen_en = dich_sang_tieng_anh(kieu_nen)
-                p_card = f"2D flat graphic design layout, full-frame horizontal rectangular luxury VIP business card filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, intricate glowing golden swirls and gold metallic foil border, dark luxury aesthetic, clean dark area in the center and right for text, 8k, photorealistic"
+                p_card = f"Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, intricate glowing golden swirls and gold metallic foil border, dark luxury aesthetic, clean dark area in the center and right for text, 8k, photorealistic"
                 mau_chu_dt = (255, 230, 150)
             else:
-                p_card = "Luxury dark marble and gold business card background template, subtle golden geometric border frame, rich luxury golden foil pattern and dark metallic texture, 2D flat graphic design layout, full-frame horizontal rectangular luxury VIP business card filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, rich black marble texture with intricate glowing golden swirls and ornate gold metallic foil border, dark luxury aesthetic, clean dark space in the center and right for text, 8k, photorealistic"
+                p_card = "Luxury dark marble and gold business card background template, subtle golden geometric border frame, rich luxury golden foil pattern and dark metallic texture, Full-frame flat luxury graphic design background filling 100 percent of the image edge-to-edge, no border margin, no card mockup, no table, no text, no letters, no words, filling 100 percent of the entire image edge-to-edge, straight front view, no 3D angle, no box, no table, filling 90 percent of the frame, rounded corners, rich black marble texture with intricate glowing golden swirls and ornate gold metallic foil border, dark luxury aesthetic, clean dark space in the center and right for text, 8k, photorealistic"
             file_goc = tai_anh_ai(p_card, 1024, 576)
             img = Image.open(file_goc).convert("RGB")
             fid = None
@@ -624,7 +624,7 @@ def xu_ly_ve(bot, message, admin_id):
                     img = ghep_chan_dung_ceo(img, av_tmp) if av_tmp else img
                     draw = ImageDraw.Draw(img)
                     w, h = img.size
-                    y_cur = int(h * 0.36)
+                    y_cur = int(h * 0.33)
                     for idx, line in enumerate(thong_tin_chu):
                         sz = max(24, w // (18 if idx == 0 else 28))
                         ft = lay_font(sz)
