@@ -565,49 +565,58 @@ def xu_ly_ve(bot, message, admin_id):
         elif cmd == "danhthiep":
             import re
             raw_dt = [p.strip() for p in noi_dung.split("|") if p.strip()]
-            mo_ta_ceo = ""
-            kieu_nen = ""
-            thong_tin_chu = []
+            mo_ta_ceo, kieu_nen, thong_tin_chu = "", "", []
             for idx_p, item_p in enumerate(raw_dt):
-                if idx_p >= 1 and re.match(r"^(?:nền|nen|background|màu nền)\b", item_p, flags=re.IGNORECASE):
-                    kieu_nen = re.sub(r"^(?:nền|nen|background|màu nền)\s*", "", item_p, flags=re.IGNORECASE).strip()
-                elif idx_p >= 1 and re.match(r"^(?:có hình|thêm hình|vẽ thêm|kèm hình|với hình|hình|logo|biểu tượng)\b", item_p, flags=re.IGNORECASE):
-                    mo_ta_ceo = re.sub(r"^(?:có hình|thêm hình|vẽ thêm|kèm hình|với hình|hình|logo|biểu tượng)\s*", "", item_p, flags=re.IGNORECASE).strip()
+                if idx_p >= 1 and re.match(r"^(?:nền|nen|background|màu nền)\b", item_p, flags=re.I):
+                    kieu_nen = re.sub(r"^(?:nền|nen|background|màu nền)\s*", "", item_p, flags=re.I).strip()
+                elif idx_p >= 1 and re.match(r"^(?:có hình|thêm hình|vẽ thêm|kèm hình|với hình|hình|logo|biểu tượng)\b", item_p, flags=re.I):
+                    mo_ta_ceo = re.sub(r"^(?:có hình|thêm hình|vẽ thêm|kèm hình|với hình|hình|logo|biểu tượng)\s*", "", item_p, flags=re.I).strip()
                 elif len(thong_tin_chu) < 3:
                     thong_tin_chu.append(item_p)
                 elif not mo_ta_ceo:
                     mo_ta_ceo = item_p
                 elif not kieu_nen:
                     kieu_nen = item_p
+
             if thong_tin_chu:
                 thong_tin_chu[0] = thong_tin_chu[0].upper()
-            mau_chu_dt = (255, 225, 140)
+
             kn_low = kieu_nen.lower()
-            hinh_p = f"with an intricate golden metallic embossed relief of {dich_sang_tieng_anh(mo_ta_ceo)} on the left side, " if mo_ta_ceo else ""
-        if any(k in kn_low for k in ["trang", "trắng", "spa", "hoa", "kem", "sáng"]):
-            p_card = f"Abstract luxury white pearl silk marble seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with subtle golden dust on the left, clean empty bright surface on the right, flat overhead macro photography, 8k"
-            mau_chu_dt = (65, 45, 15)
-        elif any(k in kn_low for k in ["xanh", "navy", "congnghe", "công nghệ"]):
-            p_card = f"Abstract luxury deep navy blue brushed metal seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with glowing gold geometric lines on the left, clean empty dark surface on the right, flat overhead macro photography, 8k"
-            mau_chu_dt = (240, 248, 255)
-        elif any(k in kn_low for k in ["go", "gỗ", "cafe", "nau", "nâu"]):
-            p_card = f"Abstract luxury dark walnut wood grain seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with warm golden metallic accents on the left, clean empty dark surface on the right, flat overhead macro photography, 8k"
-            mau_chu_dt = (255, 238, 195)
-        elif any(k in kn_low for k in ["do", "đỏ", "mayman", "may mắn", "tet", "tết"]):
-            p_card = f"Abstract luxury deep crimson red silk velvet seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with ornate golden filigree swirls on the left, clean empty dark red surface on the right, flat overhead macro photography, 8k"
-            mau_chu_dt = (255, 225, 130)
-        elif kieu_nen:
-            p_card = f"Abstract luxury {dich_sang_tieng_anh(kieu_nen)} surface seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with glowing golden metallic accents on the left, clean empty surface on the right, flat overhead macro photography, 8k"
-            mau_chu_dt = (255, 230, 150)
-        else:
-            p_card = f"Abstract luxury black obsidian marble seamless flat background texture, no laptop, no screen, no device, no room {hinh_p}with glowing golden metallic swirls on the left, clean empty matte black surface on the right, flat overhead macro photography, 8k"
-        file_goc = tai_anh_ai(p_card, 1024, 576)
-            img = Image.open(file_goc).convert("RGB")
+            if any(k in kn_low for k in ["trang", "trắng", "spa", "hoa", "kem", "sáng"]):
+                c1, c2 = (252, 249, 242), (235, 226, 210)
+                mau_chu_dt, mau_vien = (55, 38, 12), (185, 140, 40)
+            elif any(k in kn_low for k in ["xanh", "navy", "congnghe", "công nghệ"]):
+                c1, c2 = (12, 26, 52), (6, 14, 30)
+                mau_chu_dt, mau_vien = (235, 245, 255), (212, 175, 55)
+            elif any(k in kn_low for k in ["go", "gỗ", "cafe", "nau", "nâu"]):
+                c1, c2 = (48, 30, 18), (28, 16, 8)
+                mau_chu_dt, mau_vien = (255, 235, 190), (212, 175, 55)
+            elif any(k in kn_low for k in ["do", "đỏ", "mayman", "may mắn", "tet", "tết"]):
+                c1, c2 = (95, 12, 18), (48, 4, 8)
+                mau_chu_dt, mau_vien = (255, 225, 135), (230, 190, 70)
+            else:
+                c1, c2 = (26, 26, 30), (10, 10, 12)
+                mau_chu_dt, mau_vien = (255, 222, 130), (212, 175, 55)
+
+            w, h = 1024, 576
+            img = Image.new("RGB", (w, h), c1)
+            draw = ImageDraw.Draw(img)
+            for y in range(h):
+                r = int(c1[0] + (c2[0] - c1[0]) * y / h)
+                g = int(c1[1] + (c2[1] - c1[1]) * y / h)
+                b = int(c1[2] + (c2[2] - c1[2]) * y / h)
+                draw.line([(0, y), (w, y)], fill=(r, g, b))
+
+            draw.polygon([(0, 0), (int(w * 0.38), 0), (int(w * 0.28), h), (0, h)], fill=(max(0, c2[0]-6), max(0, c2[1]-6), max(0, c2[2]-6)))
+            draw.line([(int(w * 0.38), 0), (int(w * 0.28), h)], fill=mau_vien, width=4)
+            draw.line([(int(w * 0.39), 0), (int(w * 0.29), h)], fill=mau_vien, width=1)
+            draw.rectangle([22, 22, w - 22, h - 22], outline=mau_vien, width=3)
+            draw.rectangle([32, 32, w - 32, h - 32], outline=mau_vien, width=1)
+
             fid = None
             if message.reply_to_message and (message.reply_to_message.photo or message.reply_to_message.document):
                 fid = message.reply_to_message.photo[-1].file_id if message.reply_to_message.photo else message.reply_to_message.document.file_id
-            elif not mo_ta_ceo and message.chat.id in last_user_media:
-                fid = last_user_media[message.chat.id]
+
             av_tmp = None
             try:
                 if fid:
@@ -616,33 +625,57 @@ def xu_ly_ve(bot, message, admin_id):
                     av_tmp = f"/tmp/av_{message.chat.id}.jpg"
                     with open(av_tmp, "wb") as fav:
                         fav.write(downloaded)
-                elif False and mo_ta_ceo:
-                    hinh_en = dich_sang_tieng_anh(mo_ta_ceo)
-                    p_ceo = f"Luxury centered emblem design of {hinh_en}, clean dark solid background, sharp vector aesthetic, centered composition, flat lay minimalist vector emblem design, 8k"
-                    av_tmp = tai_anh_ai(p_ceo, 768, 768)
-                if (av_tmp and (av_tmp is not None and os.path.exists(av_tmp))) or mo_ta_ceo:
-                    img = ghep_chan_dung_ceo(img, av_tmp) if av_tmp else img
+                    img = ghep_chan_dung_ceo(img, av_tmp)
                     draw = ImageDraw.Draw(img)
-                    w, h = img.size
-                    y_cur = int(h * 0.33)
-                    for idx, line in enumerate(thong_tin_chu):
-                        sz = max(24, w // (18 if idx == 0 else 28))
-                        ft = lay_font(sz)
-                        for wl in textwrap.wrap(line, width=22):
-                            bb = draw.textbbox((0, 0), wl, font=ft)
-                            tw, th = bb[2] - bb[0], bb[3] - bb[1]
-                            x_right = int(w * 0.47) + (int(w * 0.45) - tw) // 2
-                            for dx, dy in [(-2,0),(2,0),(0,-2),(0,2),(2,2)]:
-                                draw.text((x_right + dx, y_cur + dy), wl, font=ft, fill=(0, 0, 0))
-                            draw.text((x_right, y_cur), wl, font=ft, fill=mau_chu_dt)
-                            y_cur += th + 18
-                else:
-                    img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=mau_chu_dt, bat_dau_y=0.38)
-            except Exception:
-                img = ve_chu_can_giua(img, thong_tin_chu, mau_chu=mau_chu_dt, bat_dau_y=0.38)
+                elif mo_ta_ceo:
+                    hinh_en = dich_sang_tieng_anh(mo_ta_ceo)
+                    p_icon = f"Minimalist luxury golden metallic icon emblem of {hinh_en} on solid pitch black background, vector gold foil logo, centered, sharp, 8k"
+                    av_tmp = tai_anh_ai(p_icon, 512, 512)
+                    if av_tmp and os.path.exists(av_tmp):
+                        ic = Image.open(av_tmp).convert("RGB").resize((220, 220))
+                        ic_rgba = ic.convert("RGBA")
+                        px = ic_rgba.load()
+                        for iy in range(220):
+                            for ix in range(220):
+                                rr, gg, bb, _ = px[ix, iy]
+                                lum = max(rr, gg, bb)
+                                px[ix, iy] = (rr, gg, bb, 0 if lum < 45 else min(255, int((lum - 45) * 2.2)))
+                        img.paste(ic_rgba, (75, (h - 220) // 2), ic_rgba)
+                        draw = ImageDraw.Draw(img)
+
+                cac_dong, tong_h = [], 0
+                has_left = bool(fid or mo_ta_ceo)
+                wrap_w = 22 if has_left else 34
+                for idx, line in enumerate(thong_tin_chu):
+                    sz = max(26, w // (16 if idx == 0 else 26))
+                    ft = lay_font(sz)
+                    for wl in textwrap.wrap(line, width=wrap_w):
+                        bb = draw.textbbox((0, 0), wl, font=ft)
+                        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+                        cac_dong.append((wl, ft, tw, th, idx == 0))
+                        tong_h += th + 20
+                if cac_dong:
+                    tong_h -= 20
+
+                y_cur = max(55, (h - tong_h) // 2)
+                x_start = int(w * 0.42) if has_left else 50
+                x_width = int(w * 0.52) if has_left else (w - 100)
+
+                for wl, ft, tw, th, is_t in cac_dong:
+                    x_pos = x_start + max(0, (x_width - tw) // 2)
+                    if c1[0] < 128:
+                        draw.text((x_pos + 2, y_cur + 2), wl, font=ft, fill=(0, 0, 0))
+                    draw.text((x_pos, y_cur), wl, font=ft, fill=mau_chu_dt)
+                    if is_t:
+                        line_y = y_cur + th + 8
+                        draw.line([(x_start + int(x_width * 0.2), line_y), (x_start + int(x_width * 0.8), line_y)], fill=mau_vien, width=2)
+                        y_cur += 10
+                    y_cur += th + 20
             finally:
-                if (av_tmp and (av_tmp is not None and os.path.exists(av_tmp))) or mo_ta_ceo:
-                    os.remove(av_tmp) if av_tmp else None
+                if av_tmp and os.path.exists(av_tmp):
+                    os.remove(av_tmp)
+
+            file_goc = f"/tmp/dt_{message.chat.id}_{int(time.time())}.jpg"
             img = dong_dau_ban_quyen(img)
             img.save(file_goc, quality=95)
         elif cmd == "postcard":
