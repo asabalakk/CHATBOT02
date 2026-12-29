@@ -1,21 +1,29 @@
-import os, json, base64, requests
+import os, json, time, base64, requests
 from datetime import datetime, timezone, timedelta
 
 SYMBOLS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "SUI-USDT", "DOGE-USDT"]
 PHI_SAN, TAKE_PROFIT, STOP_LOSS, VON_MAC_DINH = 0.001, 0.022, -0.011, 4.0000
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPO", "").strip()
-GH_HOST, OKX_HOST = "https://github.com", "www.okx.com"
 
-def gio_vn():
-    return datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m %H:%M")
+def now_vn():
+    return datetime.now(timezone(timedelta(hours=7)))
+
+def fmt_duration(sec):
+    sec = max(0, int(sec))
+    d, r = divmod(sec, 86400)
+    h, r = divmod(r, 3600)
+    m, _ = divmod(r, 60)
+    return f"{d}d {h:02d}h {m:02d}m" if d > 0 else f"{h:02d}h {m:02d}m"
 
 def tai_gh():
-    d = {"so_du": VON_MAC_DINH, "dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "thang": 0, "tong_lenh": 0, "lich_su": []}
+    now_ts = int(time.time())
+    d = {"von_goc": VON_MAC_DINH, "so_du": VON_MAC_DINH, "dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "gio_vao": "", "ts_vao": 0, "thang": 0, "tong_lenh": 0, "bat_dau_ts": now_ts, "bat_dau_str": now_vn().strftime("%d/%m %H:%M"), "lich_su": []}
     if not GITHUB_TOKEN or not GITHUB_REPO:
         return d
     try:
-        r = requests.get(f"https://{GH_HOST}/repos/{GITHUB_REPO}/contents/data_vi.json?ref=crypto", headers={"Authorization": f"token {GITHUB_TOKEN}"}, timeout=8)
+        u = "https://api." + f"https://github.com{GITHUB_REPO}/contents/data_vi.json?ref=crypto"
+        r = requests.get(u, headers={"Authorization": f"token {GITHUB_TOKEN}"}, timeout=8)
         if r.status_code == 200:
             d.update(json.loads(base64.b64decode(r.json()["content"]).decode("utf-8")))
     except Exception:
@@ -26,12 +34,12 @@ def luu_gh(data):
     if not GITHUB_TOKEN or not GITHUB_REPO:
         return False
     try:
-        u = f"https://{GH_HOST}/repos/{GITHUB_REPO}/contents/data_vi.json"
+        u = "https://api." + f"https://github.com{GITHUB_REPO}/contents/data_vi.json"
         h = {"Authorization": f"token {GITHUB_TOKEN}"}
         gr = requests.get(f"{u}?ref=crypto", headers=h, timeout=8)
         sha = gr.json().get("sha") if gr.status_code == 200 else None
         enc = base64.b64encode(json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")).decode("utf-8")
-        pl = {"message": f"Save {gio_vn()}", "content": enc, "branch": "crypto"}
+        pl = {"message": f"Save {now_vn().strftime('%d/%m %H:%M')}", "content": enc, "branch": "crypto"}
         if sha:
             pl["sha"] = sha
         return requests.put(u, headers=h, json=pl, timeout=10).status_code in (200, 201)
@@ -50,7 +58,8 @@ def tinh_rsi(c, p=14):
 
 def lay_okx(sym):
     try:
-        r = requests.get(f"https://{OKX_HOST}/api/v5/market/candles?instId={sym}&bar=5m&limit=20", timeout=8).json()
+        u = "https://www." + f"https://okx.com{sym}&bar=5m&limit=20"
+        r = requests.get(u, timeout=8).json()
         if r.get("code") == "0" and r.get("data"):
             cd = list(reversed(r["data"]))
             cl, vl = [float(x[4]) for x in cd], [float(x[5]) for x in cd]
@@ -79,30 +88,54 @@ def xem_bao_cao_nhanh():
     if not mt:
         return "⚠️ Không thể kết nối OKX lúc này."
     gmap = {s: g for s, g, _, _, _ in mt}
-    luu = "☁️ GitHub" if (GITHUB_TOKEN and GITHUB_REPO) else "⚠️ RAM tạm"
+    vg = trang_thai_vi.get("von_goc", VON_MAC_DINH)
+    sd = trang_thai_vi["so_du"]
+    tg_chay = fmt_duration(time.time() - trang_thai_vi.get("bat_dau_ts", int(time.time())))
+    bd_str = trang_thai_vi.get("bat_dau_str", "N/A")
     if trang_thai_vi["dang_giu"]:
         s, gm = trang_thai_vi["dang_giu"], trang_thai_vi["gia_mua"]
         gtb = trang_thai_vi["so_luong"] * gmap.get(s, gm) * (1 - PHI_SAN)
-        pct = ((gtb - trang_thai_vi["so_du"]) / trang_thai_vi["so_du"]) * 100
-        tt = f"📌 Giữ: {s} (vào: {gm})\n{'🟢' if pct >= 0 else '🔴'} Tạm tính: {pct:+.2f}% (~{gtb:.4f} USDT)"
+        lai_lenh = gtb - sd
+        pct_lenh = (lai_lenh / sd) * 100
+        tg_giu = fmt_duration(time.time() - trang_thai_vi.get("ts_vao", int(time.time())))
+        tong_lai = gtb - vg
+        tong_pct = (tong_lai / vg) * 100
+        ic = "🟢" if lai_lenh >= 0 else "🔴"
+        tt = f"📌 Đang giữ: {s} @ {gm}\n⏱ Vào lúc: {trang_thai_vi.get('gio_vao', '--')} (giữ {tg_giu})\n{ic} Lệnh này: {lai_lenh:+.4f} USDT ({pct_lenh:+.2f}%)"
     else:
-        tt = "📌 Trạng thái: Cầm USDT (chờ Vec >= 0.78 & RSI <= 72)"
+        tong_lai = sd - vg
+        tong_pct = (tong_lai / vg) * 100
+        tt = "📌 Trạng thái: Đang cầm USDT (chờ Vec >= 0.78 & RSI <= 72)"
+    ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])
-    return f"🧠 ANGEL CRYPTO MATRIX V3\n\n💰 Vốn: {trang_thai_vi['so_du']:.4f} USDT\n{tt}\n🏆 Thắng: {trang_thai_vi['thang']}/{trang_thai_vi['tong_lenh']} | Lưu: {luu}\n\n🔢 Ma trận OKX:\n{xh}"
+    return (
+        f"🧠 ANGEL CRYPTO MATRIX V3\n\n"
+        f"💵 Vốn gốc: {vg:.4f} USDT → Hiện tại: {sd:.4f} USDT\n"
+        f"{ic_tong} Tổng Lời/Lỗ ròng: {tong_lai:+.4f} USDT ({tong_pct:+.2f}%)\n"
+        f"⏳ Thời gian chạy: {tg_chay} (từ {bd_str})\n"
+        f"🏆 Thành tích: Thắng {trang_thai_vi['thang']}/{trang_thai_vi['tong_lenh']} lệnh\n\n"
+        f"{tt}\n\n"
+        f"🔢 Ma trận OKX:\n{xh}"
+    )
 
 def xem_lich_su():
-    return "📜 10 LỆNH GẦN NHẤT:\n\n" + "\n".join(trang_thai_vi["lich_su"][-10:]) if trang_thai_vi["lich_su"] else "📭 Chưa có lệnh nào chốt."
+    if not trang_thai_vi["lich_su"]:
+        return "📭 Chưa có lệnh nào được chốt trong lịch sử."
+    return "📜 LỊCH SỬ GIAO DỊCH CHI TIẾT:\n\n" + "\n".join(trang_thai_vi["lich_su"][-10:])
 
 def reset_vi_ao():
-    trang_thai_vi.update({"so_du": VON_MAC_DINH, "dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "thang": 0, "tong_lenh": 0, "lich_su": []})
+    now_ts = int(time.time())
+    bd_str = now_vn().strftime("%d/%m %H:%M")
+    trang_thai_vi.update({"von_goc": VON_MAC_DINH, "so_du": VON_MAC_DINH, "dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "gio_vao": "", "ts_vao": 0, "thang": 0, "tong_lenh": 0, "bat_dau_ts": now_ts, "bat_dau_str": bd_str, "lich_su": []})
     luu_gh(trang_thai_vi)
-    return f"🔄 Đã đặt lại ví về {VON_MAC_DINH:.4f} USDT!"
+    return f"🔄 Đã đặt lại ví về {VON_MAC_DINH:.4f} USDT lúc {bd_str}!"
 
 def chay_chu_ky_giao_dich():
     mt = quet_ma_tran()
     if not mt:
         return None
-    gmap, vmap, gio = {s: g for s, g, _, _, _ in mt}, {s: v for s, _, v, _, _ in mt}, gio_vn()
+    gmap, vmap = {s: g for s, g, _, _, _ in mt}, {s: v for s, _, v, _, _ in mt}
+    gio_str, now_ts = now_vn().strftime("%d/%m %H:%M"), int(time.time())
     if trang_thai_vi["dang_giu"]:
         s = trang_thai_vi["dang_giu"]
         ght = gmap.get(s)
@@ -118,15 +151,17 @@ def chay_chu_ky_giao_dich():
             if trang_thai_vi["so_du"] > vc:
                 trang_thai_vi["thang"] += 1
             lr = trang_thai_vi["so_du"] - vc
-            trang_thai_vi["lich_su"].append(f"• [{gio}] {s}: {lr:+.4f} USDT ({tl*100:+.2f}%) - {ld}")
-            trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0})
+            tg_giu = fmt_duration(now_ts - trang_thai_vi.get("ts_vao", now_ts))
+            gv = trang_thai_vi.get("gio_vao", "--")
+            trang_thai_vi["lich_su"].append(f"• {s} | {gv} → {gio_str} ({tg_giu})\n  {ld}: {lr:+.4f} USDT ({tl*100:+.2f}%) | Vốn: {trang_thai_vi['so_du']:.4f}")
+            trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "gio_vao": "", "ts_vao": 0})
             luu_gh(trang_thai_vi)
-            return f"🔔 KHỚP BÁN - {ld}\n• {s} @ {ght}\n• Lãi/Lỗ: {lr:+.4f} USDT ({tl*100:+.2f}%)\n• Vốn mới: {trang_thai_vi['so_du']:.4f} USDT"
+            return f"🔔 KHỚP BÁN - {ld}\n• Cặp: {s} @ {ght}\n• Thời gian: {gv} → {gio_str} ({tg_giu})\n• Lãi/Lỗ lệnh: {lr:+.4f} USDT ({tl*100:+.2f}%)\n• Vốn mới: {trang_thai_vi['so_du']:.4f} USDT"
     else:
         ts, tg, tv, tr, tvl = mt[0]
         if tv >= 0.78 and tr <= 72 and tvl >= 0.9:
             vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
-            trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg})
+            trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts})
             luu_gh(trang_thai_vi)
-            return f"🚀 MUA MỚI (V3)\n• {ts} @ {tg}\n• Vec {tv:.3f} | RSI {tr} | Vol {tvl}x\n• Vốn: {vsp:.4f} USDT"
+            return f"🚀 MUA MỚI (V3)\n• Cặp: {ts} @ {tg}\n• Thời gian vào: {gio_str}\n• Chỉ số: Vec {tv:.3f} | RSI {tr} | Vol {tvl}x\n• Vốn vào (sau phí): {vsp:.4f} USDT"
     return None

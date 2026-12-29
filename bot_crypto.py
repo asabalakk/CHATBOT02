@@ -1,6 +1,6 @@
 import os, time, threading, telebot
 from telebot.types import BotCommand, ReplyKeyboardMarkup, KeyboardButton
-from flask import Flask
+from flask import Flask, redirect
 import phong_crypto
 
 BOT_TOKEN = os.environ.get("CRYPTO_BOT_TOKEN", "").strip()
@@ -15,20 +15,63 @@ def kb():
 
 @app.route("/")
 def home():
-    return "BOT CRYPTO MATRIX V3 + MENU DANG CHAY 24/7!"
+    vi = phong_crypto.trang_thai_vi
+    mt = phong_crypto.quet_ma_tran()
+    gmap = {s: g for s, g, _, _, _ in mt}
+    vg, sd = vi.get("von_goc", 4.0), vi["so_du"]
+    tg_chay = phong_crypto.fmt_duration(time.time() - vi.get("bat_dau_ts", int(time.time())))
+    if vi["dang_giu"]:
+        s, gm = vi["dang_giu"], vi["gia_mua"]
+        gtb = vi["so_luong"] * gmap.get(s, gm) * (1 - phong_crypto.PHI_SAN)
+        tong_lai = gtb - vg
+        tg_giu = phong_crypto.fmt_duration(time.time() - vi.get("ts_vao", int(time.time())))
+        tt_str = f"{s} @ {gm} (từ {vi.get('gio_vao','--')} | giữ {tg_giu})"
+    else:
+        tong_lai = sd - vg
+        tt_str = "Đang cầm USDT (Chờ tín hiệu)"
+    tong_pct = (tong_lai / vg) * 100
+    mau = "#22c55e" if tong_lai >= 0 else "#ef4444"
+    rows = "".join([f"<tr><td>{s}</td><td>{g}</td><td>{v:.3f}</td><td>{r}</td><td>{vl}x</td></tr>" for s, g, v, r, vl in mt])
+    ls = "<br><br>".join(vi["lich_su"][-10:]).replace("\n", "<br>") or "Chưa có lệnh nào chốt."
+    u_ai = "https://hatbot02-gbnw." + "onrender.com"
+    return (
+        "<meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><meta http-equiv=refresh content=30>"
+        "<title>ANGEL CRYPTO ADMIN</title><style>"
+        "body{background:#0b1120;color:#e2e8f0;font-family:sans-serif;padding:14px;margin:0}"
+        ".grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}"
+        ".box{background:#162032;border:1px solid #1e293b;border-radius:10px;padding:12px}"
+        ".lbl{font-size:11px;color:#94a3b8;text-transform:uppercase}.val{font-size:17px;font-weight:bold;margin-top:4px}"
+        ".nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}"
+        ".btn{background:#2563eb;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:bold}"
+        "table{width:100%;border-collapse:collapse;margin-top:6px}th,td{padding:8px 4px;border-bottom:1px solid #1e293b;text-align:left;font-size:13px}</style>"
+        "<h3 style=margin:0 0 12px 0;color:#f59e0b>ANGEL CRYPTO <span style=background:#f59e0b;color:#000;padding:2px 6px;border-radius:4px;font-size:11px>ADMIN V3</span></h3>"
+        f"<div class=nav><a class=btn href=/>🔄 Làm mới</a><a class=btn href={u_ai} target=_blank>📊 Web AI Admin</a><a class=btn style=background:#dc2626 href=/reset>🗑 Reset Ví</a></div>"
+        f"<div class=grid><div class=box><div class=lbl>Vốn Gốc / Hiện Tại</div><div class=val>{vg:.2f} → {sd:.4f}$</div></div>"
+        f"<div class=box><div class=lbl>Tổng Lời / Lỗ Ròng</div><div class=val style=color:{mau}>{tong_lai:+.4f}$ ({tong_pct:+.2f}%)</div></div>"
+        f"<div class=box><div class=lbl>Thời Gian Chạy</div><div class=val style=font-size:14px>{tg_chay}</div><div style=font-size:11px;color:#64748b>Từ {vi.get('bat_dau_str','--')}</div></div>"
+        f"<div class=box><div class=lbl>Tỷ Lệ Thắng</div><div class=val>{vi['thang']}/{vi['tong_lenh']} lệnh</div></div></div>"
+        f"<div class=box style=margin-bottom:12px><div class=lbl>Vị Thế Giao Dịch Hiện Tại</div><div style=margin-top:6px;font-size:14px;font-weight:bold>{tt_str}</div></div>"
+        f"<div class=box style=margin-bottom:12px><div class=lbl>Ma Trận OKX (Tự làm mới 30s)</div><table><tr><th>Cặp</th><th>Giá</th><th>Vec</th><th>RSI</th><th>Vol</th></tr>{rows}</table></div>"
+        f"<div class=box><div class=lbl>Lịch Sử Thời Gian Giao Dịch</div><div style=margin-top:8px;font-size:13px;line-height:1.5>{ls}</div></div>"
+    )
+
+@app.route("/reset")
+def web_reset():
+    phong_crypto.reset_vi_ao()
+    return redirect("/")
 
 if BOT_TOKEN:
     bot = telebot.TeleBot(BOT_TOKEN)
     try:
         bot.remove_webhook()
-        bot.set_my_commands([BotCommand("baocao", "Xem báo cáo"), BotCommand("lichsu", "Lịch sử lệnh"), BotCommand("reset", "Reset ví 4 USDT")])
+        bot.set_my_commands([BotCommand("baocao", "Vốn, Lời/Lỗ & Thời gian"), BotCommand("lichsu", "Lịch sử thời gian lệnh"), BotCommand("reset", "Reset ví 4 USDT")])
     except Exception:
         pass
 
     @bot.message_handler(func=lambda m: m.text in ["/start", "/baocao", "/vitien", "📊 Báo cáo"])
     def bc(m):
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
-            bot.send_message(m.chat.id, "⏳ Đang quét OKX...", reply_markup=kb())
+            bot.send_message(m.chat.id, "⏳ Đang tính toán Vốn, Lời/Lỗ & Thời gian...", reply_markup=kb())
             bot.send_message(m.chat.id, phong_crypto.xem_bao_cao_nhanh(), reply_markup=kb())
 
     @bot.message_handler(func=lambda m: m.text in ["/lichsu", "📜 Lịch sử"])
@@ -44,7 +87,9 @@ if BOT_TOKEN:
     @bot.message_handler(func=lambda m: m.text == "🌐 Web Admin")
     def wb(m):
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
-            bot.send_message(m.chat.id, "🌐 Web AI Admin: https://onrender.com\n🌐 Crypto Server: https://onrender.com", reply_markup=kb())
+            u1 = "https://angel-crypto-matrix." + "onrender.com"
+            u2 = "https://hatbot02-gbnw." + "onrender.com"
+            bot.send_message(m.chat.id, f"🌐 Web Crypto Admin: {u1}\n🌐 Web AI Admin: {u2}", reply_markup=kb())
 
     def loop():
         while True:
