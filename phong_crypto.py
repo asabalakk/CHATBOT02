@@ -22,7 +22,7 @@ def tai_gh():
     if not GITHUB_TOKEN or not GITHUB_REPO:
         return d
     try:
-        u = "https://" + "https://https://github.com" + GITHUB_REPO + "/contents/data_vi.json/contents/data_vi.json?ref=crypto"
+        u = f"https://https://github.com/repos/{GITHUB_REPO}/contents/data_vi.json"
         r = requests.get(u, headers={"Authorization": f"token {GITHUB_TOKEN}"}, timeout=8)
         if r.status_code == 200:
             d.update(json.loads(base64.b64decode(r.json()["content"]).decode("utf-8")))
@@ -34,7 +34,7 @@ def luu_gh(data):
     if not GITHUB_TOKEN or not GITHUB_REPO:
         return False
     try:
-        u = "https://" + "https://https://github.com" + GITHUB_REPO + "/contents/data_vi.json/contents/data_vi.json"
+        u = f"https://https://github.com/repos/{GITHUB_REPO}/contents/data_vi.json"
         h = {"Authorization": f"token {GITHUB_TOKEN}"}
         gr = requests.get(f"{u}?ref=crypto", headers=h, timeout=8)
         sha = gr.json().get("sha") if gr.status_code == 200 else None
@@ -58,7 +58,7 @@ def tinh_rsi(c, p=14):
 
 def lay_okx(sym):
     try:
-        u = "https://" + "https://https://okx.com" + sym + "&bar=5m&limit=20&bar=5m&limit=20"
+        u = f"https://https://github.com/repos/{GITHUB_REPO}/contents/data_vi.json"
         r = requests.get(u, timeout=8).json()
         if r.get("code") == "0" and r.get("data"):
             cd = list(reversed(r["data"]))
