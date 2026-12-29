@@ -40,7 +40,7 @@ def lay_ma_tran_thi_truong():
     headers = {"User-Agent": "Mozilla/5.0"}
     for symbol in DANH_SACH_COIN:
         try:
-            url = f"https://www.https://okx.com{symbol}&bar=5m&limit=15"
+            url = "https://www.okx.com/api/v5/market/candles?instId=" + symbol + "&bar=5m&limit=15"
             res = requests.get(url, headers=headers, timeout=5).json()
             if res.get("code") != "0":
                 continue
