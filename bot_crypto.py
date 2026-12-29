@@ -12,7 +12,7 @@ app = Flask(__name__)
 
 @app.route('/')
 def home():
-    return "BOT CRYPTO MATRIX DANG CHAY ON DINH 24/7!"
+    return "BOT CRYPTO MATRIX V2 (TP/SL + OKX FEE) DANG CHAY ON DINH 24/7!"
 
 if not BOT_TOKEN:
     print("LOI: Chua dien CRYPTO_BOT_TOKEN tren Render!", flush=True)
@@ -20,15 +20,13 @@ else:
     bot = telebot.TeleBot(BOT_TOKEN)
     try:
         me = bot.get_me()
-        print(f"DA KET NOI BOT THANH CONG: @{me.username} (ID: {me.id})", flush=True)
+        print(f"DA KET NOI BOT THANH CONG: @{me.username}", flush=True)
         bot.remove_webhook()
-        print("DA XOA WEBHOOK CU!", flush=True)
     except Exception as e:
         print(f"LOI KET NOI TELEGRAM: {e}", flush=True)
 
-    @bot.message_handler(func=lambda m: True)
-    def xu_ly_tat_ca(message):
-        print(f"NHAN TIN NHAN TU {message.chat.id}: {message.text}", flush=True)
+    @bot.message_handler(commands=['start', 'baocao', 'vitien'])
+    def gui_bao_cao(message):
         if ADMIN_ID != 0 and message.chat.id != ADMIN_ID:
             bot.reply_to(message, "⛔ Bot đang chạy thử nghiệm thuật toán nội bộ.")
             return
@@ -37,8 +35,13 @@ else:
             ket_qua = phong_crypto.xem_bao_cao_nhanh()
             bot.send_message(message.chat.id, ket_qua)
         except Exception as e:
-            print(f"LOI PHONG_CRYPTO: {e}", flush=True)
             bot.send_message(message.chat.id, f"⚠️ Lỗi xử lý dữ liệu: {e}")
+
+    @bot.message_handler(commands=['lichsu'])
+    def gui_lich_su(message):
+        if ADMIN_ID != 0 and message.chat.id != ADMIN_ID:
+            return
+        bot.send_message(message.chat.id, phong_crypto.xem_lich_su())
 
     def vong_lap_quet_tu_dong():
         while True:
