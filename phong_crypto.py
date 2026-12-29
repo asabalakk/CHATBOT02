@@ -57,24 +57,43 @@ def tinh_rsi(c, p=14):
     return 100.0 if al == 0 else round(100.0 - (100.0 / (1.0 + ag / al)), 1)
 
 def lay_okx(sym):
+    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+    cl, vl = [], []
     try:
-        u = f"https://api.github.com/repos/{GITHUB_REPO}/contents/data_vi.json"
-        r = requests.get(u, timeout=8).json()
+        r = requests.get(f"https://www.okx.com/api/v5/market/candles?instId={s}&bar=5m&limit=20".format(s=sym), headers=hdr, timeout=5).json()
         if r.get("code") == "0" and r.get("data"):
             cd = list(reversed(r["data"]))
             cl, vl = [float(x[4]) for x in cd], [float(x[5]) for x in cd]
-            ght, gcu = cl[-1], cl[-15]
-            bd = (ght - gcu) / gcu
-            xh = ((sum(cl[-5:]) / 5) - (sum(cl[-15:]) / 15)) / (sum(cl[-15:]) / 15)
-            vtb = sum(vl[:-1]) / max(len(vl) - 1, 1)
-            vr = vl[-1] / vtb if vtb > 0 else 1.0
-            dv = min(0.15, max(-0.05, (vr - 1.0) * 0.08))
-            rsi = tinh_rsi(cl, 14)
-            phat = -0.25 if rsi > 72 else (0.05 if 45 <= rsi <= 65 else 0.0)
-            vec = round(max(0.0, min(1.0, 0.5 + bd * 20 + xh * 20 + dv + phat)), 4)
-            return ght, vec, rsi, round(vr, 2)
     except Exception:
         pass
+    if len(cl) < 15:
+        try:
+            r = requests.get(f"https://api.kucoin.com/api/v1/market/candles?type=5min&symbol={s}".format(s=sym), headers=hdr, timeout=5).json()
+            if r.get("code") == "200000" and r.get("data"):
+                cd = list(reversed(r["data"][:20]))
+                cl, vl = [float(x[2]) for x in cd], [float(x[5]) for x in cd]
+        except Exception:
+            pass
+    if len(cl) < 15:
+        try:
+            sym_flat = sym.replace("-", "")
+            r = requests.get(f"https://api.bybit.com/v5/market/kline?category=spot&symbol={s}&interval=5&limit=20".format(s=sym_flat), headers=hdr, timeout=5).json()
+            if r.get("retCode") == 0 and r.get("result", {}).get("list"):
+                cd = list(reversed(r["result"]["list"]))
+                cl, vl = [float(x[4]) for x in cd], [float(x[5]) for x in cd]
+        except Exception:
+            pass
+    if len(cl) >= 15:
+        ght, gcu = cl[-1], cl[-15]
+        bd = (ght - gcu) / gcu
+        xh = ((sum(cl[-5:]) / 5) - (sum(cl[-15:]) / 15)) / (sum(cl[-15:]) / 15)
+        vtb = sum(vl[:-1]) / max(len(vl) - 1, 1)
+        vr = vl[-1] / vtb if vtb > 0 else 1.0
+        dv = min(0.15, max(-0.05, (vr - 1.0) * 0.08))
+        rsi = tinh_rsi(cl, 14)
+        phat = -0.25 if rsi > 72 else (0.05 if 45 <= rsi <= 65 else 0.0)
+        vec = round(max(0.0, min(1.0, 0.5 + bd * 20 + xh * 20 + dv + phat)), 4)
+        return ght, vec, rsi, round(vr, 2)
     return None, 0.0, 50.0, 1.0
 
 def quet_ma_tran():
