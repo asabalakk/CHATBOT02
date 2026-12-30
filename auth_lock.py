@@ -267,7 +267,30 @@ window.addEventListener("DOMContentLoaded", function(){
   document.querySelectorAll("#tv-btns button").forEach(b=>{if(b.innerText===coin)targetBtn=b;});
   setTv(curPair, targetBtn);
   renderBars();
-  setInterval(drawLineChart, 5000);
+  setInterval(async function(){
+    try {
+      const r = await fetch("/api/live");
+      const d = await r.json();
+      if(d.mt && d.mt.length){
+        const tbody = document.querySelector("table tbody") || document.querySelector("table");
+        const trs = document.querySelectorAll("tr");
+        let idx = 0;
+        trs.forEach(tr => {
+          const tds = tr.querySelectorAll("td");
+          if(tds.length >= 5 && idx < d.mt.length){
+            const [s, g, v, rsi, vol] = d.mt[idx++];
+            tds[0].innerText = s;
+            tds[1].innerText = g >= 1000 ? Number(g).toLocaleString("en-US") : g;
+            tds[2].innerText = Number(v).toFixed(3);
+            tds[3].innerText = rsi;
+            tds[4].innerText = vol + "x";
+          }
+        });
+        renderBars();
+      }
+    } catch(e){}
+  }, 2000);
+  setInterval(drawLineChart, 2000);
 });
 </script>
 """
@@ -321,7 +344,14 @@ def init_lock(app, get_bot):
             "has_keys": phong_crypto.okx_real.has_keys()
         })
 
-    @app.route("/api/chart")
+    @app.route("/api/live")
+def _api_live():
+    import phong_crypto
+    mt = phong_crypto.quet_ma_tran()
+    vi = phong_crypto.trang_thai_vi
+    return jsonify({"mt": mt, "vi": vi})
+
+@app.route("/api/chart")
     def _api_chart():
         pair = request.args.get("pair", "BTC-USDT")
         try:
