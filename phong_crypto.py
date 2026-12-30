@@ -2,7 +2,7 @@ import os, json, time, base64, requests
 from datetime import datetime, timezone, timedelta
 
 SYMBOLS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "SUI-USDT", "DOGE-USDT"]
-PHI_SAN, TAKE_PROFIT, STOP_LOSS, VON_MAC_DINH = 0.001, 0.022, -0.011, 4.0000
+PHI_SAN, TAKE_PROFIT, STOP_LOSS, VON_MAC_DINH = 0.001, 0.032, -0.010, 4.0000
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPO", "").strip()
 
@@ -99,43 +99,50 @@ def lay_okx(sym):
         u1 = f"https://{d_kc}/api/v1/market/candles?type=5min&symbol={sym}"
         r = _SESSION.get(u1, timeout=4).json()
         if r.get("code") == "200000" and r.get("data"):
-            cd = list(reversed(r["data"][:50]))
+            cd = list(reversed(r["data"][:70]))
             cl, vl = [float(x[2]) for x in cd], [float(x[5]) for x in cd]
     except Exception:
         pass
 
-    if len(cl) < 20:
+    if len(cl) < 65:
         try:
             sg = sym.replace("-", "_")
-            u2 = f"https://{d_gt}/api/v4/spot/candlesticks?currency_pair={sg}&interval=5m&limit=50"
+            u2 = f"https://{d_gt}/api/v4/spot/candlesticks?currency_pair={sg}&interval=5m&limit=70"
             r = _SESSION.get(u2, timeout=4).json()
-            if isinstance(r, list) and len(r) >= 20:
+            if isinstance(r, list) and len(r) >= 65:
                 cl, vl = [float(x[2]) for x in r], [float(x[1]) for x in r]
         except Exception:
             pass
 
-    if len(cl) < 20:
+    if len(cl) < 65:
         try:
             sm = sym.replace("-", "")
-            u3 = f"https://{d_mx}/api/v3/klines?symbol={sm}&interval=5m&limit=50"
+            u3 = f"https://{d_mx}/api/v3/klines?symbol={sm}&interval=5m&limit=70"
             r = _SESSION.get(u3, timeout=4).json()
-            if isinstance(r, list) and len(r) >= 20:
+            if isinstance(r, list) and len(r) >= 65:
                 cl, vl = [float(x[4]) for x in r], [float(x[5]) for x in r]
         except Exception:
             pass
 
-    if len(cl) >= 20:
-        ght, gcu = cl[-1], cl[-15]
-        bd = (ght - gcu) / gcu
-        xh = ((sum(cl[-5:]) / 5) - (sum(cl[-15:]) / 15)) / (sum(cl[-15:]) / 15)
+    if len(cl) >= 65:
+        ght = cl[-1]
         ema20 = sum(cl[-20:]) / 20
-        xu_huong = 0.05 if ght > ema20 else -0.05
-        vtb = sum(vl[:-1]) / max(len(vl) - 1, 1)
+        ema60_now = sum(cl[-60:]) / 60
+        ema60_prev = sum(cl[-65:-5]) / 60
+        rsi = tinh_rsi(cl[-20:], 14)
+        vtb = sum(vl[-15:-1]) / 14
         vr = vl[-1] / vtb if vtb > 0 else 1.0
-        dv = min(0.15, max(-0.05, (vr - 1.0) * 0.08))
-        rsi = tinh_rsi(cl, 14)
-        phat = -0.25 if rsi > 72 else (0.05 if 45 <= rsi <= 65 else 0.0)
-        vec = round(max(0.0, min(1.0, 0.5 + bd * 20 + xh * 20 + dv + phat + xu_huong)), 4)
+        bien_do = (max(cl[-20:]) - min(cl[-20:])) / min(cl[-20:])
+
+        xu_huong_tang = (ght > ema60_now) and (ema60_now > ema60_prev)
+        cham_ho_tro = (0.994 * ema20 <= ght <= 1.006 * ema20) and (ght > cl[-2])
+
+        if xu_huong_tang and cham_ho_tro and bien_do >= 0.009 and (42 <= rsi <= 62) and (vr >= 1.1):
+            diem = 0.80 + min(0.19, (vr - 1.1) * 0.05 + bien_do * 2)
+        else:
+            diem = 0.55 if xu_huong_tang else 0.35
+
+        vec = round(diem, 4)
         res = (ght, vec, rsi, round(vr, 2))
         _CACHE_OKX[sym] = (now, res)
         return res
@@ -176,7 +183,7 @@ def xem_bao_cao_nhanh():
     ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])
     return (
-        f"🧠 ANGEL CRYPTO MATRIX V3\n\n"
+        f"🧠 ANGEL CRYPTO MATRIX V6\n\n"
         f"💵 Vốn gốc: {vg:.4f} USDT → Hiện tại: {sd:.4f} USDT\n"
         f"{ic_tong} Tổng Lời/Lỗ ròng: {tong_lai:+.4f} USDT ({tong_pct:+.2f}%)\n"
         f"⏳ Thời gian chạy: {tg_chay} (từ {bd_str})\n"
@@ -212,7 +219,7 @@ def chay_chu_ky_giao_dich():
         tl = (gtb - trang_thai_vi["so_du"]) / trang_thai_vi["so_du"]
         max_tl = max(trang_thai_vi.get("max_tl", tl), tl)
         trang_thai_vi["max_tl"] = max_tl
-        truot_dinh = (max_tl >= 0.017 and (max_tl - tl) >= 0.007)
+        truot_dinh = (max_tl >= 0.022 and (max_tl - tl) >= 0.008)
         ld = "🎯 CHỐT LỜI" if tl >= TAKE_PROFIT else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if tl <= STOP_LOSS else ("📉 ĐẢO CHIỀU" if vmap.get(s, 0.5) < 0.35 else None)))
         if ld:
             vc = trang_thai_vi["so_du"]
@@ -230,9 +237,9 @@ def chay_chu_ky_giao_dich():
     else:
         ts, tg, tv, tr, tvl = mt[0]
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
-        if het_nguoi and tv >= 0.78 and tr <= 72 and tvl >= 0.9 and kiem_tra_15m_an_toan(ts):
+        if het_nguoi and tv >= 0.80 and tr <= 62 and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
             vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
             trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
-            return f"🚀 MUA MỚI (V3)\n• Cặp: {ts} @ {tg}\n• Thời gian vào: {gio_str}\n• Chỉ số: Vec {tv:.3f} | RSI {tr} | Vol {tvl}x\n• Vốn vào (sau phí): {vsp:.4f} USDT"
+            return f"🚀 MUA MỚI (V6)\n• Cặp: {ts} @ {tg}\n• Thời gian vào: {gio_str}\n• Chỉ số: Vec {tv:.3f} | RSI {tr} | Vol {tvl}x\n• Vốn vào (sau phí): {vsp:.4f} USDT"
     return None
