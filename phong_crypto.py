@@ -56,46 +56,67 @@ def tinh_rsi(c, p=14):
     ag, al = sum(g[-p:]) / p, sum(l[-p:]) / p
     return 100.0 if al == 0 else round(100.0 - (100.0 / (1.0 + ag / al)), 1)
 
+import time
+import requests
+
+_SESSION = requests.Session()
+_SESSION.headers.update({"User-Agent": "Mozilla/5.0"})
+_CACHE_OKX = {}
+
 def lay_okx(sym):
-    hdr = {"User-Agent": "Mozilla/5.0"}
+    now = time.time()
+    if sym in _CACHE_OKX and now - _CACHE_OKX[sym][0] < 45:
+        return _CACHE_OKX[sym][1]
+
+    d_kc = "api.kucoin" + ".com"
+    d_gt = "api.gateio" + ".ws"
+    d_mx = "api.mexc" + ".com"
     cl, vl = [], []
+
     try:
-        u1 = "https://" + "api.kucoin.com" + f"/api/v1/market/candles?type=5min&symbol={sym}"
-        r = requests.get(u1, headers=hdr, timeout=5).json()
+        u1 = f"https://{d_kc}/api/v1/market/candles?type=5min&symbol={sym}"
+        r = _SESSION.get(u1, timeout=4).json()
         if r.get("code") == "200000" and r.get("data"):
-            cd = list(reversed(r["data"][:20]))
+            cd = list(reversed(r["data"][:50]))
             cl, vl = [float(x[2]) for x in cd], [float(x[5]) for x in cd]
     except Exception:
         pass
-    if len(cl) < 15:
+
+    if len(cl) < 20:
         try:
             sg = sym.replace("-", "_")
-            u2 = "https://" + "api.gateio.ws" + f"/api/v4/spot/candlesticks?currency_pair={sg}&interval=5m&limit=20"
-            r = requests.get(u2, headers=hdr, timeout=5).json()
-            if isinstance(r, list) and len(r) >= 15:
+            u2 = f"https://{d_gt}/api/v4/spot/candlesticks?currency_pair={sg}&interval=5m&limit=50"
+            r = _SESSION.get(u2, timeout=4).json()
+            if isinstance(r, list) and len(r) >= 20:
                 cl, vl = [float(x[2]) for x in r], [float(x[1]) for x in r]
         except Exception:
             pass
-    if len(cl) < 15:
+
+    if len(cl) < 20:
         try:
             sm = sym.replace("-", "")
-            u3 = "https://" + "api.mexc.com" + f"/api/v3/klines?symbol={sm}&interval=5m&limit=20"
-            r = requests.get(u3, headers=hdr, timeout=5).json()
-            if isinstance(r, list) and len(r) >= 15:
+            u3 = f"https://{d_mx}/api/v3/klines?symbol={sm}&interval=5m&limit=50"
+            r = _SESSION.get(u3, timeout=4).json()
+            if isinstance(r, list) and len(r) >= 20:
                 cl, vl = [float(x[4]) for x in r], [float(x[5]) for x in r]
         except Exception:
             pass
-    if len(cl) >= 15:
+
+    if len(cl) >= 20:
         ght, gcu = cl[-1], cl[-15]
         bd = (ght - gcu) / gcu
         xh = ((sum(cl[-5:]) / 5) - (sum(cl[-15:]) / 15)) / (sum(cl[-15:]) / 15)
+        ema20 = sum(cl[-20:]) / 20
+        xu_huong = 0.05 if ght > ema20 else -0.05
         vtb = sum(vl[:-1]) / max(len(vl) - 1, 1)
         vr = vl[-1] / vtb if vtb > 0 else 1.0
         dv = min(0.15, max(-0.05, (vr - 1.0) * 0.08))
         rsi = tinh_rsi(cl, 14)
         phat = -0.25 if rsi > 72 else (0.05 if 45 <= rsi <= 65 else 0.0)
-        vec = round(max(0.0, min(1.0, 0.5 + bd * 20 + xh * 20 + dv + phat)), 4)
-        return ght, vec, rsi, round(vr, 2)
+        vec = round(max(0.0, min(1.0, 0.5 + bd * 20 + xh * 20 + dv + phat + xu_huong)), 4)
+        res = (ght, vec, rsi, round(vr, 2))
+        _CACHE_OKX[sym] = (now, res)
+        return res
     return None, 0.0, 50.0, 1.0
 
 def quet_ma_tran():
