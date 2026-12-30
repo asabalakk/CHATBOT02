@@ -20,20 +20,23 @@ FONTS_MAP = {
     "postcard": os.path.join(os.path.dirname(__file__), "fonts", "font_logo.ttf"),
 }
 
-def lay_font(size, kieu="default"):
-    path = FONTS_MAP.get(kieu, FONT_PATH)
-    if not os.path.exists(path):
-        path = FONT_PATH
+def lay_font(size):
+    import glob
+    ung_vien = [
+        "arial.ttf", "DejaVuSans-Bold.ttf", "DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+    ] + glob.glob("/usr/share/fonts/**/*.ttf", recursive=True)
+    for f in ung_vien:
+        if f and isinstance(f, str) and os.path.exists(f):
+            try:
+                return ImageFont.truetype(f, size)
+            except Exception:
+                continue
     try:
-        fnt = ImageFont.truetype(path, size)
-        try:
-            if kieu == "banner":
-                fnt.set_variation_by_axes([800])
-            elif kieu == "logo":
-                fnt.set_variation_by_axes([700])
-        except Exception:
-            pass
-        return fnt
+        return ImageFont.load_default(size=size)
     except Exception:
         return ImageFont.load_default()
 
