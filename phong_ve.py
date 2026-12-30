@@ -477,11 +477,15 @@ def xu_ly_ve(bot, message, admin_id):
                     fg.write(raw_net)
             except Exception:
                 file_goc = tai_anh_ai(noi_dung, 768, 768)
+            if not file_goc or not isinstance(file_goc, str) or not os.path.exists(file_goc):
+                raise Exception("May chu ve AI dang qua tai, vui long thu lai sau it phut!")
             img = Image.open(file_goc).convert("RGB"); _d = ImageDraw.Draw(img); _w, _h = img.size; _d.rectangle([20, 20, _w-20, _h-20], outline=(212, 175, 55), width=3); _d.rectangle([30, 30, _w-30, _h-30], outline=(212, 175, 55), width=1)
             img.save(file_goc, quality=95)
         elif cmd == "lego":
             p_lego = f"Official LEGO set photography, LEGO minifigure and brick diorama of {noi_dung}, glossy ABS plastic texture, macro studio lighting, vibrant colors, 8k"
             file_goc = tai_anh_ai(p_lego, 768, 768)
+            if not file_goc or not isinstance(file_goc, str) or not os.path.exists(file_goc):
+                raise Exception("May chu ve AI dang qua tai, vui long thu lai sau it phut!")
             img = Image.open(file_goc).convert("RGB")
             img.save(file_goc, quality=95)
         elif cmd == "banner":
@@ -502,6 +506,8 @@ def xu_ly_ve(bot, message, admin_id):
             else:
                 p_banner = "Vibrant commercial promotional advertising poster background, close-up table of appetizing cafe drinks and sweet pastries with dynamic golden splashes, empty blurred cafe interior background, strictly NO human, NO people, NO face, NO hands, dark warm gradient upper center area for high text contrast, no text, no letters, no watermark, 8k"
             file_goc = tai_anh_ai(p_banner, 896, 512)
+            if not file_goc or not isinstance(file_goc, str) or not os.path.exists(file_goc):
+                raise Exception("May chu ve AI dang qua tai, vui long thu lai sau it phut!")
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, dong_banner, mau_chu=(255, 240, 180), bat_dau_y=0.20, kieu="banner")
             img.save(file_goc, quality=95)
@@ -632,8 +638,11 @@ def xu_ly_ve(bot, message, admin_id):
                 elif mo_ta_ceo:
                     hinh_en = dich_sang_tieng_anh(mo_ta_ceo)
                     p_icon = f"Detailed 3D luxury golden metallic relief sculpture of {hinh_en}, isolated on pure pitch black background, centered, no text, no signature, no watermark, ultra sharp, 8k"
-                    av_tmp = tai_anh_ai(p_icon, 512, 512)
-                    if isinstance(av_tmp, str) and os.path.exists(av_tmp):
+                    try:
+                        av_tmp = tai_anh_ai(p_icon, 512, 512)
+                    except Exception:
+                        av_tmp = None
+                    if isinstance(av_tmp, str) and (isinstance(av_tmp, str) and os.path.exists(av_tmp)):
                         ic = Image.open(av_tmp).convert("RGB").resize((250, 250))
                         ic_rgba = ic.convert("RGBA")
                         px = ic_rgba.load()
@@ -674,7 +683,7 @@ def xu_ly_ve(bot, message, admin_id):
                         y_cur += 10
                     y_cur += th + 20
             finally:
-                if isinstance(av_tmp, str) and os.path.exists(av_tmp):
+                if isinstance(av_tmp, str) and (isinstance(av_tmp, str) and os.path.exists(av_tmp)):
                     os.remove(av_tmp)
 
             file_goc = f"/tmp/dt_{message.chat.id}_{int(time.time())}.jpg"
@@ -705,6 +714,8 @@ def xu_ly_ve(bot, message, admin_id):
                 chu_de_en = dich_sang_anh(chu_de_full) if "dich_sang_anh" in globals() else chu_de_full
             p_card = f"Artistic elegant greeting card background themed around {chu_de_en}, decorative floral and festive motifs arranged at the borders and corners, spacious clean dark-tinted center area for high text contrast, strictly NO human, NO people, no text, no letters, no watermark, 8k"
             file_goc = tai_anh_ai(p_card, 768, 768)
+            if not file_goc or not isinstance(file_goc, str) or not os.path.exists(file_goc):
+                raise Exception("May chu ve AI dang qua tai, vui long thu lai sau it phut!")
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, dong_thiep, mau_chu=(255, 223, 128), bat_dau_y=0.38, kieu="postcard")
             img.save(file_goc, quality=95)
@@ -731,6 +742,8 @@ def xu_ly_ve(bot, message, admin_id):
             hinh_en = dich_sang_anh(yeu_cau_hinh) if (yeu_cau_hinh and "dich_sang_anh" in globals()) else (yeu_cau_hinh or "appetizing cafe drinks and pastries")
             p_menu = f"Luxury minimalist cream and gold menu poster frame background, spacious clean dark-tinted center area for menu text, aesthetic illustrations of {hinh_en} arranged artistically at the bottom border and corners, strictly NO human, NO people, no text, no letters, 8k"
             file_goc = tai_anh_ai(p_menu, 768, 1024)
+            if not file_goc or not isinstance(file_goc, str) or not os.path.exists(file_goc):
+                raise Exception("May chu ve AI dang qua tai, vui long thu lai sau it phut!")
             img = Image.open(file_goc).convert("RGB")
             img = ve_chu_can_giua(img, dong_menu, mau_chu=(255, 248, 225), bat_dau_y=0.20, kieu="menu")
             img.save(file_goc, quality=95)
@@ -803,10 +816,10 @@ def xu_ly_ve(bot, message, admin_id):
 
     except Exception as e:
         bot.edit_message_text(f"❌ Lỗi phòng vẽ: {str(e)}", message.chat.id, msg_cho.message_id)
-        if file_goc and os.path.exists(file_goc):
+        if file_goc and (isinstance(file_goc, str) and os.path.exists(file_goc)):
             os.remove(file_goc)
     finally:
-        if file_preview and os.path.exists(file_preview):
+        if file_preview and (isinstance(file_preview, str) and os.path.exists(file_preview)):
             os.remove(file_preview)
 
 def xu_ly_content(bot, message, admin_id):
@@ -858,7 +871,7 @@ def xu_ly_content(bot, message, admin_id):
         bot.delete_message(message.chat.id, msg_cho.message_id)
     except Exception as e:
         bot.edit_message_text(f"❌ Lỗi viết content: {str(e)}", message.chat.id, msg_cho.message_id)
-        if file_goc and os.path.exists(file_goc):
+        if file_goc and (isinstance(file_goc, str) and os.path.exists(file_goc)):
             os.remove(file_goc)
 
 
@@ -1024,5 +1037,5 @@ def xu_ly_video(bot, message, admin_id):
         tb = traceback.format_exc()
         bot.edit_message_text(f"❌ Lỗi video: {str(e)}\n{tb[-300:]}", message.chat.id, msg_cho.message_id)
     finally:
-        if file_goc and os.path.exists(file_goc):
+        if file_goc and (isinstance(file_goc, str) and os.path.exists(file_goc)):
             os.remove(file_goc)
