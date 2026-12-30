@@ -634,8 +634,9 @@ def xu_ly_ve(bot, message, admin_id):
                     f_info = bot.get_file(fid)
                     downloaded = bot.download_file(f_info.file_path)
                     av_tmp = f"/tmp/av_{message.chat.id}.jpg"
-                    with open(av_tmp, "wb") as fav:
-                        fav.write(downloaded)
+                    if av_tmp and isinstance(av_tmp, str):
+                        with open(av_tmp, "wb") as fav:
+                            fav.write(downloaded)
                     img = ghep_chan_dung_ceo(img, av_tmp)
                     draw = ImageDraw.Draw(img)
                 elif mo_ta_ceo:
