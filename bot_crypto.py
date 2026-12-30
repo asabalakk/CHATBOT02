@@ -116,5 +116,9 @@ if BOT_TOKEN:
     threading.Thread(target=loop, daemon=True).start()
     threading.Thread(target=lambda: bot.infinity_polling(skip_pending=True), daemon=True).start()
 
+@app.route("/ping")
+def ping():
+    return "OK", 200
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
