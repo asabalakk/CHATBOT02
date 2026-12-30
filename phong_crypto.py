@@ -71,7 +71,8 @@ def kiem_tra_15m_an_toan(sym):
         return _CACHE_15M[sym][1]
     ok = True
     try:
-        u = f"https://kucoin.com{sym}"
+        d15 = "api.kucoin" + ".com"
+        u = f"https://{d15}/api/v1/market/candles?type=15min&symbol={sym}"
         r = _SESSION.get(u, timeout=4).json()
         if r.get("code") == "200000" and r.get("data") and len(r["data"]) >= 20:
             cd = list(reversed(r["data"][:25]))
