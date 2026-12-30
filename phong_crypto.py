@@ -59,28 +59,28 @@ def tinh_rsi(c, p=14):
 def lay_okx(sym):
     hdr = {"User-Agent": "Mozilla/5.0"}
     cl, vl = [], []
-    # 1. KuCoin (Khong chan IP My)
     try:
-        r = requests.get(f"https://kucoin.com{sym}", headers=hdr, timeout=5).json()
+        u1 = "https://" + "api.kucoin.com" + f"/api/v1/market/candles?type=5min&symbol={sym}"
+        r = requests.get(u1, headers=hdr, timeout=5).json()
         if r.get("code") == "200000" and r.get("data"):
             cd = list(reversed(r["data"][:20]))
             cl, vl = [float(x[2]) for x in cd], [float(x[5]) for x in cd]
     except Exception:
         pass
-    # 2. Gate.io (Du phong 1)
     if len(cl) < 15:
         try:
-            sym_gate = sym.replace("-", "_")
-            r = requests.get(f"https://gateio.ws{sym_gate}&interval=5m&limit=20", headers=hdr, timeout=5).json()
+            sg = sym.replace("-", "_")
+            u2 = "https://" + "api.gateio.ws" + f"/api/v4/spot/candlesticks?currency_pair={sg}&interval=5m&limit=20"
+            r = requests.get(u2, headers=hdr, timeout=5).json()
             if isinstance(r, list) and len(r) >= 15:
                 cl, vl = [float(x[2]) for x in r], [float(x[1]) for x in r]
         except Exception:
             pass
-    # 3. MEXC (Du phong 2)
     if len(cl) < 15:
         try:
-            sym_mexc = sym.replace("-", "")
-            r = requests.get(f"https://mexc.com{sym_mexc}&interval=5m&limit=20", headers=hdr, timeout=5).json()
+            sm = sym.replace("-", "")
+            u3 = "https://" + "api.mexc.com" + f"/api/v3/klines?symbol={sm}&interval=5m&limit=20"
+            r = requests.get(u3, headers=hdr, timeout=5).json()
             if isinstance(r, list) and len(r) >= 15:
                 cl, vl = [float(x[4]) for x in r], [float(x[5]) for x in r]
         except Exception:
