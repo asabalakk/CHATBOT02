@@ -63,6 +63,27 @@ _SESSION = requests.Session()
 _SESSION.headers.update({"User-Agent": "Mozilla/5.0"})
 _CACHE_OKX = {}
 
+_CACHE_15M = {}
+
+def kiem_tra_15m_an_toan(sym):
+    now = time.time()
+    if sym in _CACHE_15M and now - _CACHE_15M[sym][0] < 120:
+        return _CACHE_15M[sym][1]
+    ok = True
+    try:
+        u = f"https://kucoin.com{sym}"
+        r = _SESSION.get(u, timeout=4).json()
+        if r.get("code") == "200000" and r.get("data") and len(r["data"]) >= 20:
+            cd = list(reversed(r["data"][:25]))
+            cl = [float(x[2]) for x in cd]
+            ema20_15m = sum(cl[-20:]) / 20
+            tang_nong = ((cl[-1] - cl[-2]) / cl[-2]) > 0.035
+            ok = (cl[-1] >= ema20_15m) and (not tang_nong)
+    except Exception:
+        pass
+    _CACHE_15M[sym] = (now, ok)
+    return ok
+
 def lay_okx(sym):
     now = time.time()
     if sym in _CACHE_OKX and now - _CACHE_OKX[sym][0] < 45:
@@ -158,7 +179,7 @@ def xem_bao_cao_nhanh():
         f"💵 Vốn gốc: {vg:.4f} USDT → Hiện tại: {sd:.4f} USDT\n"
         f"{ic_tong} Tổng Lời/Lỗ ròng: {tong_lai:+.4f} USDT ({tong_pct:+.2f}%)\n"
         f"⏳ Thời gian chạy: {tg_chay} (từ {bd_str})\n"
-        f"🏆 Thành tích: Thắng {trang_thai_vi['thang']}/{trang_thai_vi['tong_lenh']} lệnh\n\n"
+        f"🏆 Thành tích: Thắng {trang_thai_vi['thang']}/{trang_thai_vi['tong_lenh']} lệnh (Winrate: {(trang_thai_vi['thang']/max(trang_thai_vi['tong_lenh'],1)*100):.1f}%)\n\n"
         f"{tt}\n\n"
         f"🔢 Ma trận OKX:\n{xh}"
     )
@@ -202,12 +223,13 @@ def chay_chu_ky_giao_dich():
             tg_giu = fmt_duration(now_ts - trang_thai_vi.get("ts_vao", now_ts))
             gv = trang_thai_vi.get("gio_vao", "--")
             trang_thai_vi["lich_su"].append(f"• {s} | {gv} → {gio_str} ({tg_giu})\n  {ld}: {lr:+.4f} USDT ({tl*100:+.2f}%) | Vốn: {trang_thai_vi['so_du']:.4f}")
-            trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "gio_vao": "", "ts_vao": 0})
+            trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "gio_vao": "", "ts_vao": 0, "last_sl_ts": now_ts if lr < 0 else trang_thai_vi.get("last_sl_ts", 0)})
             luu_gh(trang_thai_vi)
             return f"🔔 KHỚP BÁN - {ld}\n• Cặp: {s} @ {ght}\n• Thời gian: {gv} → {gio_str} ({tg_giu})\n• Lãi/Lỗ lệnh: {lr:+.4f} USDT ({tl*100:+.2f}%)\n• Vốn mới: {trang_thai_vi['so_du']:.4f} USDT"
     else:
         ts, tg, tv, tr, tvl = mt[0]
-        if tv >= 0.78 and tr <= 72 and tvl >= 0.9:
+        het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
+        if het_nguoi and tv >= 0.78 and tr <= 72 and tvl >= 0.9 and kiem_tra_15m_an_toan(ts):
             vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
             trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
