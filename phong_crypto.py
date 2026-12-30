@@ -183,7 +183,7 @@ def xem_bao_cao_nhanh():
     ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])
     return (
-        f"🧠 ANGEL CRYPTO MATRIX V6.6 (BAO HIEM)\n\n"
+        f"🧠 ANGEL CRYPTO MATRIX V6.7\n\n"
         f"💵 Vốn gốc: {vg:.4f} USDT → Hiện tại: {sd:.4f} USDT\n"
         f"{ic_tong} Tổng Lời/Lỗ ròng: {tong_lai:+.4f} USDT ({tong_pct:+.2f}%)\n"
         f"⏳ Thời gian chạy: {tg_chay} (từ {bd_str})\n"
@@ -196,6 +196,31 @@ def xem_lich_su():
     if not trang_thai_vi["lich_su"]:
         return "📭 Chưa có lệnh nào được chốt trong lịch sử."
     return "📜 LỊCH SỬ GIAO DỊCH CHI TIẾT:\n\n" + "\n".join(trang_thai_vi["lich_su"][-10:])
+
+def bat_tat_auto():
+    tt = not trang_thai_vi.get("auto_buy", True)
+    trang_thai_vi["auto_buy"] = tt
+    luu_gh(trang_thai_vi)
+    return "▶️ ĐÃ BẬT TỰ ĐỘNG MUA MỚI (AUTO ON)" if tt else "⏸️ ĐÃ TẠM DỪNG MUA MỚI (Vẫn canh TP/SL lệnh đang giữ)"
+
+def chot_lenh_khan_cap():
+    s = trang_thai_vi.get("dang_giu")
+    if not s:
+        return "ℹ️ Hiện tại ví đang cầm USDT, không có lệnh nào để đóng."
+    ght, _, _, _ = lay_okx(s)
+    if not ght:
+        return "⚠️ Không lấy được giá sàn lúc này, thử lại sau vài giây."
+    gtb = trang_thai_vi["so_luong"] * ght * (1 - PHI_SAN)
+    lr = gtb - trang_thai_vi["so_du"]
+    tl = lr / trang_thai_vi["so_du"]
+    trang_thai_vi["so_du"] = round(gtb, 4)
+    trang_thai_vi["tong_lenh"] += 1
+    if lr > 0:
+        trang_thai_vi["thang"] += 1
+    trang_thai_vi["lich_su"].append(f"{now_vn().strftime('%d/%m %H:%M')} | {s} | {tl*100:+.2f}% ({lr:+.4f}$) | CHỐT TAY KHẨN CẤP")
+    trang_thai_vi.update({"dang_giu": None, "gia_vao": 0.0, "so_luong": 0.0, "ts_vao": 0, "max_tl": 0.0})
+    luu_gh(trang_thai_vi)
+    return f"🚨 ĐÃ CHỐT KHẨN CẤP {s} tại {ght}\n• Lời/Lỗ ròng: {lr:+.4f} USDT ({tl*100:+.2f}%)\n• Số dư mới: {trang_thai_vi['so_du']:.4f} USDT"
 
 def nap_von_ao(so_tien):
     try:
@@ -255,7 +280,7 @@ def chay_chu_ky_giao_dich():
         btc_info = next(((v, r) for sym_i, _, v, r, _ in mt if sym_i == "BTC-USDT"), (0.55, 50.0))
         btc_khoe = not (btc_info[0] <= 0.35 and btc_info[1] < 32.0)
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
-        if btc_khoe and het_nguoi and tv >= 0.80 and tr <= 62 and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
+        if trang_thai_vi.get("auto_buy", True) and btc_khoe and het_nguoi and tv >= 0.80 and tr <= 62 and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
             vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
             trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
