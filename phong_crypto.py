@@ -87,7 +87,10 @@ def kiem_tra_15m_an_toan(sym):
 
 def lay_okx(sym):
     now = time.time()
-    if sym in _CACHE_OKX and now - _CACHE_OKX[sym][0] < 45:
+    ttl = 8 if trang_thai_vi.get("dang_giu") else 30
+    if len(_CACHE_OKX) > 20:
+        _CACHE_OKX.clear()
+    if sym in _CACHE_OKX and now - _CACHE_OKX[sym][0] < ttl:
         return _CACHE_OKX[sym][1]
 
     d_kc = "api.kucoin" + ".com"
@@ -329,7 +332,13 @@ def reset_vi_ao():
     luu_gh(trang_thai_vi)
     return f"🔄 Đã đặt lại ví về {VON_MAC_DINH:.4f} USDT lúc {bd_str}!"
 
+_CYCLE_CNT = 0
 def chay_chu_ky_giao_dich():
+    global _CYCLE_CNT
+    _CYCLE_CNT += 1
+    if _CYCLE_CNT % 60 == 0:
+        import gc
+        gc.collect()
     mt = quet_ma_tran()
     if not mt:
         return None
@@ -369,11 +378,14 @@ def chay_chu_ky_giao_dich():
         btc_khoe = not (btc_info[0] <= 0.35 and btc_info[1] < 32.0)
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
         if trang_thai_vi.get("auto_buy", True) and btc_khoe and het_nguoi and tv >= 0.80 and tr <= 62 and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
+            vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
             if trang_thai_vi.get("real_mode") and okx_real.has_keys():
                 res_ord = okx_real.place_market_order(ts, "buy", round(trang_thai_vi["so_du"], 2))
                 if not res_ord.get("ok"):
                     return None
-            vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
+                sl_p = tg * (1 - (0.016 if ts in ("SUI-USDT","DOGE-USDT","SOL-USDT") else 0.010))
+                tp_p = tg * (1 + (0.036 if ts in ("SUI-USDT","DOGE-USDT","SOL-USDT") else TAKE_PROFIT))
+                okx_real.place_algo_tp_sl(ts, round(vsp / tg, 6), tp_p, sl_p)
             trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
             return f"🚀 MUA MỚI (V6.6)\n• Cặp: {ts} @ {tg}\n• Thời gian vào: {gio_str}\n• Chỉ số: Vec {tv:.3f} | RSI {tr} | Vol {tvl}x\n• Vốn vào (sau phí): {vsp:.4f} USDT"

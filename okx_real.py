@@ -51,3 +51,28 @@ def place_market_order(inst_id, side, sz):
         return {"ok": False, "msg": r.get("msg", "Lỗi OKX")}
     except Exception as e:
         return {"ok": False, "msg": str(e)}
+
+def place_algo_tp_sl(inst_id, sz, tp_px, sl_px):
+    if not has_keys():
+        return {"ok": False, "msg": "Chưa có API Key"}
+    try:
+        path = "/api/v5/trade/order-algo"
+        u = "https://www." + "okx.com" + path
+        payload = {
+            "instId": inst_id,
+            "tdMode": "cash",
+            "side": "sell",
+            "ordType": "oco",
+            "sz": str(sz),
+            "tpTriggerPx": str(round(tp_px, 6)),
+            "tpOrdPx": "-1",
+            "slTriggerPx": str(round(sl_px, 6)),
+            "slOrdPx": "-1"
+        }
+        body = json.dumps(payload)
+        r = requests.post(u, headers=_headers("POST", path, body), data=body, timeout=8).json()
+        if r.get("code") == "0":
+            return {"ok": True, "data": r.get("data")}
+        return {"ok": False, "msg": r.get("msg", "Lỗi đặt TP/SL sàn")}
+    except Exception as e:
+        return {"ok": False, "msg": str(e)}
