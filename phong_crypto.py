@@ -179,7 +179,7 @@ def xem_bao_cao_nhanh():
     else:
         tong_lai = sd - vg
         tong_pct = (tong_lai / vg) * 100
-        tt = "📌 Trạng thái: Đang cầm USDT (chờ Vec >= 0.78 & RSI <= 72)"
+        tt = "📌 Trạng thái: Đang cầm USDT (chờ Vec >= 0.80 & RSI <= 62 (Pullback EMA20))"
     ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])
     return (
