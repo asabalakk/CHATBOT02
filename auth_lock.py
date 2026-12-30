@@ -68,12 +68,22 @@ async function drawLineChart(){
       document.getElementById("line-info").innerText = "Đang chờ dữ liệu OKX (" + curPair + ")...";
       return;
     }
-    const pts = js.data.slice().reverse().map(c=>+c[4]);
+    const raw = js.data.slice().reverse();
+    const pts = raw.map(c=>+c[4]);
+    const times = raw.map(c=>{
+      const d = new Date(+c[0]);
+      return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    });
     const first = pts[0], last = pts[pts.length-1];
     const chg = (((last - first)/first)*100).toFixed(2);
     const isUp = last >= first;
     const col = isUp ? "#10b981" : "#ef4444";
-    document.getElementById("line-info").innerHTML = `<b style="color:#fff">${curPair}</b> &nbsp; Giá: <b style="color:${col}">${last}</b> (${chg>=0?"+":""}${chg}%)`;
+    const maxP = Math.max(...pts);
+    const minP = Math.min(...pts);
+    const midP = (maxP + minP) / 2;
+    const dec = last < 1 ? 5 : (last < 100 ? 3 : 1);
+
+    document.getElementById("line-info").innerHTML = `<b style="color:#fff">${curPair}</b> &nbsp; Giá: <b style="color:${col}">${last.toFixed(dec)}</b> (${chg>=0?"+":""}${chg}%) &nbsp; <span style="color:#64748b">H:${maxP.toFixed(dec)} L:${minP.toFixed(dec)}</span>`;
 
     const cv = document.getElementById("okx-canvas");
     const dpr = window.devicePixelRatio || 1;
@@ -85,20 +95,30 @@ async function drawLineChart(){
     const W = rect.width, H = rect.height;
     ctx.clearRect(0,0,W,H);
 
-    const maxP = Math.max(...pts);
-    const minP = Math.min(...pts);
-    const padT = 26, padB = 10, plotH = H - padT - padB;
+    const padT = 26, padB = 18, padR = 54, plotW = W - padR, plotH = H - padT - padB;
     const toY = v => padT + plotH * (1 - (v - minP) / (maxP - minP || 1));
-    const step = W / (pts.length - 1);
+    const step = plotW / (pts.length - 1);
 
-    ctx.strokeStyle = "#1e293b";
-    ctx.lineWidth = 1;
-    for(let i=0;i<=3;i++){
-      const y = padT + (plotH/3)*i;
-      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
-    }
+    ctx.font = "10px sans-serif";
+    ctx.textAlign = "left";
+    const levels = [maxP, midP, minP];
+    levels.forEach((val, idx)=>{
+      const y = padT + (plotH / 2) * idx;
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+      ctx.fillStyle = "#64748b";
+      ctx.fillText(val.toFixed(dec), plotW + 5, y + 3);
+    });
 
-    const grad = ctx.createLinearGradient(0, padT, 0, H);
+    ctx.fillStyle = "#64748b";
+    ctx.textAlign = "center";
+    [0, Math.floor(pts.length/2), pts.length-1].forEach(i=>{
+      const x = i === 0 ? 14 : (i === pts.length-1 ? plotW - 14 : i * step);
+      ctx.fillText(times[i], x, H - 3);
+    });
+
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
     grad.addColorStop(0, isUp ? "rgba(16,185,129,0.35)" : "rgba(239,68,68,0.35)");
     grad.addColorStop(1, "rgba(9,13,22,0)");
 
@@ -111,17 +131,24 @@ async function drawLineChart(){
     ctx.lineWidth = 2.2;
     ctx.stroke();
 
-    ctx.lineTo(W, H);
-    ctx.lineTo(0, H);
+    ctx.lineTo(plotW, padT + plotH);
+    ctx.lineTo(0, padT + plotH);
     ctx.closePath();
     ctx.fillStyle = grad;
     ctx.fill();
 
-    const lx = (pts.length - 1) * step, ly = toY(last);
+    const lx = plotW, ly = toY(last);
     ctx.beginPath();
-    ctx.arc(lx, ly, 4, 0, Math.PI * 2);
+    ctx.arc(lx, ly, 3.8, 0, Math.PI * 2);
     ctx.fillStyle = col;
     ctx.fill();
+
+    ctx.fillStyle = col;
+    ctx.fillRect(plotW + 2, ly - 7, padR - 2, 14);
+    ctx.fillStyle = "#000";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(last.toFixed(dec), plotW + 4, ly + 3);
   }catch(e){}
 }
 
@@ -136,18 +163,17 @@ function setTv(pair, btn){
 function renderBars(){
   const box = document.getElementById("okx-bars");
   if(!box) return;
-  const lines = document.body.innerText.split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean);
-  const pairs = ["BTC-USDT","ETH-USDT","SOL-USDT","SUI-USDT","DOGE-USDT"];
+  const rows = document.querySelectorAll("tr");
   let html = "";
-  pairs.forEach(pr=>{
-    const idx = lines.indexOf(pr);
-    if(idx !== -1 && idx + 4 < lines.length){
-      const name = pr.replace("-USDT","");
-      const rsi = parseFloat(lines[idx+3]) || 50;
-      const vol = lines[idx+4];
+  rows.forEach(r=>{
+    const tds = r.querySelectorAll("td");
+    if(tds.length >= 5 && tds[0].innerText.includes("-USDT")){
+      const name = tds[0].innerText.trim().replace("-USDT","");
+      const rsi = parseFloat(tds[3].innerText) || 50;
+      const vol = tds[4].innerText.trim();
       const c = rsi>=70?"#ef4444":(rsi<=35?"#10b981":"#f59e0b");
       const w = Math.min(100, Math.max(8, rsi));
-      html += `<div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:38px;font-weight:bold;color:#e2e8f0">${name}</span><div style="flex:1;background:#0f172a;height:8px;border-radius:4px;overflow:hidden;border:1px solid #1e293b"><div style="width:${w}%;height:100%;background:${c}"></div></div><span style="width:88px;text-align:right;color:#94a3b8">RSI ${rsi} | ${vol}</span></div>`;
+      html += `<div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:38px;font-weight:bold;color:#e2e8f0">${name}</span><div style="flex:1;background:#0f172a;height:9px;border-radius:4px;overflow:hidden;border:1px solid #1e293b"><div style="width:${w}%;height:100%;background:${c}"></div></div><span style="width:92px;text-align:right;color:#cbd5e1;font-weight:bold">RSI ${rsi} | ${vol}</span></div>`;
     }
   });
   if(html) box.innerHTML = html;
