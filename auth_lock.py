@@ -60,6 +60,10 @@ _CHART_INJECT = """
 <script>
 let curPair = localStorage.getItem("sel_okx") || "BTC-USDT";
 
+function fmtNum(v, dec){
+  if(isNaN(v)) return v;
+  return Number(v).toLocaleString("en-US", {minimumFractionDigits: dec, maximumFractionDigits: dec});
+}
 async function drawLineChart(){
   try{
     const res = await fetch("/api/chart?pair=" + curPair);
@@ -94,7 +98,7 @@ async function drawLineChart(){
     const midP = (maxP + minP) / 2;
     const dec = last < 1 ? 5 : (last < 100 ? 3 : 1);
 
-    document.getElementById("line-info").innerHTML = `<b style="color:#fff">${curPair}</b> &nbsp; Giá: <b style="color:${col}">${last.toFixed(dec)}</b> (${chg>=0?"+":""}${chg}%) &nbsp; <span style="color:#64748b">H:${maxP.toFixed(dec)} L:${minP.toFixed(dec)}</span>`;
+    document.getElementById("line-info").innerHTML = `<b style="color:#fff">${curPair}</b> &nbsp; Giá: <b style="color:${col}">${fmtNum(last, dec)}</b> (${chg>=0?"+":""}${chg}%) &nbsp; <span style="color:#64748b">Cao:${fmtNum(maxP, dec)} Thấp:${fmtNum(minP, dec)}</span>`;
 
     const cv = document.getElementById("okx-canvas");
     const dpr = window.devicePixelRatio || 1;
@@ -119,7 +123,7 @@ async function drawLineChart(){
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
       ctx.fillStyle = "#64748b";
-      ctx.fillText(val.toFixed(dec), plotW + 5, y + 3);
+      if(Math.abs(y - toY(last)) > 14) ctx.fillText(fmtNum(val, dec), plotW + 5, y + 3);
     });
 
     ctx.fillStyle = "#64748b";
@@ -155,11 +159,11 @@ async function drawLineChart(){
     ctx.fill();
 
     ctx.fillStyle = col;
-    ctx.fillRect(plotW + 2, ly - 7, padR - 2, 14);
+    ctx.fillRect(plotW + 2, ly - 8, padR - 2, 16);
     ctx.fillStyle = "#000";
     ctx.font = "bold 10px sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(last.toFixed(dec), plotW + 4, ly + 3);
+    ctx.fillText(fmtNum(last, dec), plotW + 4, ly + 3);
   }catch(e){}
 }
 
@@ -188,6 +192,18 @@ function renderBars(){
     }
   });
   if(html) box.innerHTML = html;
+  rows.forEach(r=>{
+    const tds = r.querySelectorAll("td");
+    if(tds.length >= 2 && tds[0].innerText.includes("-USDT")){
+      const raw = tds[1].innerText.replace(/,/g, "").trim();
+      const num = parseFloat(raw);
+      if(!isNaN(num) && num >= 1000){
+        const parts = raw.split(".");
+        parts[0] = Number(parts[0]).toLocaleString("en-US");
+        tds[1].innerText = parts.join(".");
+      }
+    }
+  });
 }
 window.addEventListener("DOMContentLoaded", function(){
   const chartBox = document.getElementById("angel-chart-box");
