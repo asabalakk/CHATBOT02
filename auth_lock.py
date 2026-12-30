@@ -1,9 +1,9 @@
-import os, time, random
+import os, time, random, requests
 from flask import request, session, redirect, jsonify
 
 _OTP = {"code": "", "exp": 0}
 
-_HTML = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+_LOGIN_HTML = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Khóa Bảo Mật - Angel Crypto</title>
 <style>
   body{background:#060913;color:#e2e8f0;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;padding:16px}
@@ -38,6 +38,147 @@ _HTML = """<!doctype html><html><head><meta name="viewport" content="width=devic
   }
 </script></body></html>"""
 
+_CHART_INJECT = """
+<div id="angel-chart-box" class="box" style="margin:12px 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <div class="lbl" style="margin:0">BIỂU ĐỒ ĐƯỜNG GIÁ OKX (15M)</div>
+    <div id="tv-btns" style="display:flex;gap:4px">
+      <button onclick="setTv('BTC-USDT',this)" style="background:#f59e0b;color:#000;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:bold;cursor:pointer">BTC</button>
+      <button onclick="setTv('ETH-USDT',this)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer">ETH</button>
+      <button onclick="setTv('SOL-USDT',this)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer">SOL</button>
+      <button onclick="setTv('SUI-USDT',this)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer">SUI</button>
+      <button onclick="setTv('DOGE-USDT',this)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer">DOGE</button>
+    </div>
+  </div>
+  <div style="position:relative;height:190px;background:#090d16;border-radius:8px;border:1px solid #1e293b;padding:8px">
+    <div id="line-info" style="position:absolute;top:8px;left:10px;font-size:11px;color:#94a3b8;z-index:2">Đang tải biểu đồ đường...</div>
+    <canvas id="okx-canvas" style="width:100%;height:100%;display:block"></canvas>
+  </div>
+  <div class="lbl" style="margin:12px 0 6px 0">CHỈ SỐ SỨC MẠNH RSI & VOL</div>
+  <div id="okx-bars" style="display:flex;flex-direction:column;gap:7px"></div>
+</div>
+<script>
+let curPair = localStorage.getItem("sel_okx") || "BTC-USDT";
+
+async function drawLineChart(){
+  try{
+    const res = await fetch("/api/chart?pair=" + curPair);
+    const js = await res.json();
+    if(!js.data || !js.data.length){
+      document.getElementById("line-info").innerText = "Đang chờ dữ liệu OKX (" + curPair + ")...";
+      return;
+    }
+    const pts = js.data.slice().reverse().map(c=>+c[4]);
+    const first = pts[0], last = pts[pts.length-1];
+    const chg = (((last - first)/first)*100).toFixed(2);
+    const isUp = last >= first;
+    const col = isUp ? "#10b981" : "#ef4444";
+    document.getElementById("line-info").innerHTML = `<b style="color:#fff">${curPair}</b> &nbsp; Giá: <b style="color:${col}">${last}</b> (${chg>=0?"+":""}${chg}%)`;
+
+    const cv = document.getElementById("okx-canvas");
+    const dpr = window.devicePixelRatio || 1;
+    const rect = cv.getBoundingClientRect();
+    cv.width = rect.width * dpr;
+    cv.height = rect.height * dpr;
+    const ctx = cv.getContext("2d");
+    ctx.scale(dpr, dpr);
+    const W = rect.width, H = rect.height;
+    ctx.clearRect(0,0,W,H);
+
+    const maxP = Math.max(...pts);
+    const minP = Math.min(...pts);
+    const padT = 26, padB = 10, plotH = H - padT - padB;
+    const toY = v => padT + plotH * (1 - (v - minP) / (maxP - minP || 1));
+    const step = W / (pts.length - 1);
+
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+    for(let i=0;i<=3;i++){
+      const y = padT + (plotH/3)*i;
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    }
+
+    const grad = ctx.createLinearGradient(0, padT, 0, H);
+    grad.addColorStop(0, isUp ? "rgba(16,185,129,0.35)" : "rgba(239,68,68,0.35)");
+    grad.addColorStop(1, "rgba(9,13,22,0)");
+
+    ctx.beginPath();
+    pts.forEach((v, i)=>{
+      const x = i * step, y = toY(v);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    const lx = (pts.length - 1) * step, ly = toY(last);
+    ctx.beginPath();
+    ctx.arc(lx, ly, 4, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
+  }catch(e){}
+}
+
+function setTv(pair, btn){
+  curPair = pair;
+  localStorage.setItem("sel_okx", pair);
+  document.querySelectorAll("#tv-btns button").forEach(b=>{b.style.background="#1e293b";b.style.color="#fff";b.style.fontWeight="normal";});
+  if(btn){btn.style.background="#f59e0b";btn.style.color="#000";btn.style.fontWeight="bold";}
+  drawLineChart();
+}
+
+function renderBars(){
+  const box = document.getElementById("okx-bars");
+  if(!box) return;
+  box.innerHTML = "";
+  const text = document.body.innerText;
+  const pairs = ["BTC-USDT","ETH-USDT","SOL-USDT","SUI-USDT","DOGE-USDT"];
+  pairs.forEach(pr=>{
+    const re = new RegExp(pr + "\\s+[0-9.]+\\s+[0-9.]+\\s+([0-9.]+)\\s+([0-9.]+)x");
+    const m = text.match(re);
+    if(m){
+      const name = pr.replace("-USDT","");
+      const rsi = parseFloat(m[1]);
+      const vol = parseFloat(m[2]);
+      const c = rsi>=70?"#ef4444":(rsi<=35?"#10b981":"#f59e0b");
+      const w = Math.min(100, Math.max(8, rsi));
+      box.innerHTML += `<div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:38px;font-weight:bold;color:#e2e8f0">${name}</span><div style="flex:1;background:#0f172a;height:8px;border-radius:4px;overflow:hidden;border:1px solid #1e293b"><div style="width:${w}%;height:100%;background:${c}"></div></div><span style="width:88px;text-align:right;color:#94a3b8">RSI ${rsi} | ${vol}x</span></div>`;
+    }
+  });
+}
+
+window.addEventListener("DOMContentLoaded", function(){
+  const chartBox = document.getElementById("angel-chart-box");
+  const allBoxes = document.querySelectorAll(".box");
+  if(chartBox && allBoxes.length > 4){
+    allBoxes[3].parentNode.insertBefore(chartBox, allBoxes[4]);
+  }
+  const nav = document.querySelector(".nav");
+  if(nav && !document.getElementById("lock-btn")){
+    const a = document.createElement("a");
+    a.id = "lock-btn";
+    a.href = "/logout";
+    a.className = "btn";
+    a.style.background = "#dc2626";
+    a.innerText = "🔒 Khóa";
+    nav.appendChild(a);
+  }
+  const coin = curPair.replace("-USDT","");
+  let targetBtn = null;
+  document.querySelectorAll("#tv-btns button").forEach(b=>{if(b.innerText===coin)targetBtn=b;});
+  setTv(curPair, targetBtn);
+  renderBars();
+  setInterval(drawLineChart, 5000);
+});
+</script>
+"""
+
 def gen_otp():
     c = str(random.randint(100000, 999999))
     _OTP["code"] = c
@@ -55,6 +196,28 @@ def init_lock(app, get_bot):
             if request.path.startswith("/api/"):
                 return jsonify({"err": "locked"}), 401
             return redirect("/login")
+
+    @app.after_request
+    def _inject_ui(resp):
+        if request.path == "/" and resp.status_code == 200 and "text/html" in resp.content_type:
+            html = resp.get_data(as_text=True)
+            if "angel-chart-box" not in html:
+                if "</body>" in html:
+                    html = html.replace("</body>", _CHART_INJECT + "</body>")
+                else:
+                    html = html + _CHART_INJECT
+                resp.set_data(html)
+        return resp
+
+    @app.route("/api/chart")
+    def _api_chart():
+        pair = request.args.get("pair", "BTC-USDT")
+        try:
+            u = "https://www." + "okx.com" + "/api/" + "v5/market/" + "candles?instId=" + pair + "&bar=15m&limit=40"
+            r = requests.get(u, timeout=6).json()
+            return jsonify(r)
+        except Exception as e:
+            return jsonify({"data": [], "err": str(e)})
 
     @app.route("/send_otp", methods=["POST"])
     def _send():
@@ -81,7 +244,7 @@ def init_lock(app, get_bot):
                 _OTP["code"] = ""
                 return redirect("/")
             err = "Mã xác thực không đúng hoặc đã hết hạn!"
-        return _HTML.replace("__ERR__", err)
+        return _LOGIN_HTML.replace("__ERR__", err)
 
     @app.route("/logout")
     def _logout():

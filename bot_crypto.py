@@ -6,6 +6,8 @@ import phong_crypto
 BOT_TOKEN = os.environ.get("CRYPTO_BOT_TOKEN", "").strip()
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "0").strip() or "0")
 app = Flask(__name__)
+import auth_lock
+auth_lock.init_lock(app, lambda: globals().get("bot"))
 
 def kb():
     m = ReplyKeyboardMarkup(resize_keyboard=True)
@@ -169,13 +171,10 @@ threading.Thread(target=run_poll, daemon=True).start()
 def ping():
     return "OK", 200
 
-import auth_lock
-auth_lock.init_lock(app, lambda: globals().get("bot"))
-if globals().get("bot"):
-    @bot.message_handler(commands=["webkey", "khoa"])
-    def _cmd_webkey(m):
-        if m.from_user.id == int(os.environ.get("ADMIN_ID", "0").strip() or "0"):
-            bot.reply_to(m, f"🔐 Mã mở khóa Web Admin: <code>{auth_lock.gen_otp()}</code> (10 phút)", parse_mode="HTML")
-
 if __name__ == "__main__":
+    if globals().get("bot"):
+        @bot.message_handler(commands=["webkey", "khoa"])
+        def _cmd_webkey(m):
+            if m.from_user.id == int(os.environ.get("ADMIN_ID", "0").strip() or "0"):
+                bot.reply_to(m, f"🔐 Mã mở khóa Web Admin: <code>{auth_lock.gen_otp()}</code> (10 phút)", parse_mode="HTML")
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
