@@ -119,8 +119,11 @@ def lay_okx(sym):
         return res
     return None, 0.0, 50.0, 1.0
 
+from concurrent.futures import ThreadPoolExecutor
+
 def quet_ma_tran():
-    kq = [(s, *lay_okx(s)) for s in SYMBOLS]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        kq = list(ex.map(lambda s: (s, *lay_okx(s)), SYMBOLS))
     kq = [x for x in kq if x[1] is not None]
     kq.sort(key=lambda x: x[2], reverse=True)
     return kq
@@ -185,7 +188,10 @@ def chay_chu_ky_giao_dich():
             return None
         gtb = trang_thai_vi["so_luong"] * ght * (1 - PHI_SAN)
         tl = (gtb - trang_thai_vi["so_du"]) / trang_thai_vi["so_du"]
-        ld = "🎯 CHỐT LỜI" if tl >= TAKE_PROFIT else ("🛡️ CẮT LỖ" if tl <= STOP_LOSS else ("📉 ĐẢO CHIỀU" if vmap.get(s, 0.5) < 0.35 else None))
+        max_tl = max(trang_thai_vi.get("max_tl", tl), tl)
+        trang_thai_vi["max_tl"] = max_tl
+        truot_dinh = (max_tl >= 0.015 and (max_tl - tl) >= 0.007)
+        ld = "🎯 CHỐT LỜI" if tl >= TAKE_PROFIT else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if tl <= STOP_LOSS else ("📉 ĐẢO CHIỀU" if vmap.get(s, 0.5) < 0.35 else None)))
         if ld:
             vc = trang_thai_vi["so_du"]
             trang_thai_vi["so_du"] = round(gtb, 4)
@@ -203,7 +209,7 @@ def chay_chu_ky_giao_dich():
         ts, tg, tv, tr, tvl = mt[0]
         if tv >= 0.78 and tr <= 72 and tvl >= 0.9:
             vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
-            trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts})
+            trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
             return f"🚀 MUA MỚI (V3)\n• Cặp: {ts} @ {tg}\n• Thời gian vào: {gio_str}\n• Chỉ số: Vec {tv:.3f} | RSI {tr} | Vol {tvl}x\n• Vốn vào (sau phí): {vsp:.4f} USDT"
     return None
