@@ -183,7 +183,7 @@ def xem_bao_cao_nhanh():
     ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])
     return (
-        f"🧠 ANGEL CRYPTO MATRIX V6\n\n"
+        f"🧠 ANGEL CRYPTO MATRIX V6.5\n\n"
         f"💵 Vốn gốc: {vg:.4f} USDT → Hiện tại: {sd:.4f} USDT\n"
         f"{ic_tong} Tổng Lời/Lỗ ròng: {tong_lai:+.4f} USDT ({tong_pct:+.2f}%)\n"
         f"⏳ Thời gian chạy: {tg_chay} (từ {bd_str})\n"
@@ -232,6 +232,7 @@ def chay_chu_ky_giao_dich():
         max_tl = max(trang_thai_vi.get("max_tl", tl), tl)
         trang_thai_vi["max_tl"] = max_tl
         truot_dinh = (max_tl >= 0.022 and (max_tl - tl) >= 0.008)
+        chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 14400 and -0.004 <= tl <= 0.005)
         ld = "🎯 CHỐT LỜI" if tl >= TAKE_PROFIT else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if tl <= STOP_LOSS else ("📉 ĐẢO CHIỀU" if vmap.get(s, 0.5) < 0.35 else None)))
         if ld:
             vc = trang_thai_vi["so_du"]
@@ -248,10 +249,12 @@ def chay_chu_ky_giao_dich():
             return f"🔔 KHỚP BÁN - {ld}\n• Cặp: {s} @ {ght}\n• Thời gian: {gv} → {gio_str} ({tg_giu})\n• Lãi/Lỗ lệnh: {lr:+.4f} USDT ({tl*100:+.2f}%)\n• Vốn mới: {trang_thai_vi['so_du']:.4f} USDT"
     else:
         ts, tg, tv, tr, tvl = mt[0]
+        btc_info = next(((v, r) for sym_i, _, v, r, _ in mt if sym_i == "BTC-USDT"), (0.55, 50.0))
+        btc_khoe = not (btc_info[0] <= 0.35 and btc_info[1] < 32.0)
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
-        if het_nguoi and tv >= 0.80 and tr <= 62 and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
+        if btc_khoe and het_nguoi and tv >= 0.80 and tr <= 62 and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
             vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
             trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
-            return f"🚀 MUA MỚI (V6)\n• Cặp: {ts} @ {tg}\n• Thời gian vào: {gio_str}\n• Chỉ số: Vec {tv:.3f} | RSI {tr} | Vol {tvl}x\n• Vốn vào (sau phí): {vsp:.4f} USDT"
+            return f"🚀 MUA MỚI (V6.5)\n• Cặp: {ts} @ {tg}\n• Thời gian vào: {gio_str}\n• Chỉ số: Vec {tv:.3f} | RSI {tr} | Vol {tvl}x\n• Vốn vào (sau phí): {vsp:.4f} USDT"
     return None

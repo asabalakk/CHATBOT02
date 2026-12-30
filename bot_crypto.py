@@ -44,7 +44,7 @@ def home():
         ".nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}"
         ".btn{background:#2563eb;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:bold}"
         "table{width:100%;border-collapse:collapse;margin-top:6px}th,td{padding:8px 4px;border-bottom:1px solid #1e293b;text-align:left;font-size:13px}</style>"
-        "<h3 style=margin:0 0 12px 0;color:#f59e0b>ANGEL CRYPTO <span style=background:#f59e0b;color:#000;padding:2px 6px;border-radius:4px;font-size:11px>ADMIN V4</span></h3>"
+        "<h3 style=margin:0 0 12px 0;color:#f59e0b>ANGEL CRYPTO <span style=background:#f59e0b;color:#000;padding:2px 6px;border-radius:4px;font-size:11px>ADMIN V6.5</span></h3>"
         f"<div class=nav><a class=btn href=/>🔄 Làm mới</a><a class=btn href={u_ai} target=_blank>📊 Web AI Admin</a><a class=btn style=background:#dc2626 href=/reset>🗑 Reset Ví</a><form action=/nap_von method=get style='display:inline-flex;gap:4px;margin-left:8px'><input type=number step=any name=so_tien placeholder='Thêm USDT...' required style='width:95px;padding:6px 8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:12px'><button type=submit style='padding:6px 10px;border-radius:6px;border:none;background:#10b981;color:#fff;font-weight:bold;cursor:pointer;font-size:12px'>➕ Nạp vốn</button></form></div>"
         f"<div class=grid><div class=box><div class=lbl>Vốn Gốc / Hiện Tại</div><div class=val>{vg:.2f} → {sd:.4f}$</div></div>"
         f"<div class=box><div class=lbl>Tổng Lời / Lỗ Ròng</div><div class=val style=color:{mau}>{tong_lai:+.4f}$ ({tong_pct:+.2f}%)</div></div>"
@@ -107,6 +107,11 @@ if BOT_TOKEN:
     @bot.message_handler(func=lambda m: m.text and ("/quet" in m.text or "Quét ngay" in m.text))
     def qn(m):
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
+            now_vn = phong_crypto.now_vn()
+            if now_vn.hour == 23 and now_vn.minute == 0 and getattr(loop, "last_daily", "") != now_vn.strftime("%Y-%m-%d"):
+                loop.last_daily = now_vn.strftime("%Y-%m-%d")
+                if ADMIN_ID != 0:
+                    bot.send_message(ADMIN_ID, "🌙 TỔNG KẾT CUỐI NGÀY (23:00):\n\n" + phong_crypto.xem_bao_cao_nhanh())
             tb = phong_crypto.chay_chu_ky_giao_dich()
             bot.send_message(m.chat.id, tb if tb else "🔍 Đã quét xong chu kỳ: Chưa có tín hiệu khớp/đóng lệnh mới.", reply_markup=kb())
 
@@ -121,6 +126,11 @@ if BOT_TOKEN:
         while True:
             try:
                 if ADMIN_ID != 0:
+                    now_vn = phong_crypto.now_vn()
+                    if now_vn.hour == 23 and now_vn.minute == 0 and getattr(loop, "last_daily", "") != now_vn.strftime("%Y-%m-%d"):
+                        loop.last_daily = now_vn.strftime("%Y-%m-%d")
+                        if ADMIN_ID != 0:
+                            bot.send_message(ADMIN_ID, "🌙 TỔNG KẾT CUỐI NGÀY (23:00):\n\n" + phong_crypto.xem_bao_cao_nhanh())
                     tb = phong_crypto.chay_chu_ky_giao_dich()
                     if tb:
                         bot.send_message(ADMIN_ID, tb, reply_markup=kb())
