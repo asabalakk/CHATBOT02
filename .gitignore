@@ -3,3 +3,5 @@ __pycache__/
 temp_*.jpg
 temp_*.png
 .env
+vi_ao_4usd.json
+nhat_ky_bot.json
