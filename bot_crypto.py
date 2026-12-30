@@ -169,9 +169,6 @@ threading.Thread(target=run_poll, daemon=True).start()
 def ping():
     return "OK", 200
 
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
-
 import auth_lock
 auth_lock.init_lock(app, lambda: globals().get("bot"))
 if globals().get("bot"):
@@ -179,3 +176,6 @@ if globals().get("bot"):
     def _cmd_webkey(m):
         if m.from_user.id == int(os.environ.get("ADMIN_ID", "0").strip() or "0"):
             bot.reply_to(m, f"🔐 Mã mở khóa Web Admin: <code>{auth_lock.gen_otp()}</code> (10 phút)", parse_mode="HTML")
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
