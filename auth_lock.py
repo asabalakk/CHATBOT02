@@ -70,6 +70,17 @@ async function drawLineChart(){
     }
     const raw = js.data.slice().reverse();
     const pts = raw.map(c=>+c[4]);
+    let liveMatrixPrice = null;
+    document.querySelectorAll("tr").forEach(r=>{
+      const tds = r.querySelectorAll("td");
+      if(tds.length >= 2 && tds[0].innerText.trim() === curPair){
+        const v = parseFloat(tds[1].innerText.trim());
+        if(!isNaN(v) && v > 0) liveMatrixPrice = v;
+      }
+    });
+    if(liveMatrixPrice !== null){
+      pts[pts.length - 1] = liveMatrixPrice;
+    }
     const times = raw.map(c=>{
       const d = new Date(+c[0]);
       return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
