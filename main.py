@@ -10,6 +10,8 @@ import phong_ve
 import phong_web
 import phong_tietkiem
 import phong_tien
+import phong_crypto
+import json
 
 TOKEN = os.environ.get("BOT_TOKEN", "CHUA_CAU_HINH_TOKEN")
 ADMIN_ID = 8824477170
@@ -17,7 +19,11 @@ ADMIN_ID = 8824477170
 bot = telebot.TeleBot(TOKEN)
 
 from datetime import datetime, timezone, timedelta
-NHAT_KY_LOGS = []
+NHAT_KY_FILE = "nhat_ky_bot.json"
+try:
+    NHAT_KY_LOGS = json.load(open(NHAT_KY_FILE, encoding="utf-8")) if os.path.exists(NHAT_KY_FILE) else []
+except Exception:
+    NHAT_KY_LOGS = []
 
 def ghi_nhat_ky(user, hanh_dong):
     try:
@@ -28,6 +34,10 @@ def ghi_nhat_ky(user, hanh_dong):
         role = "👑 Sếp" if uid == ADMIN_ID else "👤 Khách"
         dong = f"[{now_str}] {role} {uname} (`{uid}`): {hanh_dong}"
         NHAT_KY_LOGS.append(dong)
+        try:
+            json.dump(NHAT_KY_LOGS[-50:], open(NHAT_KY_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+        except Exception:
+            pass
         if len(NHAT_KY_LOGS) > 50:
             NHAT_KY_LOGS.pop(0)
         kho_id = getattr(phong_tietkiem, "STORAGE_GROUP_ID", 0)
@@ -35,6 +45,11 @@ def ghi_nhat_ky(user, hanh_dong):
             bot.send_message(kho_id, f"📋 *NHẬT KÝ:* {dong}", parse_mode="Markdown")
     except Exception:
         pass
+
+@bot.message_handler(commands=["crypto"])
+def cmd_crypto_admin(message):
+    if message.from_user.id == ADMIN_ID:
+        bot.reply_to(message, phong_crypto.xem_bao_cao_nhanh(), reply_markup=tao_ban_phim(ADMIN_ID))
 
 @bot.message_handler(commands=["nhatky"])
 def cmd_nhat_ky(message):
@@ -131,6 +146,7 @@ def tao_ban_phim(user_id):
         kb.add(
             InlineKeyboardButton("🎬 Tạo Video AI", callback_data="btn_taovideo"),
         InlineKeyboardButton("📊 Doanh Thu (Sếp)", callback_data="btn_doanhthu"),
+        InlineKeyboardButton("📈 Crypto V4 (Sếp)", callback_data="btn_crypto"),
             InlineKeyboardButton(nut_nghi, callback_data="btn_nghi"),
             InlineKeyboardButton("🔑 Đổi Khóa (Sếp)", callback_data="btn_doikhoa"),
             InlineKeyboardButton("🔄 Sang Bot 1 (Sếp)", callback_data="btn_sangbot1"),
@@ -193,6 +209,11 @@ def xu_ly_nut_bam(call):
         call.message.from_user = call.from_user
         call.message.text = "/dieukhoan" if data == "btn_dieukhoan" else "/giayphep"
         return phong_phapche.chay_phong_phapche(bot, call.message)
+
+    if data == "btn_crypto":
+        if uid == ADMIN_ID:
+            bot.send_message(call.message.chat.id, phong_crypto.xem_bao_cao_nhanh(), reply_markup=tao_ban_phim(uid))
+        return
 
     if data == "btn_donhang":
         call.message.from_user = call.from_user
