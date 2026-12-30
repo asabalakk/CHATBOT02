@@ -136,7 +136,7 @@ function setTv(pair, btn){
 function renderBars(){
   const box = document.getElementById("okx-bars");
   if(!box) return;
-  const lines = document.body.innerText.split("\n").map(x=>x.trim()).filter(Boolean);
+  const lines = document.body.innerText.split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean);
   const pairs = ["BTC-USDT","ETH-USDT","SOL-USDT","SUI-USDT","DOGE-USDT"];
   let html = "";
   pairs.forEach(pr=>{
