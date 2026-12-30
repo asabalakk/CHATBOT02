@@ -39,6 +39,17 @@ _LOGIN_HTML = """<!doctype html><html><head><meta name="viewport" content="width
 </script></body></html>"""
 
 _CHART_INJECT = """
+<div id="angel-mode-bar" class="box" style="margin:10px 0;padding:10px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <div class="lbl" style="margin:0">CHẾ ĐỘ VẬN HÀNH BOT</div>
+    <div id="mode-badge" style="font-size:11px;font-weight:bold;color:#38bdf8">Đang tải...</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+    <button id="btn-sim" onclick="setBotMode(sim)" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:9px 4px;font-size:11px;font-weight:bold;cursor:pointer">🧪 Mô phỏng</button>
+    <button id="btn-real" onclick="setBotMode(real)" style="background:#1e293b;color:#10b981;border:1px solid #10b981;border-radius:7px;padding:9px 4px;font-size:11px;font-weight:bold;cursor:pointer">💰 Tiền thật</button>
+    <button id="btn-stop" onclick="setBotMode(stop_all)" style="background:#991b1b;color:#fff;border:none;border-radius:7px;padding:9px 4px;font-size:11px;font-weight:bold;cursor:pointer">🛑 Bán & Dừng</button>
+  </div>
+</div>
 <div id="angel-chart-box" class="box" style="margin:12px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <div class="lbl" style="margin:0">BIỂU ĐỒ ĐƯỜNG GIÁ OKX (15M)</div>
@@ -205,12 +216,43 @@ function renderBars(){
     }
   });
 }
+async function updateModeUI(){
+  try{
+    const r = await fetch("/api/status_mode");
+    const j = await r.json();
+    const bd = document.getElementById("mode-badge");
+    if(!j.auto_buy){
+      bd.style.color = "#ef4444";
+      bd.innerText = "🛑 ĐÃ DỪNG (BÁN HẾT)";
+    } else if(j.real_mode){
+      bd.style.color = "#10b981";
+      bd.innerText = "💰 ĐANG CHẠY TIỀN THẬT OKX";
+    } else {
+      bd.style.color = "#38bdf8";
+      bd.innerText = "🧪 ĐANG CHẠY MÔ PHỎNG";
+    }
+  }catch(e){}
+}
+async function setBotMode(m){
+  if(m==="stop_all" && !confirm("Xác nhận BÁN HẾT coin đang giữ và DỪNG bot?")) return;
+  if(m==="real" && !confirm("Chuyển sang giao dịch TIỀN THẬT trên sàn OKX?")) return;
+  try{
+    const r = await fetch("/api/mode", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})});
+    const j = await r.json();
+    alert(j.msg);
+    updateModeUI();
+    if(j.ok) location.reload();
+  }catch(e){ alert("Lỗi kết nối server!"); }
+}
 window.addEventListener("DOMContentLoaded", function(){
+  const modeBar = document.getElementById("angel-mode-bar");
   const chartBox = document.getElementById("angel-chart-box");
   const firstBox = document.querySelector(".grid") || document.querySelector(".box");
   if(chartBox && firstBox && firstBox !== chartBox){
+    if(modeBar) firstBox.parentNode.insertBefore(modeBar, firstBox);
     firstBox.parentNode.insertBefore(chartBox, firstBox);
   }
+  updateModeUI();
   const napBtn = Array.from(document.querySelectorAll("button,a")).find(el => el.innerText.includes("Nạp vốn"));
   if(napBtn && !document.getElementById("lock-btn")){
     const a = document.createElement("a");
@@ -259,6 +301,25 @@ def init_lock(app, get_bot):
                     html = html + _CHART_INJECT
                 resp.set_data(html)
         return resp
+
+    @app.route("/api/mode", methods=["POST"])
+    def _api_mode():
+        import phong_crypto
+        data = request.get_json(silent=True) or {}
+        mode = data.get("mode", "")
+        res = phong_crypto.set_che_do(mode)
+        res["real_mode"] = bool(phong_crypto.trang_thai_vi.get("real_mode", False))
+        res["auto_buy"] = bool(phong_crypto.trang_thai_vi.get("auto_buy", True))
+        return jsonify(res)
+
+    @app.route("/api/status_mode")
+    def _api_status_mode():
+        import phong_crypto
+        return jsonify({
+            "real_mode": bool(phong_crypto.trang_thai_vi.get("real_mode", False)),
+            "auto_buy": bool(phong_crypto.trang_thai_vi.get("auto_buy", True)),
+            "has_keys": phong_crypto.okx_real.has_keys()
+        })
 
     @app.route("/api/chart")
     def _api_chart():

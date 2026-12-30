@@ -223,6 +223,55 @@ def tinh_lo_trinh():
         f"• Lỗ ngày chạm -4%: Cầu dao tự ngắt mua mới hết ngày"
     )
 
+import okx_real
+
+def set_che_do(mode):
+    if mode == "sim":
+        trang_thai_vi["real_mode"] = False
+        trang_thai_vi["auto_buy"] = True
+        luu_gh(trang_thai_vi)
+        return {"ok": True, "msg": "🧪 Đã chuyển sang CHẠY MÔ PHỎNG (Paper Trading) & Bật Auto!"}
+    elif mode == "real":
+        if not okx_real.has_keys():
+            return {"ok": False, "msg": "⚠️ Chưa có API Key OKX trên Render (mở khóa sau 22/10/2027)! Bot vẫn giữ chế độ Mô phỏng an toàn."}
+        bal = okx_real.get_usdt_balance()
+        if bal is None:
+            return {"ok": False, "msg": "❌ Không kết nối được ví OKX, vui lòng kiểm tra lại API Key!"}
+        trang_thai_vi["real_mode"] = True
+        trang_thai_vi["auto_buy"] = True
+        trang_thai_vi["so_du"] = round(bal, 4)
+        luu_gh(trang_thai_vi)
+        return {"ok": True, "msg": f"💰 Đã bật CHẠY TIỀN THẬT OKX! Số dư khả dụng: {bal:.4f} USDT"}
+    elif mode == "stop_all":
+        trang_thai_vi["auto_buy"] = False
+        s = trang_thai_vi.get("dang_giu")
+        msg_sell = "Đã tắt Auto."
+        if s:
+            if trang_thai_vi.get("real_mode") and okx_real.has_keys():
+                okx_real.place_market_order(s, "sell", trang_thai_vi.get("so_luong", 0))
+            mt = quet_ma_tran() or []
+            gmap = {x[0]: x[1] for x in mt}
+            ght = gmap.get(s, trang_thai_vi.get("gia_mua", 0))
+            gtb = trang_thai_vi.get("so_luong", 0) * ght * (1 - PHI_SAN)
+            vc = trang_thai_vi.get("so_du", 0)
+            lr = gtb - vc
+            if trang_thai_vi.get("real_mode") and okx_real.has_keys():
+                okx_real.place_market_order(s, "sell", trang_thai_vi.get("so_luong", 0))
+            trang_thai_vi["so_du"] = round(gtb, 4)
+            trang_thai_vi["tong_lenh"] += 1
+            if lr > 0:
+                trang_thai_vi["thang"] += 1
+            trang_thai_vi["lich_su"].append(f"{now_vn().strftime("%d/%m %H:%M")} | {s} | BÁN HẾT & DỪNG ({lr:+.4f}$)")
+            trang_thai_vi["dang_giu"] = None
+            trang_thai_vi["gia_mua"] = 0.0
+            trang_thai_vi["so_luong"] = 0.0
+            msg_sell = f"🛑 Đã BÁN HẾT {s} tại {ght} (Lời/Lỗ: {lr:+.4f}$) và DỪNG bot!"
+        else:
+            msg_sell = "🛑 Đang cầm 100% USDT. Đã DỪNG hẳn tự động mua mới!"
+        luu_gh(trang_thai_vi)
+        return {"ok": True, "msg": msg_sell}
+    return {"ok": False, "msg": "Chế độ không hợp lệ"}
+
 def bat_tat_auto():
     tt = not trang_thai_vi.get("auto_buy", True)
     trang_thai_vi["auto_buy"] = tt
@@ -320,6 +369,10 @@ def chay_chu_ky_giao_dich():
         btc_khoe = not (btc_info[0] <= 0.35 and btc_info[1] < 32.0)
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
         if trang_thai_vi.get("auto_buy", True) and btc_khoe and het_nguoi and tv >= 0.80 and tr <= 62 and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
+            if trang_thai_vi.get("real_mode") and okx_real.has_keys():
+                res_ord = okx_real.place_market_order(ts, "buy", round(trang_thai_vi["so_du"], 2))
+                if not res_ord.get("ok"):
+                    return None
             vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
             trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
