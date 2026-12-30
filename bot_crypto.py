@@ -10,7 +10,8 @@ app = Flask(__name__)
 def kb():
     m = ReplyKeyboardMarkup(resize_keyboard=True)
     m.row(KeyboardButton("📊 Báo cáo"), KeyboardButton("📜 Lịch sử"))
-    m.row(KeyboardButton("⚡ Quét ngay", "⏯️ Bật/Tắt Auto", "🚨 Chốt lệnh ngay", "🗺️ Lộ trình", "🔄 Quét ngay", "🔄 Reset ví"), KeyboardButton("🌐 Web Admin"))
+    m.row(KeyboardButton("⚡ Quét ngay"), KeyboardButton("🤖 Bật/Tắt Auto"), KeyboardButton("🚨 Chốt lệnh ngay"))
+    m.row(KeyboardButton("📊 Lộ trình"), KeyboardButton("🔄 Reset ví"), KeyboardButton("🌐 Web Admin"))
     return m
 
 @app.route("/")
