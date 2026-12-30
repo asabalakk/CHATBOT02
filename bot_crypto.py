@@ -10,7 +10,7 @@ app = Flask(__name__)
 def kb():
     m = ReplyKeyboardMarkup(resize_keyboard=True)
     m.row(KeyboardButton("📊 Báo cáo"), KeyboardButton("📜 Lịch sử"))
-    m.row(KeyboardButton("🔄 Reset ví"), KeyboardButton("🌐 Web Admin"))
+    m.row(KeyboardButton("⚡ Quét ngay", "🔄 Reset ví"), KeyboardButton("🌐 Web Admin"))
     return m
 
 @app.route("/")
@@ -44,7 +44,7 @@ def home():
         ".nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}"
         ".btn{background:#2563eb;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:bold}"
         "table{width:100%;border-collapse:collapse;margin-top:6px}th,td{padding:8px 4px;border-bottom:1px solid #1e293b;text-align:left;font-size:13px}</style>"
-        "<h3 style=margin:0 0 12px 0;color:#f59e0b>ANGEL CRYPTO <span style=background:#f59e0b;color:#000;padding:2px 6px;border-radius:4px;font-size:11px>ADMIN V3</span></h3>"
+        "<h3 style=margin:0 0 12px 0;color:#f59e0b>ANGEL CRYPTO <span style=background:#f59e0b;color:#000;padding:2px 6px;border-radius:4px;font-size:11px>ADMIN V4</span></h3>"
         f"<div class=nav><a class=btn href=/>🔄 Làm mới</a><a class=btn href={u_ai} target=_blank>📊 Web AI Admin</a><a class=btn style=background:#dc2626 href=/reset>🗑 Reset Ví</a></div>"
         f"<div class=grid><div class=box><div class=lbl>Vốn Gốc / Hiện Tại</div><div class=val>{vg:.2f} → {sd:.4f}$</div></div>"
         f"<div class=box><div class=lbl>Tổng Lời / Lỗ Ròng</div><div class=val style=color:{mau}>{tong_lai:+.4f}$ ({tong_pct:+.2f}%)</div></div>"
@@ -79,7 +79,7 @@ if BOT_TOKEN:
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
             bot.send_message(m.chat.id, phong_crypto.xem_lich_su(), reply_markup=kb())
 
-    @bot.message_handler(func=lambda m: m.text in ["/reset", "🔄 Reset ví"])
+    @bot.message_handler(func=lambda m: m.text in ["/reset", "⚡ Quét ngay", "🔄 Reset ví"])
     def rs(m):
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
             bot.send_message(m.chat.id, phong_crypto.reset_vi_ao(), reply_markup=kb())
@@ -100,7 +100,7 @@ if BOT_TOKEN:
                         bot.send_message(ADMIN_ID, tb, reply_markup=kb())
             except Exception:
                 pass
-            time.sleep(120)
+            time.sleep(45)
 
     threading.Thread(target=loop, daemon=True).start()
     threading.Thread(target=lambda: bot.infinity_polling(skip_pending=True), daemon=True).start()
