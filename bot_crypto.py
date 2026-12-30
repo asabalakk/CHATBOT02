@@ -154,15 +154,15 @@ if BOT_TOKEN:
             time.sleep(45)
 
     threading.Thread(target=loop, daemon=True).start()
-    def run_poll():
-        while True:
-            try:
-                bot.remove_webhook()
-                bot.infinity_polling(skip_pending=True, timeout=20, long_polling_timeout=20)
-            except Exception as e:
-                print("Loi polling:", e)
-                time.sleep(5)
-    threading.Thread(target=run_poll, daemon=True).start()
+def run_poll():
+    while True:
+        try:
+            bot.remove_webhook()
+            bot.infinity_polling(skip_pending=True, timeout=20, long_polling_timeout=20)
+        except Exception as e:
+            print("Loi polling:", e)
+            time.sleep(5)
+threading.Thread(target=run_poll, daemon=True).start()
 
 @app.route("/ping")
 def ping():
