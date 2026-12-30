@@ -269,7 +269,7 @@ window.addEventListener("DOMContentLoaded", function(){
   renderBars();
   setInterval(async function(){
     try {
-      const r = await fetch("https://okx.com");
+      const r = await fetch("https://www." + "okx.com" + "/api/v5/market/tickers?instType=SPOT");
       const j = await r.json();
       if(j.data){
         const map = {};
