@@ -89,7 +89,7 @@ async function drawLineChart(){
     document.querySelectorAll("tr").forEach(r=>{
       const tds = r.querySelectorAll("td");
       if(tds.length >= 2 && tds[0].innerText.trim() === curPair){
-        const v = parseFloat(tds[1].innerText.trim());
+        const v = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
         if(!isNaN(v) && v > 0) liveMatrixPrice = v;
       }
     });
