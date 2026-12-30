@@ -89,7 +89,7 @@ async function drawLineChart(){
     document.querySelectorAll("tr").forEach(r=>{
       const tds = r.querySelectorAll("td");
       if(tds.length >= 2 && tds[0].innerText.trim() === curPair){
-        const v = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
+        const v = parseFloat(tds[1].innerText.trim());
         if(!isNaN(v) && v > 0) liveMatrixPrice = v;
       }
     });
@@ -216,7 +216,7 @@ function renderBars(){
     }
   });
 }
-window.updateModeUI = async function(){
+async function updateModeUI(){
   try{
     const r = await fetch("/api/status_mode");
     const j = await r.json();
@@ -233,7 +233,7 @@ window.updateModeUI = async function(){
     }
   }catch(e){}
 }
-window.setBotMode = async function(m){
+async function setBotMode(m){
   if(m==="stop_all" && !confirm("Xác nhận BÁN HẾT coin đang giữ và DỪNG bot?")) return;
   if(m==="real" && !confirm("Chuyển sang giao dịch TIỀN THẬT trên sàn OKX?")) return;
   try{
@@ -267,27 +267,7 @@ window.addEventListener("DOMContentLoaded", function(){
   document.querySelectorAll("#tv-btns button").forEach(b=>{if(b.innerText===coin)targetBtn=b;});
   setTv(curPair, targetBtn);
   renderBars();
-  setInterval(async function(){
-    try {
-      const r = await fetch("https://www." + "okx.com" + "/api/v5/market/tickers?instType=SPOT");
-      const j = await r.json();
-      if(j.data){
-        const map = {};
-        j.data.forEach(x => { map[x.instId] = parseFloat(x.last); });
-        document.querySelectorAll("tr").forEach(tr => {
-          const tds = tr.querySelectorAll("td");
-          if(tds.length >= 2){
-            const sym = tds[0].innerText.trim();
-            if(map[sym] !== undefined){
-              const g = map[sym];
-              tds[1].innerText = g >= 1000 ? g.toLocaleString("en-US") : g;
-            }
-          }
-        });
-      }
-    } catch(e){}
-  }, 2000);
-  setInterval(drawLineChart, 2000);
+  setInterval(drawLineChart, 5000);
 });
 </script>
 """

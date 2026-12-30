@@ -38,7 +38,7 @@ def home():
     ls = "<br><br>".join(vi["lich_su"][-10:]).replace("\n", "<br>") or "Chưa có lệnh nào chốt."
     u_ai = "https://hatbot02-gbnw." + "onrender.com"
     return (
-        "<meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1>"
+        "<meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><meta http-equiv=refresh content=30>"
         "<title>ANGEL CRYPTO ADMIN</title><style>"
         "body{background:#0b1120;color:#e2e8f0;font-family:sans-serif;padding:14px;margin:0}"
         ".grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}"
