@@ -52,7 +52,46 @@ def home():
         f"<div class=box><div class=lbl>Thời Gian Chạy</div><div class=val style=font-size:14px>{tg_chay}</div><div style=font-size:11px;color:#64748b>Từ {vi.get('bat_dau_str','--')}</div></div>"
         f"<div class=box><div class=lbl>Tỷ Lệ Thắng</div><div class=val>{vi['thang']}/{vi['tong_lenh']} lệnh</div></div></div>"
         f"<div class=box style=margin-bottom:12px><div class=lbl>Vị Thế Giao Dịch Hiện Tại</div><div style=margin-top:6px;font-size:14px;font-weight:bold>{tt_str}</div></div>"
-        f"<div class=box style=margin-bottom:12px><div class=lbl>Ma Trận OKX (Tự làm mới 30s)</div><table><tr><th>Cặp</th><th>Giá</th><th>Vec</th><th>RSI</th><th>Vol</th></tr>{rows}</table></div>"
+        """<div class=box style=margin-bottom:12px>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+  <div class=lbl style="margin:0">BIỂU ĐỒ NẾN TRỰC TIẾP (15M)</div>
+  <div id="tv-btns" style="display:flex;gap:4px">
+    <button onclick="setTv('OKX:BTCUSDT',this)" style="background:#f59e0b;color:#000;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:bold;cursor:pointer">BTC</button>
+    <button onclick="setTv('OKX:ETHUSDT',this)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer">ETH</button>
+    <button onclick="setTv('OKX:SOLUSDT',this)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer">SOL</button>
+    <button onclick="setTv('OKX:SUIUSDT',this)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer">SUI</button>
+    <button onclick="setTv('OKX:DOGEUSDT',this)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer">DOGE</button>
+  </div>
+</div>
+<div style="height:260px;border-radius:8px;overflow:hidden;border:1px solid #1e293b">
+  <iframe id="tv-frame" src="https://tradingview.com" style="width:100%;height:100%;border:none"></iframe>
+</div>
+<div class=lbl style="margin:12px 0 6px 0">BIỂU ĐỒ NHIỆT RSI & DÒNG TIỀN (VOL)</div>
+<div id="okx-bars" style="display:flex;flex-direction:column;gap:6px"></div>
+<script>
+function setTv(sym, btn){
+  document.getElementById("tv-frame").src="https://tradingview.com"+sym+"&interval=15&theme=dark&style=1&locale=vi_VN&hide_top_toolbar=1&hide_legend=1&save_image=0";
+  document.querySelectorAll("#tv-btns button").forEach(b=>{b.style.background="#1e293b";b.style.color="#fff";b.style.fontWeight="normal";});
+  btn.style.background="#f59e0b";btn.style.color="#000";btn.style.fontWeight="bold";
+}
+window.addEventListener("load",function(){
+  const rows=document.querySelectorAll("table tr");
+  const box=document.getElementById("okx-bars");
+  rows.forEach((r,i)=>{
+    if(i===0)return;
+    const td=r.querySelectorAll("td");
+    if(td.length>=5){
+      const pair=td[0].innerText.replace("-USDT","");
+      const rsi=parseFloat(td[3].innerText)||50;
+      const vol=parseFloat(td[4].innerText)||1;
+      const c=rsi>=65?"#ef4444":(rsi<=35?"#10b981":"#3b82f6");
+      const w=Math.min(100,Math.max(10,rsi));
+      box.innerHTML+=`<div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:38px;font-weight:bold;color:#e2e8f0">${pair}</span><div style="flex:1;background:#0f172a;height:10px;border-radius:5px;overflow:hidden;border:1px solid #1e293b"><div style="width:${w}%;height:100%;background:${c}"></div></div><span style="width:82px;text-align:right;color:#94a3b8">RSI ${rsi} | ${vol}x</span></div>`;
+    }
+  });
+});
+</script>
+</div>""" + f"<div class=box style=margin-bottom:12px><div class=lbl>Ma Trận OKX (Tự làm mới 30s)</div><table><tr><th>Cặp</th><th>Giá</th><th>Vec</th><th>RSI</th><th>Vol</th></tr>{rows}</table></div>"
         f"<div class=box><div class=lbl>Lịch Sử Thời Gian Giao Dịch</div><div style=margin-top:8px;font-size:13px;line-height:1.5>{ls}</div></div>"
     )
 
