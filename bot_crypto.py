@@ -45,7 +45,7 @@ def home():
         ".btn{background:#2563eb;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:bold}"
         "table{width:100%;border-collapse:collapse;margin-top:6px}th,td{padding:8px 4px;border-bottom:1px solid #1e293b;text-align:left;font-size:13px}</style>"
         "<h3 style=margin:0 0 12px 0;color:#f59e0b>ANGEL CRYPTO <span style=background:#f59e0b;color:#000;padding:2px 6px;border-radius:4px;font-size:11px>ADMIN V4</span></h3>"
-        f"<div class=nav><a class=btn href=/>🔄 Làm mới</a><a class=btn href={u_ai} target=_blank>📊 Web AI Admin</a><a class=btn style=background:#dc2626 href=/reset>🗑 Reset Ví</a></div>"
+        f"<div class=nav><a class=btn href=/>🔄 Làm mới</a><a class=btn href={u_ai} target=_blank>📊 Web AI Admin</a><a class=btn style=background:#dc2626 href=/reset>🗑 Reset Ví</a><form action=/nap_von method=get style='display:inline-flex;gap:4px;margin-left:8px'><input type=number step=any name=so_tien placeholder='Thêm USDT...' required style='width:95px;padding:6px 8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:12px'><button type=submit style='padding:6px 10px;border-radius:6px;border:none;background:#10b981;color:#fff;font-weight:bold;cursor:pointer;font-size:12px'>➕ Nạp vốn</button></form></div>"
         f"<div class=grid><div class=box><div class=lbl>Vốn Gốc / Hiện Tại</div><div class=val>{vg:.2f} → {sd:.4f}$</div></div>"
         f"<div class=box><div class=lbl>Tổng Lời / Lỗ Ròng</div><div class=val style=color:{mau}>{tong_lai:+.4f}$ ({tong_pct:+.2f}%)</div></div>"
         f"<div class=box><div class=lbl>Thời Gian Chạy</div><div class=val style=font-size:14px>{tg_chay}</div><div style=font-size:11px;color:#64748b>Từ {vi.get('bat_dau_str','--')}</div></div>"
@@ -54,6 +54,12 @@ def home():
         f"<div class=box style=margin-bottom:12px><div class=lbl>Ma Trận OKX (Tự làm mới 30s)</div><table><tr><th>Cặp</th><th>Giá</th><th>Vec</th><th>RSI</th><th>Vol</th></tr>{rows}</table></div>"
         f"<div class=box><div class=lbl>Lịch Sử Thời Gian Giao Dịch</div><div style=margin-top:8px;font-size:13px;line-height:1.5>{ls}</div></div>"
     )
+
+@app.route("/nap_von")
+def web_nap_von():
+    st = request.args.get("so_tien", "0")
+    phong_crypto.nap_von_ao(st)
+    return "<script>location.href='/';</script>"
 
 @app.route("/reset")
 def web_reset():
@@ -85,6 +91,15 @@ if BOT_TOKEN:
             bot.send_message(m.chat.id, "⚠️ Cảnh báo: Thao tác này sẽ xóa toàn bộ lịch sử và đưa vốn về 4 USDT.\nGõ chính xác /xacnhan_reset để thực hiện.", reply_markup=kb())
 
     @bot.message_handler(func=lambda m: m.text == "/xacnhan_reset")
+    @bot.message_handler(commands=["napvon"])
+    def cmd_nap_von(m):
+        if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
+            parts = m.text.split()
+            if len(parts) < 2:
+                bot.send_message(m.chat.id, "💡 Nhập số USDT muốn nạp thêm. Ví dụ: /napvon 10", reply_markup=kb())
+            else:
+                bot.send_message(m.chat.id, phong_crypto.nap_von_ao(parts[1]), reply_markup=kb())
+
     def rs_ok(m):
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
             bot.send_message(m.chat.id, phong_crypto.reset_vi_ao(), reply_markup=kb())

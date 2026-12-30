@@ -197,6 +197,18 @@ def xem_lich_su():
         return "📭 Chưa có lệnh nào được chốt trong lịch sử."
     return "📜 LỊCH SỬ GIAO DỊCH CHI TIẾT:\n\n" + "\n".join(trang_thai_vi["lich_su"][-10:])
 
+def nap_von_ao(so_tien):
+    try:
+        st = float(so_tien)
+        if st <= 0:
+            return "❌ Số tiền phải lớn hơn 0."
+        trang_thai_vi["von_goc"] = round(trang_thai_vi.get("von_goc", VON_MAC_DINH) + st, 4)
+        trang_thai_vi["so_du"] = round(trang_thai_vi.get("so_du", VON_MAC_DINH) + st, 4)
+        luu_gh(trang_thai_vi)
+        return f"✅ Đã nạp thêm +{st:.4f} USDT! Vốn gốc mới: {trang_thai_vi['von_goc']:.4f} USDT | Số dư khả dụng: {trang_thai_vi['so_du']:.4f} USDT"
+    except Exception:
+        return "❌ Cú pháp không hợp lệ. Ví dụ: /napvon 10"
+
 def reset_vi_ao():
     now_ts = int(time.time())
     bd_str = now_vn().strftime("%d/%m %H:%M")
