@@ -54,8 +54,6 @@ _CHART_INJECT = """
     <div id="line-info" style="position:absolute;top:8px;left:10px;font-size:11px;color:#94a3b8;z-index:2">Đang tải biểu đồ đường...</div>
     <canvas id="okx-canvas" style="width:100%;height:100%;display:block"></canvas>
   </div>
-  <div class="lbl" style="margin:12px 0 6px 0">CHỈ SỐ SỨC MẠNH RSI & VOL</div>
-  <div id="okx-bars" style="display:flex;flex-direction:column;gap:7px"></div>
 </div>
 <script>
 let curPair = localStorage.getItem("sel_okx") || "BTC-USDT";
@@ -155,19 +153,18 @@ function renderBars(){
 
 window.addEventListener("DOMContentLoaded", function(){
   const chartBox = document.getElementById("angel-chart-box");
-  const allBoxes = document.querySelectorAll(".box");
-  if(chartBox && allBoxes.length > 4){
-    allBoxes[3].parentNode.insertBefore(chartBox, allBoxes[4]);
+  const firstBox = document.querySelector(".grid") || document.querySelector(".box");
+  if(chartBox && firstBox && firstBox !== chartBox){
+    firstBox.parentNode.insertBefore(chartBox, firstBox);
   }
-  const nav = document.querySelector(".nav");
-  if(nav && !document.getElementById("lock-btn")){
+  const napBtn = Array.from(document.querySelectorAll("button,a")).find(el => el.innerText.includes("Nạp vốn"));
+  if(napBtn && !document.getElementById("lock-btn")){
     const a = document.createElement("a");
     a.id = "lock-btn";
     a.href = "/logout";
-    a.className = "btn";
-    a.style.background = "#dc2626";
+    a.style.cssText = "background:#dc2626;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:bold;display:inline-flex;align-items:center";
     a.innerText = "🔒 Khóa";
-    nav.appendChild(a);
+    napBtn.parentNode.appendChild(a);
   }
   const coin = curPair.replace("-USDT","");
   let targetBtn = null;
