@@ -54,6 +54,8 @@ _CHART_INJECT = """
     <div id="line-info" style="position:absolute;top:8px;left:10px;font-size:11px;color:#94a3b8;z-index:2">Đang tải biểu đồ đường...</div>
     <canvas id="okx-canvas" style="width:100%;height:100%;display:block"></canvas>
   </div>
+  <div class="lbl" style="margin:12px 0 6px 0">CHỈ SỐ SỨC MẠNH RSI & VOL</div>
+  <div id="okx-bars" style="display:flex;flex-direction:column;gap:7px"></div>
 </div>
 <script>
 let curPair = localStorage.getItem("sel_okx") || "BTC-USDT";
