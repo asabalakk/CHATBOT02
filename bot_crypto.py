@@ -71,7 +71,7 @@ def home():
 <script>
 function setfunction setTv(sym, btn){
   localStorage.setItem("sel_tv", sym);
-  document.getElementById("tv-frame").src="https://s.https://tradingview.com"+sym+"&interval=15&theme=dark&style=1&locale=vi_VN&hide_top_toolbar=1&hide_legend=1&save_image=0";
+  document.getElementById("tv-frame").src="https://tradingview.com://tradingview.com"+sym+"&interval=15&theme=dark&style=1&locale=vi_VN&hide_top_toolbar=1&hide_legend=1&save_image=0";
   document.querySelectorAll("#tv-btns button").forEach(b=>{b.style.background="#1e293b";b.style.color="#fff";b.style.fontWeight="normal";});
   if(btn){btn.style.background="#f59e0b";btn.style.color="#000";btn.style.fontWeight="bold";}
 }
