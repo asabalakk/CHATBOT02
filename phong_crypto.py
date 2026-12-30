@@ -212,7 +212,7 @@ def chay_chu_ky_giao_dich():
         tl = (gtb - trang_thai_vi["so_du"]) / trang_thai_vi["so_du"]
         max_tl = max(trang_thai_vi.get("max_tl", tl), tl)
         trang_thai_vi["max_tl"] = max_tl
-        truot_dinh = (max_tl >= 0.015 and (max_tl - tl) >= 0.007)
+        truot_dinh = (max_tl >= 0.017 and (max_tl - tl) >= 0.007)
         ld = "🎯 CHỐT LỜI" if tl >= TAKE_PROFIT else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if tl <= STOP_LOSS else ("📉 ĐẢO CHIỀU" if vmap.get(s, 0.5) < 0.35 else None)))
         if ld:
             vc = trang_thai_vi["so_du"]
