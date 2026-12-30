@@ -186,7 +186,7 @@ def xem_bao_cao_nhanh():
         f"🧠 ANGEL CRYPTO MATRIX V6.7\n\n"
         f"💵 Vốn gốc: {vg:.4f} USDT → Hiện tại: {sd:.4f} USDT\n"
         f"{ic_tong} Tổng Lời/Lỗ ròng: {tong_lai:+.4f} USDT ({tong_pct:+.2f}%)\n"
-        f"⏳ Thời gian chạy: {tg_chay} (từ {bd_str})\n"
+        f"⏳ Thời gian chạy: {tg_chay} | Mục tiêu mở khóa thật: 22/10/2027 (Còn {(datetime(2027, 10, 22, tzinfo=timezone(timedelta(hours=7))) - now_vn()).days} ngày) (từ {bd_str})\n"
         f"🏆 Thành tích: Thắng {trang_thai_vi['thang']}/{trang_thai_vi['tong_lenh']} lệnh (Winrate: {(trang_thai_vi['thang']/max(trang_thai_vi['tong_lenh'],1)*100):.1f}%)\n\n"
         f"{tt}\n\n"
         f"🔢 Ma trận OKX:\n{xh}"
