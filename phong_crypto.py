@@ -57,30 +57,32 @@ def tinh_rsi(c, p=14):
     return 100.0 if al == 0 else round(100.0 - (100.0 / (1.0 + ag / al)), 1)
 
 def lay_okx(sym):
-    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+    hdr = {"User-Agent": "Mozilla/5.0"}
     cl, vl = [], []
+    # 1. KuCoin (Khong chan IP My)
     try:
-        r = requests.get(f"https://www.okx.com/api/v5/market/candles?instId={s}&bar=5m&limit=20".format(s=sym), headers=hdr, timeout=5).json()
-        if r.get("code") == "0" and r.get("data"):
-            cd = list(reversed(r["data"]))
-            cl, vl = [float(x[4]) for x in cd], [float(x[5]) for x in cd]
+        r = requests.get(f"https://kucoin.com{sym}", headers=hdr, timeout=5).json()
+        if r.get("code") == "200000" and r.get("data"):
+            cd = list(reversed(r["data"][:20]))
+            cl, vl = [float(x[2]) for x in cd], [float(x[5]) for x in cd]
     except Exception:
         pass
+    # 2. Gate.io (Du phong 1)
     if len(cl) < 15:
         try:
-            r = requests.get(f"https://api.kucoin.com/api/v1/market/candles?type=5min&symbol={s}".format(s=sym), headers=hdr, timeout=5).json()
-            if r.get("code") == "200000" and r.get("data"):
-                cd = list(reversed(r["data"][:20]))
-                cl, vl = [float(x[2]) for x in cd], [float(x[5]) for x in cd]
+            sym_gate = sym.replace("-", "_")
+            r = requests.get(f"https://gateio.ws{sym_gate}&interval=5m&limit=20", headers=hdr, timeout=5).json()
+            if isinstance(r, list) and len(r) >= 15:
+                cl, vl = [float(x[2]) for x in r], [float(x[1]) for x in r]
         except Exception:
             pass
+    # 3. MEXC (Du phong 2)
     if len(cl) < 15:
         try:
-            sym_flat = sym.replace("-", "")
-            r = requests.get(f"https://api.bybit.com/v5/market/kline?category=spot&symbol={s}&interval=5&limit=20".format(s=sym_flat), headers=hdr, timeout=5).json()
-            if r.get("retCode") == 0 and r.get("result", {}).get("list"):
-                cd = list(reversed(r["result"]["list"]))
-                cl, vl = [float(x[4]) for x in cd], [float(x[5]) for x in cd]
+            sym_mexc = sym.replace("-", "")
+            r = requests.get(f"https://mexc.com{sym_mexc}&interval=5m&limit=20", headers=hdr, timeout=5).json()
+            if isinstance(r, list) and len(r) >= 15:
+                cl, vl = [float(x[4]) for x in r], [float(x[5]) for x in r]
         except Exception:
             pass
     if len(cl) >= 15:
