@@ -183,7 +183,7 @@ def xem_bao_cao_nhanh():
     ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])
     return (
-        f"🧠 ANGEL CRYPTO MATRIX V6.5\n\n"
+        f"🧠 ANGEL CRYPTO MATRIX V6.6 (BAO HIEM)\n\n"
         f"💵 Vốn gốc: {vg:.4f} USDT → Hiện tại: {sd:.4f} USDT\n"
         f"{ic_tong} Tổng Lời/Lỗ ròng: {tong_lai:+.4f} USDT ({tong_pct:+.2f}%)\n"
         f"⏳ Thời gian chạy: {tg_chay} (từ {bd_str})\n"
@@ -233,7 +233,10 @@ def chay_chu_ky_giao_dich():
         trang_thai_vi["max_tl"] = max_tl
         truot_dinh = (max_tl >= 0.022 and (max_tl - tl) >= 0.008)
         chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 14400 and -0.004 <= tl <= 0.005)
-        ld = "🎯 CHỐT LỜI" if tl >= TAKE_PROFIT else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if tl <= STOP_LOSS else ("📉 ĐẢO CHIỀU" if vmap.get(s, 0.5) < 0.35 else None)))
+        sl_dong = -0.016 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else STOP_LOSS
+        tp_dong = 0.036 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else TAKE_PROFIT
+        bao_hiem_hoa_von = (max_tl >= 0.011 and tl <= 0.003)
+        ld = "🎯 CHỐT LỜI" if tl >= tp_dong else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if bao_hiem_hoa_von else ("BAO_HIEM_HOA_VON" if tl <= sl_dong else ("📉 ĐẢO CHIỀU" if vmap.get(s, 0.5) < 0.35 else None))))
         if ld:
             vc = trang_thai_vi["so_du"]
             trang_thai_vi["so_du"] = round(gtb, 4)
@@ -256,5 +259,5 @@ def chay_chu_ky_giao_dich():
             vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
             trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
-            return f"🚀 MUA MỚI (V6.5)\n• Cặp: {ts} @ {tg}\n• Thời gian vào: {gio_str}\n• Chỉ số: Vec {tv:.3f} | RSI {tr} | Vol {tvl}x\n• Vốn vào (sau phí): {vsp:.4f} USDT"
+            return f"🚀 MUA MỚI (V6.6)\n• Cặp: {ts} @ {tg}\n• Thời gian vào: {gio_str}\n• Chỉ số: Vec {tv:.3f} | RSI {tr} | Vol {tvl}x\n• Vốn vào (sau phí): {vsp:.4f} USDT"
     return None
