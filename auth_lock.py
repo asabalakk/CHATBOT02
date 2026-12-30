@@ -136,23 +136,22 @@ function setTv(pair, btn){
 function renderBars(){
   const box = document.getElementById("okx-bars");
   if(!box) return;
-  box.innerHTML = "";
-  const text = document.body.innerText;
+  const lines = document.body.innerText.split("\n").map(x=>x.trim()).filter(Boolean);
   const pairs = ["BTC-USDT","ETH-USDT","SOL-USDT","SUI-USDT","DOGE-USDT"];
+  let html = "";
   pairs.forEach(pr=>{
-    const re = new RegExp(pr + "\\s+[0-9.]+\\s+[0-9.]+\\s+([0-9.]+)\\s+([0-9.]+)x");
-    const m = text.match(re);
-    if(m){
+    const idx = lines.indexOf(pr);
+    if(idx !== -1 && idx + 4 < lines.length){
       const name = pr.replace("-USDT","");
-      const rsi = parseFloat(m[1]);
-      const vol = parseFloat(m[2]);
+      const rsi = parseFloat(lines[idx+3]) || 50;
+      const vol = lines[idx+4];
       const c = rsi>=70?"#ef4444":(rsi<=35?"#10b981":"#f59e0b");
       const w = Math.min(100, Math.max(8, rsi));
-      box.innerHTML += `<div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:38px;font-weight:bold;color:#e2e8f0">${name}</span><div style="flex:1;background:#0f172a;height:8px;border-radius:4px;overflow:hidden;border:1px solid #1e293b"><div style="width:${w}%;height:100%;background:${c}"></div></div><span style="width:88px;text-align:right;color:#94a3b8">RSI ${rsi} | ${vol}x</span></div>`;
+      html += `<div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:38px;font-weight:bold;color:#e2e8f0">${name}</span><div style="flex:1;background:#0f172a;height:8px;border-radius:4px;overflow:hidden;border:1px solid #1e293b"><div style="width:${w}%;height:100%;background:${c}"></div></div><span style="width:88px;text-align:right;color:#94a3b8">RSI ${rsi} | ${vol}</span></div>`;
     }
   });
+  if(html) box.innerHTML = html;
 }
-
 window.addEventListener("DOMContentLoaded", function(){
   const chartBox = document.getElementById("angel-chart-box");
   const firstBox = document.querySelector(".grid") || document.querySelector(".box");
