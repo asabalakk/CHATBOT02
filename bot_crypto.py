@@ -64,18 +64,24 @@ def home():
   </div>
 </div>
 <div style="height:260px;border-radius:8px;overflow:hidden;border:1px solid #1e293b">
-  <iframe id="tv-frame" src="https://tradingview.com" style="width:100%;height:100%;border:none"></iframe>
+  <iframe id="tv-frame" src="about:blank" style="width:100%;height:100%;border:none"></iframe>
 </div>
 <div class=lbl style="margin:12px 0 6px 0">BIỂU ĐỒ NHIỆT RSI & DÒNG TIỀN (VOL)</div>
 <div id="okx-bars" style="display:flex;flex-direction:column;gap:6px"></div>
 <script>
-function setTv(sym, btn){
-  document.getElementById("tv-frame").src="https://tradingview.com"+sym+"&interval=15&theme=dark&style=1&locale=vi_VN&hide_top_toolbar=1&hide_legend=1&save_image=0";
+function setfunction setTv(sym, btn){
+  localStorage.setItem("sel_tv", sym);
+  document.getElementById("tv-frame").src="https://s.https://tradingview.com"+sym+"&interval=15&theme=dark&style=1&locale=vi_VN&hide_top_toolbar=1&hide_legend=1&save_image=0";
   document.querySelectorAll("#tv-btns button").forEach(b=>{b.style.background="#1e293b";b.style.color="#fff";b.style.fontWeight="normal";});
-  btn.style.background="#f59e0b";btn.style.color="#000";btn.style.fontWeight="bold";
+  if(btn){btn.style.background="#f59e0b";btn.style.color="#000";btn.style.fontWeight="bold";}
 }
 window.addEventListener("load",function(){
-  const rows=document.querySelectorAll("table tr");
+  const saved=localStorage.getItem("sel_tv")||"OKX:BTCUSDT";
+  const coin=saved.replace("OKX:","").replace("USDT","");
+  let targetBtn=null;
+  document.querySelectorAll("#tv-btns button").forEach(b=>{if(b.innerText===coin)targetBtn=b;});
+  setTv(saved, targetBtn);
+  ySelectorAll("table tr");
   const box=document.getElementById("okx-bars");
   rows.forEach((r,i)=>{
     if(i===0)return;
