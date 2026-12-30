@@ -216,7 +216,7 @@ function renderBars(){
     }
   });
 }
-async function updateModeUI(){
+window.updateModeUI = async function(){
   try{
     const r = await fetch("/api/status_mode");
     const j = await r.json();
@@ -233,7 +233,7 @@ async function updateModeUI(){
     }
   }catch(e){}
 }
-async function setBotMode(m){
+window.setBotMode = async function(m){
   if(m==="stop_all" && !confirm("Xác nhận BÁN HẾT coin đang giữ và DỪNG bot?")) return;
   if(m==="real" && !confirm("Chuyển sang giao dịch TIỀN THẬT trên sàn OKX?")) return;
   try{
