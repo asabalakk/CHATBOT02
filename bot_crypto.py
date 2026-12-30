@@ -10,7 +10,7 @@ app = Flask(__name__)
 def kb():
     m = ReplyKeyboardMarkup(resize_keyboard=True)
     m.row(KeyboardButton("📊 Báo cáo"), KeyboardButton("📜 Lịch sử"))
-    m.row(KeyboardButton("⚡ Quét ngay", "🔄 Reset ví"), KeyboardButton("🌐 Web Admin"))
+    m.row(KeyboardButton("⚡ Quét ngay", "🔄 Quét ngay", "🔄 Reset ví"), KeyboardButton("🌐 Web Admin"))
     return m
 
 @app.route("/")
@@ -79,10 +79,21 @@ if BOT_TOKEN:
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
             bot.send_message(m.chat.id, phong_crypto.xem_lich_su(), reply_markup=kb())
 
-    @bot.message_handler(func=lambda m: m.text in ["/reset", "⚡ Quét ngay", "🔄 Reset ví"])
+    @bot.message_handler(func=lambda m: m.text in ["/reset", "⚡ Quét ngay", "🔄 Quét ngay", "🔄 Reset ví"])
     def rs(m):
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
+            bot.send_message(m.chat.id, "⚠️ Cảnh báo: Thao tác này sẽ xóa toàn bộ lịch sử và đưa vốn về 4 USDT.\nGõ chính xác /xacnhan_reset để thực hiện.", reply_markup=kb())
+
+    @bot.message_handler(func=lambda m: m.text == "/xacnhan_reset")
+    def rs_ok(m):
+        if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
             bot.send_message(m.chat.id, phong_crypto.reset_vi_ao(), reply_markup=kb())
+
+    @bot.message_handler(func=lambda m: m.text and ("/quet" in m.text or "Quét ngay" in m.text))
+    def qn(m):
+        if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
+            tb = phong_crypto.chay_chu_ky_giao_dich()
+            bot.send_message(m.chat.id, tb if tb else "🔍 Đã quét xong chu kỳ: Chưa có tín hiệu khớp/đóng lệnh mới.", reply_markup=kb())
 
     @bot.message_handler(func=lambda m: m.text == "🌐 Web Admin")
     def wb(m):
