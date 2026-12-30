@@ -183,7 +183,7 @@ def xem_bao_cao_nhanh():
     ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])
     return (
-        f"🧠 ANGEL CRYPTO MATRIX V6.7\n\n"
+        f"🧠 ANGEL CRYPTO MATRIX V6.8 (QUY BAO VE)\n\n"
         f"💵 Vốn gốc: {vg:.4f} USDT → Hiện tại: {sd:.4f} USDT\n"
         f"{ic_tong} Tổng Lời/Lỗ ròng: {tong_lai:+.4f} USDT ({tong_pct:+.2f}%)\n"
         f"⏳ Thời gian chạy: {tg_chay} | Mục tiêu mở khóa thật: 22/10/2027 (Còn {(datetime(2027, 10, 22, tzinfo=timezone(timedelta(hours=7))) - now_vn()).days} ngày) (từ {bd_str})\n"
@@ -196,6 +196,32 @@ def xem_lich_su():
     if not trang_thai_vi["lich_su"]:
         return "📭 Chưa có lệnh nào được chốt trong lịch sử."
     return "📜 LỊCH SỬ GIAO DỊCH CHI TIẾT:\n\n" + "\n".join(trang_thai_vi["lich_su"][-10:])
+
+def tinh_lo_trinh():
+    sd = trang_thai_vi.get("so_du", VON_MAC_DINH)
+    ks = trang_thai_vi.get("ket_sat", 0.0)
+    tong_ts = sd + ks
+    ngay_con = max((datetime(2027, 10, 22, tzinfo=timezone(timedelta(hours=7))) - now_vn()).days, 1)
+    thang_con = round(ngay_con / 30.0, 1)
+    k1 = tong_ts * ((1.03) ** thang_con)
+    k2 = tong_ts * ((1.06) ** thang_con)
+    k3 = tong_ts * ((1.10) ** thang_con)
+    return (
+        f"🗺️ LỘ TRÌNH TÀI SẢN TỚI 22/10/2027 (Còn {ngay_con} ngày ~ {thang_con} tháng)\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"• Tổng tài sản hiện tại: {tong_ts:.4f} USDT\n"
+        f"  ├─ Vốn giao dịch: {sd:.4f} USDT\n"
+        f"  └─ Két sắt an toàn: {ks:.4f} USDT (Bất khả xâm phạm)\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"📈 DỰ PHÓNG KỊCH BẢN LÊN (Tái đầu tư 50% + Cất két 50%):\n"
+        f"• Thận trọng (+3%/tháng): ~{k1:.2f} USDT\n"
+        f"• Tiêu chuẩn (+6%/tháng): ~{k2:.2f} USDT\n"
+        f"• Tăng tốc (+10%/tháng) : ~{k3:.2f} USDT\n"
+        f"━━━━━━━━━━━━━━━━━━━━━━\n"
+        f"🛡️ KỊCH BẢN PHÒNG THỦ KHI XUỐNG:\n"
+        f"• Thua 1 lệnh: Tự hạ quy mô lệnh sau xuống 50% vốn\n"
+        f"• Lỗ ngày chạm -4%: Cầu dao tự ngắt mua mới hết ngày"
+    )
 
 def bat_tat_auto():
     tt = not trang_thai_vi.get("auto_buy", True)
@@ -213,7 +239,20 @@ def chot_lenh_khan_cap():
     gtb = trang_thai_vi["so_luong"] * ght * (1 - PHI_SAN)
     lr = gtb - trang_thai_vi["so_du"]
     tl = lr / trang_thai_vi["so_du"]
-    trang_thai_vi["so_du"] = round(gtb, 4)
+    if lr > 0:
+        cat_ket = round(lr * 0.5, 4)
+        trang_thai_vi["ket_sat"] = round(trang_thai_vi.get("ket_sat", 0.0) + cat_ket, 4)
+        trang_thai_vi["so_du"] = round(gtb - cat_ket, 4)
+    else:
+        trang_thai_vi["so_du"] = round(gtb, 4)
+    ngay_str = now_vn().strftime("%Y-%m-%d")
+    if trang_thai_vi.get("ngay_gd") != ngay_str:
+        trang_thai_vi["ngay_gd"] = ngay_str
+        trang_thai_vi["lo_ngay"] = 0.0
+    if lr < 0:
+        trang_thai_vi["lo_ngay"] = round(trang_thai_vi.get("lo_ngay", 0.0) + abs(lr), 4)
+        if trang_thai_vi["lo_ngay"] >= trang_thai_vi.get("von_goc", VON_MAC_DINH) * 0.04:
+            trang_thai_vi["auto_buy"] = False
     trang_thai_vi["tong_lenh"] += 1
     if lr > 0:
         trang_thai_vi["thang"] += 1
@@ -272,7 +311,7 @@ def chay_chu_ky_giao_dich():
             tg_giu = fmt_duration(now_ts - trang_thai_vi.get("ts_vao", now_ts))
             gv = trang_thai_vi.get("gio_vao", "--")
             trang_thai_vi["lich_su"].append(f"• {s} | {gv} → {gio_str} ({tg_giu})\n  {ld}: {lr:+.4f} USDT ({tl*100:+.2f}%) | Vốn: {trang_thai_vi['so_du']:.4f}")
-            trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "gio_vao": "", "ts_vao": 0, "last_sl_ts": now_ts if lr < 0 else trang_thai_vi.get("last_sl_ts", 0)})
+            trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "gio_vao": "", "ts_vao": 0, "last_sl_ts": now_ts if lr < 0 else 0})
             luu_gh(trang_thai_vi)
             return f"🔔 KHỚP BÁN - {ld}\n• Cặp: {s} @ {ght}\n• Thời gian: {gv} → {gio_str} ({tg_giu})\n• Lãi/Lỗ lệnh: {lr:+.4f} USDT ({tl*100:+.2f}%)\n• Vốn mới: {trang_thai_vi['so_du']:.4f} USDT"
     else:

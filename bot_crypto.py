@@ -10,7 +10,7 @@ app = Flask(__name__)
 def kb():
     m = ReplyKeyboardMarkup(resize_keyboard=True)
     m.row(KeyboardButton("📊 Báo cáo"), KeyboardButton("📜 Lịch sử"))
-    m.row(KeyboardButton("⚡ Quét ngay", "⏯️ Bật/Tắt Auto", "🚨 Chốt lệnh ngay", "🔄 Quét ngay", "🔄 Reset ví"), KeyboardButton("🌐 Web Admin"))
+    m.row(KeyboardButton("⚡ Quét ngay", "⏯️ Bật/Tắt Auto", "🚨 Chốt lệnh ngay", "🗺️ Lộ trình", "🔄 Quét ngay", "🔄 Reset ví"), KeyboardButton("🌐 Web Admin"))
     return m
 
 @app.route("/")
@@ -44,7 +44,7 @@ def home():
         ".nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}"
         ".btn{background:#2563eb;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:bold}"
         "table{width:100%;border-collapse:collapse;margin-top:6px}th,td{padding:8px 4px;border-bottom:1px solid #1e293b;text-align:left;font-size:13px}</style>"
-        "<h3 style=margin:0 0 12px 0;color:#f59e0b>ANGEL CRYPTO <span style=background:#f59e0b;color:#000;padding:2px 6px;border-radius:4px;font-size:11px>ADMIN V6.7</span></h3>"
+        "<h3 style=margin:0 0 12px 0;color:#f59e0b>ANGEL CRYPTO <span style=background:#f59e0b;color:#000;padding:2px 6px;border-radius:4px;font-size:11px>ADMIN V6.8</span></h3>"
         f"<div class=nav><a class=btn href=/>🔄 Làm mới</a><a class=btn href={u_ai} target=_blank>📊 Web AI Admin</a><a class=btn style=background:#dc2626 href=/reset>🗑 Reset Ví</a><form action=/nap_von method=get style='display:inline-flex;gap:4px;margin-left:8px'><input type=number step=any name=so_tien placeholder='Thêm USDT...' required style='width:95px;padding:6px 8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:12px'><button type=submit style='padding:6px 10px;border-radius:6px;border:none;background:#10b981;color:#fff;font-weight:bold;cursor:pointer;font-size:12px'>➕ Nạp vốn</button></form></div>"
         f"<div class=grid><div class=box><div class=lbl>Vốn Gốc / Hiện Tại</div><div class=val>{vg:.2f} → {sd:.4f}$</div></div>"
         f"<div class=box><div class=lbl>Tổng Lời / Lỗ Ròng</div><div class=val style=color:{mau}>{tong_lai:+.4f}$ ({tong_pct:+.2f}%)</div></div>"
@@ -85,7 +85,7 @@ if BOT_TOKEN:
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
             bot.send_message(m.chat.id, phong_crypto.xem_lich_su(), reply_markup=kb())
 
-    @bot.message_handler(func=lambda m: m.text in ["/reset", "⚡ Quét ngay", "⏯️ Bật/Tắt Auto", "🚨 Chốt lệnh ngay", "🔄 Quét ngay", "🔄 Reset ví"])
+    @bot.message_handler(func=lambda m: m.text in ["/reset", "⚡ Quét ngay", "⏯️ Bật/Tắt Auto", "🚨 Chốt lệnh ngay", "🗺️ Lộ trình", "🔄 Quét ngay", "🔄 Reset ví"])
     def rs(m):
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
             bot.send_message(m.chat.id, "⚠️ Cảnh báo: Thao tác này sẽ xóa toàn bộ lịch sử và đưa vốn về 4 USDT.\nGõ chính xác /xacnhan_reset để thực hiện.", reply_markup=kb())
@@ -98,6 +98,11 @@ if BOT_TOKEN:
             bot.send_message(m.chat.id, phong_crypto.bat_tat_auto(), reply_markup=kb())
 
     @bot.message_handler(func=lambda m: m.text and ("/chotngay" in m.text or "Chốt lệnh ngay" in m.text))
+    @bot.message_handler(func=lambda m: m.text and ("/lotrinh" in m.text or "Lộ trình" in m.text))
+    def cmd_lo_trinh(m):
+        if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
+            bot.send_message(m.chat.id, phong_crypto.tinh_lo_trinh(), reply_markup=kb())
+
     def cmd_chot_ngay(m):
         if ADMIN_ID == 0 or m.chat.id == ADMIN_ID:
             bot.send_message(m.chat.id, phong_crypto.chot_lenh_khan_cap(), reply_markup=kb())
