@@ -490,6 +490,41 @@ setInterval(function(){
 <div id="angel-chart-box" class="box" style="margin:12px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <div class="lbl" style="margin:0">BIỂU ĐỒ NẾN THỊ TRƯỜNG OKX (15M)
+
+<style>
+  div:has(> #okx-native-box) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    height: auto !important;
+    min-height: unset !important;
+    padding-bottom: 10px !important;
+  }
+  /* Đưa 5 nút BTC ETH SOL SUI DOGE lên góc trên cùng hàng tiêu đề */
+  div:has(> #okx-native-box) > div:first-child {
+    order: 1 !important;
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+  div:has(> #okx-native-box) > div:not(#okx-native-box):not(:first-child) {
+    order: 2 !important;
+    align-self: flex-end !important;
+    margin-top: -24px !important;
+    margin-bottom: 6px !important;
+  }
+  #okx-native-box {
+    order: 3 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 4px 0 0 0 !important;
+  }
+  /* Ẩn sạch toàn bộ phần trống thừa nằm sau biểu đồ */
+  #okx-native-box ~ div, #okx-native-box ~ canvas, #okx-native-box ~ svg {
+    display: none !important;
+  }
+</style>
 <div id="okx-native-box" style="width:100%;background:#0b1120;border:1px solid #1e293b;border-radius:10px;padding:10px;margin:8px 0 14px 0;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;">
     <div>
@@ -562,7 +597,7 @@ setInterval(function(){
     candleSeries.update(lastCandle);
   };
 
-  loadOkxCandles("BTC-USDT");
+  loadOkxCandles("BTC-USDT"); setTimeout(() => chart.applyOptions({ width: container.clientWidth }), 150);
   window.addEventListener("resize", () => chart.applyOptions({ width: container.clientWidth }));
 
   // Đổi coin khi bấm 5 nút phía trên hoặc bấm vào tên coin trong bảng Ma trận
