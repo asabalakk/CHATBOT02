@@ -32,7 +32,7 @@ window.setBotMode = async function(m){
   const bd = document.getElementById("mode-badge");
   if(bd) bd.innerText = "⏳ Đang chuyển chế độ...";
   try{
-    const r = await fetch("/api/mode", "/api/sim_wallet", {
+    const r = await fetch("/api/mode", {
       credentials: "same-origin",
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -169,7 +169,7 @@ document.addEventListener("click", function(e){
     var m = lb.includes("Mô phỏng") ? "sim" : (lb.includes("Tiền thật") ? "real" : (lb.includes("Bán & Dừng") ? "stop_all" : "sell_now"));
     e.preventDefault(); e.stopPropagation();
     window.angelToast("⏳ Đang xử lý...", false);
-    fetch("/api/mode", "/api/sim_wallet", {credentials:"same-origin", method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})})
+    fetch("/api/mode", {credentials:"same-origin", method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})})
       .then(function(r){ return r.json(); })
       .then(function(j){ window.angelToast(j.msg || "✅ Xong!", !j.ok); setTimeout(function(){ location.reload(); }, 1000); })
       .catch(function(err){ window.angelToast("❌ Lỗi: " + err.message, true); });
@@ -453,7 +453,7 @@ window.manualClosePos = async function(){
   toast.innerText = "⏳ Đang gửi lệnh chốt vị thế hiện tại...";
   toast.style.display = "block";
   try{
-    const r = await fetch("/api/mode", "/api/sim_wallet", {
+    const r = await fetch("/api/mode", {
       credentials: "same-origin",
       method: "POST",
       headers: {"Content-Type": "application/json"},
