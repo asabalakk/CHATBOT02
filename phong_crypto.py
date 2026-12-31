@@ -392,7 +392,10 @@ def set_che_do(mode):
             ght = lay_okx(s)[0]
             lr = round((ght - gia_mua) * sl, 4) if gia_mua > 0 else 0
             trang_thai_vi["so_du"] = round(trang_thai_vi.get("so_du", 0) + (ght * sl), 4)
-            gui_tin_nhom_tg(f"🔴 BOT CHỐT LỆNH: {s}\n• Giá bán: {ght}\n• Lời/Lỗ: {lr:+.4f}$")
+            _t_ban = datetime.now(timezone(timedelta(hours=7))).strftime("%H:%M:%S %d/%m/%Y")
+            _cd_ban = "TIỀN THẬT" if trang_thai_vi.get("real_mode") else "MÔ PHỎNG"
+            _kq_dong = f"✅ THẮNG: +{lr:.4f}$ (+{tl*100:.2f}%)" if lr > 0 else f"❌ LỖ: {lr:.4f}$ ({tl*100:.2f}%)"
+            gui_tin_nhom_tg(f"🔴 BOT CHỐT LỆNH BÁN ({_cd_ban})\n• Thời gian: {_t_ban}\n• Cặp coin: {s}\n• Giá mua -> bán: {gm} -> {ght}\n• {_kq_dong}")
             cap_nhat_bo_nho_tg(lr > 0, s)
             trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "ts_vao": 0, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
