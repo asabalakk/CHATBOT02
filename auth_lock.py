@@ -534,7 +534,15 @@ setInterval(function(){
     </div>
     <span style="background:#064e3b;color:#34d399;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;">● KHỚP 100% MA TRẬN</span>
   </div>
-  <div id="okx-lw-chart" style="width:100%;height:310px;"></div>
+  
+  <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+    <button type="button" onclick="window.switchOkxCoin('BTC-USDT', this)" class="okx-cbtn" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">BTC</button>
+    <button type="button" onclick="window.switchOkxCoin('ETH-USDT', this)" class="okx-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">ETH</button>
+    <button type="button" onclick="window.switchOkxCoin('SOL-USDT', this)" class="okx-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">SOL</button>
+    <button type="button" onclick="window.switchOkxCoin('SUI-USDT', this)" class="okx-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">SUI</button>
+    <button type="button" onclick="window.switchOkxCoin('DOGE-USDT', this)" class="okx-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">DOGE</button>
+  </div>
+<div id="okx-lw-chart" style="width:100%;height:310px;"></div>
 </div>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -597,7 +605,7 @@ setInterval(function(){
     candleSeries.update(lastCandle);
   };
 
-  loadOkxCandles("BTC-USDT");
+  window.switchOkxCoin = function(sym, el) { document.querySelectorAll(".okx-cbtn").forEach(b => { b.style.background="#1e293b"; b.style.color="#cbd5e1"; }); if(el){ el.style.background="#f59e0b"; el.style.color="#0f172a"; } loadOkxCandles(sym); }; loadOkxCandles("BTC-USDT");
 
   // Tự động đưa hộp biểu đồ OKX ra đúng vị trí rộng 100% dưới thanh tiêu đề & ẩn hộp đen thừa
   setTimeout(() => {
@@ -615,7 +623,7 @@ setInterval(function(){
         if (ch !== topRow && ch !== box) ch.style.display = "none";
       });
       card.style.height = "auto";
-      card.style.minHeight = "unset";
+      card.style.minHeight = "unset"; if (card.parentElement) { card.parentElement.style.height = "auto"; card.parentElement.style.minHeight = "unset"; }
       box.style.width = "100%";
       if (lw) chart.applyOptions({ width: lw.clientWidth });
     }
