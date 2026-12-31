@@ -607,6 +607,92 @@ setInterval(function(){
 
   window.switchOkxCoin = function(sym, el) { document.querySelectorAll(".okx-cbtn").forEach(b => { b.style.background="#1e293b"; b.style.color="#cbd5e1"; }); if(el){ el.style.background="#f59e0b"; el.style.color="#0f172a"; } loadOkxCandles(sym); }; loadOkxCandles("BTC-USDT");
 
+  setTimeout(() => {
+    const lw = document.getElementById("okx-lw-chart");
+    const box = document.getElementById("okx-native-box");
+    if (!lw || !box) return;
+
+    // Thanh chọn khung thời gian 1m - 1D + nút Phóng to
+    const tfBar = document.createElement("div");
+    tfBar.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #1e293b;font-size:11px;";
+    tfBar.innerHTML = '<div>' + ["1m","5m","15m","1H","4H","1D"].map(t => '<button type="button" data-tf="'+t+'" style="background:'+(t==="15m"?"#334155":"transparent")+';color:'+(t==="15m"?"#fff":"#94a3b8")+';border:none;border-radius:4px;padding:2px 6px;margin-right:3px;font-weight:700;cursor:pointer;">'+t+'</button>').join("") + '</div><button type="button" id="okx-fs-btn" style="background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:2px 7px;cursor:pointer;">⛶</button>';
+    box.insertBefore(tfBar, lw);
+
+    tfBar.querySelectorAll("button[data-tf]").forEach(btn => {
+      btn.onclick = async () => {
+        const tf = btn.getAttribute("data-tf");
+        tfBar.querySelectorAll("button[data-tf]").forEach(b => { b.style.background="transparent"; b.style.color="#94a3b8"; });
+        btn.style.background="#334155"; btn.style.color="#fff";
+        const r = await fetch("" + ("https://" + "www." + "okx." + "com/api/v5/market/") + "" + (window.activeChartCoin || "BTC-USDT") + "&bar=" + tf + "&limit=100");
+        const j = await r.json();
+        if (j.data && typeof candleSeries !== "undefined") {
+          const bars = j.data.reverse().map(d => ({ time: Math.floor(parseInt(d[0])/1000)+7*3600, open: +d[1], high: +d[2], low: +d[3], close: +d[4] }));
+          candleSeries.setData(bars);
+          chart.timeScale().fitContent();
+        }
+      };
+    });
+
+    document.getElementById("okx-fs-btn").onclick = () => {
+      const isF = box.style.position === "fixed";
+      box.style.position = isF ? "relative" : "fixed";
+      box.style.inset = isF ? "auto" : "0";
+      box.style.zIndex = isF ? "1" : "9999";
+      lw.style.height = isF ? "310px" : (window.innerHeight - 210) + "px";
+      chart.applyOptions({ width: lw.clientWidth, height: lw.clientHeight });
+    };
+
+    // Bảng Báo cáo chi tiết 24h trực tiếp từ sàn OKX ngay dưới biểu đồ
+    const rep = document.createElement("div");
+    rep.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11px;";
+    rep.innerHTML = [
+      ["Cao 24h", "okx-r-high", "#f8fafc"],
+      ["Thấp 24h", "okx-r-low", "#f8fafc"],
+      ["Biến động 24h", "okx-r-pct", "#10b981"],
+      ["Mua tốt (Bid)", "okx-r-bid", "#10b981"],
+      ["Bán tốt (Ask)", "okx-r-ask", "#ef4444"],
+      ["KL 24h (USDT)", "okx-r-vol", "#38bdf8"]
+    ].map(x => '<div style="background:#0f172a;padding:6px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">'+x[0]+'</div><div id="'+x[1]+'" style="color:'+x[2]+';font-weight:700;margin-top:2px;">--</div></div>').join("");
+    box.appendChild(rep);
+
+    async function upRep() {
+      try {
+        const sym = window.activeChartCoin || "BTC-USDT";
+        const r = await fetch("" + ("https://" + "www." + "okx." + "com/api/v5/market/") + "" + sym);
+        const j = await r.json();
+        if (!j.data || !j.data[0]) return;
+        const d = j.data[0];
+        const f = n => +n < 1 ? (+n).toFixed(5) : (+n).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+        const pct = ((+d.last - +d.open24h) / +d.open24h) * 100;
+        document.getElementById("okx-r-high").innerText = f(d.high24h);
+        document.getElementById("okx-r-low").innerText = f(d.low24h);
+        const pEl = document.getElementById("okx-r-pct");
+        pEl.innerText = (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
+        pEl.style.color = pct >= 0 ? "#10b981" : "#ef4444";
+        document.getElementById("okx-r-bid").innerText = f(d.bidPx);
+        document.getElementById("okx-r-ask").innerText = f(d.askPx);
+        document.getElementById("okx-r-vol").innerText = (+d.volCcy24h / 1e6).toFixed(1) + "M$";
+      } catch (e) {}
+    }
+    upRep();
+    setInterval(upRep, 2000);
+  }, 150);
+
+
+  setTimeout(() => {
+    const box = document.getElementById("okx-native-box");
+    if (box && box.parentElement && box.parentElement.parentElement) {
+      const topRow = box.parentElement;
+      const card = topRow.parentElement;
+      topRow.style.width = "100%";
+      card.insertBefore(box, topRow.nextSibling);
+      Array.from(card.children).forEach(ch => { if (ch !== topRow && ch !== box) ch.remove(); });
+      card.style.height = "auto";
+      card.style.minHeight = "unset";
+    }
+  }, 50);
+
+
   // Dọn sạch khoảng đen thừa giữa biểu đồ và khung RSI
   setTimeout(() => {
     const box = document.getElementById("okx-native-box");
