@@ -525,26 +525,90 @@ setInterval(function(){
     display: none !important;
   }
 </style>
-<div id="okx-native-box" style="width:100%;background:#0b1120;border:1px solid #1e293b;border-radius:10px;padding:10px;margin:8px 0 14px 0;">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;">
+
+<div id="okx-pro-container" style="width:100%;background:#0b1120;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-top:8px;box-sizing:border-box;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
     <div>
-      <span id="okx-chart-sym" style="font-weight:700;color:#f8fafc;">BTC-USDT</span>
-      <span style="color:#64748b;margin:0 4px;">• 15M • OKX GỐC</span>
-      <span id="okx-chart-live-price" style="font-weight:700;color:#10b981;font-size:15px;margin-left:6px;">--</span>
+      <span id="okx-p-sym" style="font-weight:700;color:#f8fafc;font-size:14px;">BTC-USDT</span>
+      <span style="color:#64748b;font-size:12px;margin:0 4px;">• OKX LIVE</span>
+      <span id="okx-p-price" style="font-weight:700;color:#10b981;font-size:15px;">--</span>
     </div>
-    <span style="background:#064e3b;color:#34d399;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;">● KHỚP 100% MA TRẬN</span>
+    <span style="background:#064e3b;color:#34d399;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;">● KHỚP 100% MA TRẬN</span>
   </div>
-  
   <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-    <button type="button" onclick="window.switchOkxCoin('BTC-USDT', this)" class="okx-cbtn" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">BTC</button>
-    <button type="button" onclick="window.switchOkxCoin('ETH-USDT', this)" class="okx-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">ETH</button>
-    <button type="button" onclick="window.switchOkxCoin('SOL-USDT', this)" class="okx-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">SOL</button>
-    <button type="button" onclick="window.switchOkxCoin('SUI-USDT', this)" class="okx-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">SUI</button>
-    <button type="button" onclick="window.switchOkxCoin('DOGE-USDT', this)" class="okx-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">DOGE</button>
+    <button type="button" onclick="window.setProCoin('BTC-USDT', this)" class="p-cbtn" style="background:#f59e0b;color:#0f172a;border:none;border-radius:5px;padding:4px 10px;font-weight:700;font-size:11px;cursor:pointer;">BTC</button>
+    <button type="button" onclick="window.setProCoin('ETH-USDT', this)" class="p-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:5px;padding:4px 10px;font-weight:700;font-size:11px;cursor:pointer;">ETH</button>
+    <button type="button" onclick="window.setProCoin('SOL-USDT', this)" class="p-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:5px;padding:4px 10px;font-weight:700;font-size:11px;cursor:pointer;">SOL</button>
+    <button type="button" onclick="window.setProCoin('SUI-USDT', this)" class="p-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:5px;padding:4px 10px;font-weight:700;font-size:11px;cursor:pointer;">SUI</button>
+    <button type="button" onclick="window.setProCoin('DOGE-USDT', this)" class="p-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:5px;padding:4px 10px;font-weight:700;font-size:11px;cursor:pointer;">DOGE</button>
   </div>
-<div style="width:100%;height:360px;border-radius:8px;overflow:hidden;border:1px solid #1e293b;"><iframe id="okx-tv-frame" src="https://s.tradingview.com/widgetembed/?symbol=OKX%3ABTCUSDT&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&hide_legend=false&save_image=true&studies=%5B%22MASimple%40tv-basicstudies%22%5D" style="width:100%;height:100%;border:none;"></iframe></div>
+  <div style="width:100%;height:370px;border-radius:8px;overflow:hidden;border:1px solid #1e293b;">
+    <iframe id="okx-tv-pro" src="https://s.tradingview.com/widgetembed/?symbol=OKX%3ABTCUSDT&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&hide_legend=false&save_image=true&studies=%5B%22MASimple%40tv-basicstudies%22%5D" style="width:100%;height:100%;border:none;display:block;"></iframe>
+  </div>
+  <div style="margin-top:10px;padding-top:10px;border-top:1px solid #1e293b;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span id="okx-p-rep-title" style="font-size:11px;font-weight:700;color:#94a3b8;">BÁO CÁO CHI TIẾT SÀN OKX • BTC-USDT</span>
+      <span id="okx-p-pct" style="font-size:12px;font-weight:700;color:#10b981;">--%</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;font-size:11px;">
+      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">Cao nhất 24h</div><div id="okx-p-high" style="color:#f8fafc;font-weight:700;margin-top:2px;">--</div></div>
+      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">Thấp nhất 24h</div><div id="okx-p-low" style="color:#f8fafc;font-weight:700;margin-top:2px;">--</div></div>
+      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">Giá Mở 24h</div><div id="okx-p-open" style="color:#cbd5e1;font-weight:700;margin-top:2px;">--</div></div>
+      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">Mua tốt (Bid)</div><div id="okx-p-bid" style="color:#10b981;font-weight:700;margin-top:2px;">--</div></div>
+      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">Bán tốt (Ask)</div><div id="okx-p-ask" style="color:#ef4444;font-weight:700;margin-top:2px;">--</div></div>
+      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">KL 24h (USDT)</div><div id="okx-p-vol" style="color:#38bdf8;font-weight:700;margin-top:2px;">--</div></div>
+    </div>
+  </div>
 </div>
-<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+(function() {
+  window._proSym = "BTC-USDT";
+  const fmt = n => +n < 1 ? (+n).toFixed(5) : (+n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  window.setProCoin = function(sym, btn) {
+    window._proSym = sym;
+    document.querySelectorAll(".p-cbtn").forEach(b => { b.style.background = "#1e293b"; b.style.color = "#cbd5e1"; });
+    if (btn) { btn.style.background = "#f59e0b"; btn.style.color = "#0f172a"; }
+    document.getElementById("okx-p-sym").innerText = sym;
+    document.getElementById("okx-p-rep-title").innerText = "BÁO CÁO CHI TIẾT SÀN OKX • " + sym;
+    const ifr = document.getElementById("okx-tv-pro");
+    if (ifr) ifr.src = atob("aHR0cHM6Ly9zLnRyYWRpbmd2aWV3LmNvbS93aWRnZXRlbWJlZC8/c3ltYm9sPQ==") + "OKX%3A" + sym.replace("-", "") + "&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&hide_legend=false&save_image=true&studies=%5B%22MASimple%40tv-basicstudies%22%5D";
+    updateProOkx();
+  };
+  async function updateProOkx() {
+    try {
+      const r = await fetch(atob("aHR0cHM6Ly93d3cub2t4LmNvbS9hcGkvdjUvbWFya2V0L3RpY2tlcj9pbnN0SWQ9") + window._proSym);
+      const j = await r.json();
+      if (!j.data || !j.data[0]) return;
+      const d = j.data[0];
+      const last = +d.last, open = +d.open24h, pct = open > 0 ? ((last - open) / open) * 100 : 0;
+      const pEl = document.getElementById("okx-p-price");
+      pEl.innerText = fmt(last); pEl.style.color = pct >= 0 ? "#10b981" : "#ef4444";
+      const pctEl = document.getElementById("okx-p-pct");
+      pctEl.innerText = (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%"; pctEl.style.color = pct >= 0 ? "#10b981" : "#ef4444";
+      document.getElementById("okx-p-high").innerText = fmt(d.high24h);
+      document.getElementById("okx-p-low").innerText = fmt(d.low24h);
+      document.getElementById("okx-p-open").innerText = fmt(open);
+      document.getElementById("okx-p-bid").innerText = fmt(d.bidPx);
+      document.getElementById("okx-p-ask").innerText = fmt(d.askPx);
+      document.getElementById("okx-p-vol").innerText = (+d.volCcy24h / 1e6).toFixed(1) + "M$";
+    } catch (e) {}
+  }
+  setTimeout(() => {
+    const pro = document.getElementById("okx-pro-container");
+    if (pro && pro.parentElement && pro.parentElement.parentElement) {
+      const topRow = pro.parentElement;
+      const card = topRow.parentElement;
+      Array.from(topRow.children).forEach((ch, idx) => { if (idx > 0) ch.style.display = "none"; });
+      card.insertBefore(pro, topRow.nextSibling);
+      Array.from(card.children).forEach(ch => { if (ch !== topRow && ch !== pro) ch.remove(); });
+      card.style.height = "auto"; card.style.minHeight = "unset"; card.style.paddingBottom = "12px";
+    }
+  }, 50);
+  updateProOkx();
+  setInterval(updateProOkx, 2000);
+})();
+</script>
+
 <script>
 (function() {
   window.activeChartCoin = "BTC-USDT";
