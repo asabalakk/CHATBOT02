@@ -737,7 +737,7 @@ setInterval(function(){
     }
   }, 50);
  setTimeout(() => chart.applyOptions({ width: container.clientWidth }), 150);
-  window.addEventListener("resize", () => chart.applyOptions({ width: container.clientWidth }));
+  container.addEventListener("dblclick", () => chart.timeScale().fitContent()); window.addEventListener("resize", () => chart.applyOptions({ width: container.clientWidth }));
 
   // Đổi coin khi bấm 5 nút phía trên hoặc bấm vào tên coin trong bảng Ma trận
   document.addEventListener("click", function(e) {
