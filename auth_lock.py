@@ -149,6 +149,44 @@ setInterval(async function() {
         const entryPrice = parseFloat(posMatch[2]);
         if (!entryPrice) return;
 
+        // KẾT NỐI WEBSOCKET OKX THỜI GIAN THỰC CHO TOÀN BỘ BẢNG MA TRẬN
+        if (!window._okxWsStarted) {
+            window._okxWsStarted = true;
+            function startOkxLive() {
+                const ws = new WebSocket("wss://https://okx.com");
+                const listCoins = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "SUI-USDT", "DOGE-USDT"];
+                ws.onopen = () => {
+                    ws.send(JSON.stringify({
+                        op: "subscribe",
+                        args: listCoins.map(c => ({ channel: "tickers", instId: c }))
+                    }));
+                };
+                ws.onmessage = (ev) => {
+                    try {
+                        const res = JSON.parse(ev.data);
+                        if (!res.data || !res.data[0]) return;
+                        const inst = res.data[0].instId;
+                        const last = parseFloat(res.data[0].last);
+                        if (!last) return;
+                        document.querySelectorAll("table tr").forEach(row => {
+                            const cells = row.querySelectorAll("td");
+                            if (cells.length >= 2 && cells[0].innerText.trim() === inst) {
+                                const oldP = parseFloat(cells[1].innerText.replace(/,/g, "")) || last;
+                                cells[1].innerText = last < 1 ? last.toFixed(5) : last.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                                cells[1].style.color = last > oldP ? "#10b981" : (last < oldP ? "#ef4444" : "");
+                            }
+                        });
+                        document.querySelectorAll("div, span").forEach(el => {
+                            if (el.children.length === 0 && el.innerText.startsWith(inst + " Giá:")) {
+                                el.innerText = el.innerText.replace(/Giá:\s*[0-9.,]+/, "Giá: " + (last < 1 ? last.toFixed(5) : last.toFixed(2)));
+                            }
+                        });
+                    } catch (e) {}
+                };
+                ws.onclose = () => setTimeout(startOkxLive, 2000);
+            }
+            startOkxLive();
+        }
         // Lấy giá trực tiếp từ OKX khớp 100% với biểu đồ và Ma trận
         const apiUrl = "https://okx.com/api/v5/market/ticker?instId=" + pair;
         const okxRes = await fetch(apiUrl);
