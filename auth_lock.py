@@ -187,6 +187,46 @@ setTimeout(function(){ if(typeof updateModeUI==='function') updateModeUI(); }, 3
 </script></body></html>"""
 
 _CHART_INJECT = """
+<script>
+window.angelToast = function(msg, isErr){
+  var t = document.getElementById("angel-toast");
+  if(!t){
+    t = document.createElement("div");
+    t.id = "angel-toast";
+    t.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#38bdf8;border:2px solid #38bdf8;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:800;z-index:2147483647;box-shadow:0 8px 25px rgba(0,0,0,0.9);max-width:92%;text-align:center;";
+    document.body.appendChild(t);
+  }
+  t.style.borderColor = isErr ? "#ef4444" : "#38bdf8";
+  t.style.color = isErr ? "#fca5a5" : "#38bdf8";
+  t.innerText = msg;
+  t.style.display = "block";
+};
+document.addEventListener("click", function(e){
+  var el = e.target.closest("button");
+  if(!el) return;
+  var lb = (el.innerText || "").trim();
+  if(lb.includes("Mô phỏng") || lb.includes("Tiền thật") || lb.includes("Bán & Dừng") || lb.includes("CHỐT LỆNH TAY")){
+    var m = lb.includes("Mô phỏng") ? "sim" : (lb.includes("Tiền thật") ? "real" : (lb.includes("Bán & Dừng") ? "stop_all" : "sell_now"));
+    e.preventDefault(); e.stopPropagation();
+    window.angelToast("⏳ Đang xử lý...", false);
+    fetch("/api/mode", {credentials:"same-origin", method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})})
+      .then(r => r.json()).then(j => { window.angelToast(j.msg || "✅ Xong!", !j.ok); setTimeout(() => location.reload(), 1000); })
+      .catch(err => window.angelToast("❌ Lỗi: " + err.message, true));
+  } else if(lb.includes("Nạp vốn") || lb.includes("Rút vốn")){
+    var act = lb.includes("Nạp vốn") ? "nap" : "rut";
+    var inp = document.querySelector("input");
+    var val = inp ? parseFloat(inp.value) : 0;
+    if(!val || val <= 0) val = parseFloat(prompt(act === "nap" ? "Nhập USDT ảo NẠP THÊM:" : "Nhập USDT ảo RÚT BỚT:", "10"));
+    if(!val || isNaN(val) || val <= 0) return;
+    e.preventDefault(); e.stopPropagation();
+    window.angelToast("⏳ Đang cập nhật ví ảo...", false);
+    fetch("/api/sim_wallet", {credentials:"same-origin", method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:act, amount:val})})
+      .then(r => r.json()).then(j => { window.angelToast(j.msg || "✅ Xong!", !j.ok); setTimeout(() => location.reload(), 1000); })
+      .catch(err => window.angelToast("❌ Lỗi: " + err.message, true));
+  }
+}, true);
+</script>
+
 <div id="angel-mode-bar" class="box" style="margin:10px 0;padding:10px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <div class="lbl" style="margin:0">CHẾ ĐỘ VẬN HÀNH BOT</div>
