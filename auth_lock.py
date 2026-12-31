@@ -514,6 +514,13 @@ setInterval(function(){
     margin-bottom: 10px !important;
   }
 
+  
+  div:has(> button):has(input[placeholder*="USDT"]) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
   #okx-pro-box {
     width: 100% !important;
     max-width: 100% !important;
