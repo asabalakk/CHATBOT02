@@ -511,7 +511,7 @@ setInterval(function(){
     overflow: hidden !important;
   }
   /* Ẩn sạch toàn bộ chữ & khung biểu đồ cũ nằm sau #tv-okx-live */
-  div:has(> #tv-okx-live) > div:not(#tv-okx-live):not(:first-child), #chart-info, [id*='chart-header'], #tv-okx-live ~ div, #tv-okx-live ~ canvas, #tv-okx-live ~ svg {
+  div:has(> #tv-okx-live) > div:not(#tv-okx-live):not(:first-child), #chart-info, [id*='chart-header'], div:has(+ #tv-okx-live):not(:first-child), #tv-okx-live ~ div, #tv-okx-live ~ canvas, #tv-okx-live ~ svg {
     display: none !important;
   }
 </style>
@@ -574,7 +574,6 @@ async function drawLineChart(){
     const midP = (maxP + minP) / 2;
     const dec = last < 1 ? 5 : (last < 100 ? 3 : 2);
 
-    document.getElementById("line-info").innerHTML = `<b style="color:#fff">${curPair}</b> &nbsp; Giá: <b style="color:${col}">${fmtNum(last, dec)}</b> (${chg>=0?"+":""}${chg}%) &nbsp; <span style="color:#64748b">Cao:${fmtNum(maxP, dec)} Thấp:${fmtNum(minP, dec)}</span>`;
 
     const cv = document.getElementById("okx-canvas");
     const dpr = window.devicePixelRatio || 1;
