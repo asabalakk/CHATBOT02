@@ -116,7 +116,11 @@ setInterval(function(){
             if(parts.length > 1) curEq = parseFloat(parts[1].replace("$","").trim()) || baseCap;
           }
 
+          var realBase = 4.00;
+          var ratio = baseCap > 0 ? (curEq / baseCap) : 1.0;
+          var realEq = realBase * ratio;
           var cAo = curEq >= baseCap ? "#10b981" : "#f59e0b";
+          var cThuc = realEq >= realBase ? "#10b981" : "#f59e0b";
           el.style.display = "none";
           valBox.innerHTML =
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">' +
@@ -124,9 +128,9 @@ setInterval(function(){
                 '<div style="font-size:10px;color:#38bdf8;font-weight:800;">🧪 VÍ ẢO (MÔ PHỎNG)</div>' +
                 '<div style="font-size:13px;font-weight:800;color:#fff;margin-top:2px;">' + baseCap.toFixed(2) + ' &rarr; <span style="color:' + cAo + ';">' + curEq.toFixed(4) + '$</span></div>' +
               '</div>' +
-              '<div style="background:rgba(16,185,129,0.08);border:1px solid ' + (isReal ? "#10b981" : "#334155") + ';border-radius:8px;padding:6px 8px;">' +
-                '<div style="font-size:10px;color:' + (isReal ? "#10b981" : "#94a3b8") + ';font-weight:800;">💰 VÍ THẬT (OKX)</div>' +
-                '<div style="font-size:13px;font-weight:800;color:' + (isReal ? "#10b981" : "#64748b") + ';margin-top:2px;">' + (isReal ? (curEq.toFixed(2) + "$ LIVE") : "0.00$ (Đang khóa)") + '</div>' +
+              '<div style="background:rgba(16,185,129,0.08);border:1px solid ' + (isReal ? "#10b981" : "#059669") + ';border-radius:8px;padding:6px 8px;">' +
+                '<div style="font-size:10px;color:#10b981;font-weight:800;">💰 VÍ THẬT ' + (isReal ? "(OKX LIVE)" : "(4$ CHỜ API)") + '</div>' +
+                '<div style="font-size:13px;font-weight:800;color:#fff;margin-top:2px;">' + realBase.toFixed(2) + ' &rarr; <span style="color:' + cThuc + ';">' + realEq.toFixed(4) + '$</span></div>' +
               '</div>' +
             '</div>';
         }
