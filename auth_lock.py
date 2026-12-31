@@ -107,7 +107,7 @@ let lastStartLabel = "";
 
 setInterval(function() {
     document.querySelectorAll("div, span, p, h1, h2, h3, strong, b").forEach(function(el) {
-        if (el.children.length === 0 && el.innerText.indexOf("giữ ") !== -1 && el.innerText.indexOf("từ ") !== -1) {
+        if (el.innerText && el.innerText.indexOf("giữ ") !== -1 && el.innerText.length < 120 && el.querySelectorAll("div, p, h1, h2, h3").length === 0 && el.innerText.indexOf("từ ") !== -1) {
             const raw = el.innerText;
             const idxTu = raw.indexOf("từ ");
             const idxPipe = raw.indexOf("|", idxTu);
