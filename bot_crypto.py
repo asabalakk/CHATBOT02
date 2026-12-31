@@ -55,7 +55,7 @@ def home():
         f"<div class=box><div class=lbl>Tỷ Lệ Thắng</div><div class=val>{'{}/{}'.format(vi['thang'],vi['tong_lenh'])+' lệnh' if vi.get('real_mode') else '0/0 lệnh (Chỉ Tiền thật)'}</div></div></div>"
         f"<div class=box style=margin-bottom:12px><div class=lbl>Vị Thế Giao Dịch Hiện Tại</div><div style=margin-top:6px;font-size:14px;font-weight:bold>{tt_str}</div></div>"
         f"<div class=box style=margin-bottom:12px><div class=lbl>Ma Trận OKX (Tự làm mới 30s)</div><table><tr><th>Cặp</th><th>Giá</th><th>Vec</th><th>RSI</th><th>Vol</th></tr>{rows}</table></div>"
-        "<script>setInterval(function(){try{var p=document.body.innerText,idx=p.indexOf('-USDT @');if(idx===-1)return;var pair=p.substring(0,idx+5).split(' ').pop(),ep=parseFloat(p.substring(idx+7).trim().split(' ')[0]),lp=0;document.querySelectorAll('tr').forEach(function(r){var d=r.querySelectorAll('td');if(d.length>=2&&d[0].innerText.trim()===pair)lp=parseFloat(d[1].innerText.replace(/,/g,''));});if(!lp||!ep)return;var ao=document.getElementById('val_vi_ao'),th=document.getElementById('val_vi_thuc'),tl=document.getElementById('val_tong_loi');if(ao){var vg=parseFloat(ao.innerText.split('→')[0])||4.0,rp=((lp-ep)/ep)-0.002,pnl=vg*rp,eq=vg+pnl;ao.innerHTML=vg.toFixed(2)+' → '+eq.toFixed(4)+'$';if(th)th.innerHTML='4.00 → '+(4.0*(eq/vg)).toFixed(4)+'$';if(tl){tl.style.color=pnl>=0?'#10b981':'#ef4444';tl.innerText=(pnl>=0?'+':'')+pnl.toFixed(4)+'$ ('+(pnl>=0?'+':'')+(rp*100).toFixed(2)+'%)';}}}catch(e){}},1200);</script>"
+        ""
     f"<div class=box><div class=lbl>Lịch Sử Thời Gian Giao Dịch</div><div style=margin-top:8px;font-size:13px;line-height:1.5>{ls if vi.get('real_mode') else 'Chưa có lệnh tiền thật nào chốt (Chỉ ghi lịch sử Tiền thật).'}</div></div>"
     )
 
