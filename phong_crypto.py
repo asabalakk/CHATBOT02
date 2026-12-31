@@ -398,6 +398,9 @@ def set_che_do(mode):
             luu_gh(trang_thai_vi)
             return {"ok": True, "msg": f"⚡ Đã chốt tay {s} tại {ght} (Lời/Lỗ: {lr:+.4f}$)!"}
         return {"ok": False, "msg": "Không có vị thế nào đang mở!"}
+    elif mode in ("nap_ao", "rut_ao"):
+        act = "nap" if mode == "nap_ao" else "rut"
+        return dieu_chinh_von_ao(act, globals().get("_LAST_AMT", 0))
     elif mode == "stop_all":
         trang_thai_vi["auto_buy"] = False
         s = trang_thai_vi.get("dang_giu")

@@ -158,9 +158,9 @@ setInterval(function(){
                 '<div style="font-size:10px;color:#38bdf8;font-weight:800;">🧪 VÍ ẢO</div>' +
                 '<div style="font-size:12px;font-weight:800;color:#fff;margin-top:2px;">' + baseCap.toFixed(2) + '&rarr;<span style="color:' + cAo + ';">' + curEq.toFixed(4) + '$</span></div>' +
               '</div>' +
-              '<div style="background:rgba(16,185,129,0.08);border:1px solid #059669;border-radius:8px;padding:6px;">' +
-                '<div style="font-size:10px;color:#10b981;font-weight:800;">💰 VÍ THẬT ' + (isReal ? "(LIVE)" : "(4$)") + '</div>' +
-                '<div style="font-size:12px;font-weight:800;color:#fff;margin-top:2px;">' + realBase.toFixed(2) + '&rarr;<span style="color:' + cThuc + ';">' + realEq.toFixed(4) + '$</span></div>' +
+              '<div style="background:rgba(16,185,129,0.08);border:1px solid ' + (isReal ? "#10b981" : "#334155") + ';border-radius:8px;padding:6px;">' +
+                '<div style="font-size:10px;color:' + (isReal ? "#10b981" : "#94a3b8") + ';font-weight:800;">💰 VÍ THẬT (OKX)</div>' +
+                '<div style="font-size:12px;font-weight:800;color:' + (isReal ? "#10b981" : "#64748b") + ';margin-top:2px;">' + (isReal ? (curEq.toFixed(4) + "$ LIVE") : "0.00$ (Chưa API)") + '</div>' +
               '</div>' +
             '</div>';
         }
@@ -209,7 +209,7 @@ document.addEventListener("click", function(e){
     if(!val || isNaN(val) || val <= 0) return;
     e.preventDefault(); e.stopPropagation();
     window.angelToast("⏳ Đang cập nhật ví ảo...", false);
-    fetch("/api/sim_wallet", {credentials:"same-origin", method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:act, amount:val})})
+    fetch("/api/mode", {credentials:"same-origin", method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:(act==="nap"?"nap_ao":"rut_ao"), amount:val})})
       .then(function(r){ return r.json(); })
       .then(function(j){ window.angelToast(j.msg || "✅ Xong!", !j.ok); setTimeout(function(){ location.reload(); }, 1000); })
       .catch(function(err){ window.angelToast("❌ Lỗi: " + err.message, true); });
@@ -596,7 +596,8 @@ def init_lock(app, get_bot):
         import phong_crypto
         data = request.get_json(silent=True) or {}
         mode = data.get("mode", "")
-        res = phong_crypto.set_che_do(mode)
+        phong_crypto._LAST_AMT = data.get("amount", 0)
+    res = phong_crypto.set_che_do(mode)
         res["real_mode"] = bool(phong_crypto.trang_thai_vi.get("real_mode", False))
         res["auto_buy"] = bool(phong_crypto.trang_thai_vi.get("auto_buy", True))
         return jsonify(res)
