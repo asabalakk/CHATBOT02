@@ -94,7 +94,7 @@ def tai_bo_nho_tg():
     if not tk:
         return
     try:
-        r = requests.get(f"https://telegram.org{tk}/getChat", params={"chat_id": TG_MEM_CHAT_ID}, timeout=8).json()
+        r = requests.get(f"https://api.telegram.org/bot{tk}/getChat", params={"chat_id": TG_MEM_CHAT_ID}, timeout=8).json()
         pin = r.get("result", {}).get("pinned_message", {})
         txt_pin = pin.get("text", "")
         if "#ANGEL_MEM:" in txt_pin:
@@ -131,18 +131,18 @@ def cap_nhat_bo_nho_tg(la_lenh_thang):
     try:
         mid = BO_NHO_HOC.get("msg_id")
         if mid:
-            res = requests.post(f"https://telegram.org{tk}/editMessageText", json={
+            res = requests.post(f"https://api.telegram.org/bot{tk}/editMessageText", json={
                 "chat_id": TG_MEM_CHAT_ID, "message_id": mid, "text": noi_dung
             }, timeout=8).json()
             if res.get("ok"):
                 return
-        res = requests.post(f"https://telegram.org{tk}/sendMessage", json={
+        res = requests.post(f"https://api.telegram.org/bot{tk}/sendMessage", json={
             "chat_id": TG_MEM_CHAT_ID, "text": noi_dung
         }, timeout=8).json()
         if res.get("ok"):
             new_mid = res["result"]["message_id"]
             BO_NHO_HOC["msg_id"] = new_mid
-            requests.post(f"https://telegram.org{tk}/pinChatMessage", json={
+            requests.post(f"https://api.telegram.org/bot{tk}/pinChatMessage", json={
                 "chat_id": TG_MEM_CHAT_ID, "message_id": new_mid, "disable_notification": True
             }, timeout=8)
     except Exception:
