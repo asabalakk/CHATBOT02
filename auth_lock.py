@@ -32,7 +32,7 @@ window.setBotMode = async function(m){
   const bd = document.getElementById("mode-badge");
   if(bd) bd.innerText = "⏳ Đang chuyển chế độ...";
   try{
-    const r = await fetch("/api/mode", {
+    const r = await fetch("/api/mode", "/api/sim_wallet", {
       credentials: "same-origin",
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -98,7 +98,7 @@ setInterval(function(){
 
     document.querySelectorAll("div, span, p").forEach(function(el){
       var t = (el.innerText || "").trim();
-      if(t.indexOf("VỐN ẢO MÔ PHỎNG") !== -1 || t.toUpperCase() === "VỐN GỐC / HIỆN TẠI"){
+      if(t.indexOf("VỐN ẢO MÔ PHỎNG") !== -1 || t.indexOf("VỐN GỐC") !== -1){
         var valBox = el.nextElementSibling;
         if(valBox){
           if(!valBox.dataset.base){
@@ -165,7 +165,7 @@ document.addEventListener("click", function(e){
     var m = lb.includes("Mô phỏng") ? "sim" : (lb.includes("Tiền thật") ? "real" : (lb.includes("Bán & Dừng") ? "stop_all" : "sell_now"));
     e.preventDefault(); e.stopPropagation();
     window.angelToast("⏳ Đang xử lý...", false);
-    fetch("/api/mode", {credentials:"same-origin", method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})})
+    fetch("/api/mode", "/api/sim_wallet", {credentials:"same-origin", method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})})
       .then(function(r){ return r.json(); })
       .then(function(j){ window.angelToast(j.msg || "✅ Xong!", !j.ok); setTimeout(function(){ location.reload(); }, 1000); })
       .catch(function(err){ window.angelToast("❌ Lỗi: " + err.message, true); });
@@ -194,12 +194,7 @@ setInterval(function(){
         btn.parentNode.insertBefore(rutBtn, btn.nextSibling);
       }
     });
-    document.querySelectorAll("div, span, p").forEach(function(el){
-      if(el.children.length === 0 && el.innerText.trim().toUpperCase() === "VỐN GỐC / HIỆN TẠI"){
-        el.innerHTML = "🧪 VỐN ẢO MÔ PHỎNG (GỐC &rarr; HIỆN TẠI)";
-        el.style.color = "#38bdf8";
-      }
-    });
+
   }catch(e){}
 }, 1500);
 </script>
@@ -454,7 +449,7 @@ window.manualClosePos = async function(){
   toast.innerText = "⏳ Đang gửi lệnh chốt vị thế hiện tại...";
   toast.style.display = "block";
   try{
-    const r = await fetch("/api/mode", {
+    const r = await fetch("/api/mode", "/api/sim_wallet", {
       credentials: "same-origin",
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -564,7 +559,7 @@ def init_lock(app, get_bot):
                 resp.set_data(html)
         return resp
 
-    @app.route("/api/mode", methods=["POST"])
+    @app.route("/api/mode", "/api/sim_wallet", methods=["POST"])
     def _api_mode():
         import phong_crypto
         data = request.get_json(silent=True) or {}
