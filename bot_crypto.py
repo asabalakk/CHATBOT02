@@ -56,7 +56,7 @@ def home():
         f"<div class=box style=margin-bottom:12px><div class=lbl>Vị Thế Giao Dịch Hiện Tại</div><div style=margin-top:6px;font-size:14px;font-weight:bold>{tt_str}</div></div>"
         f"<div class=box style=margin-bottom:12px><div class=lbl>Ma Trận OKX (Tự làm mới 30s)</div><table><tr><th>Cặp</th><th>Giá</th><th>Vec</th><th>RSI</th><th>Vol</th></tr>{rows}</table></div>"
         ""
-    f"<div class=box><div class=lbl>Lịch Sử Thời Gian Giao Dịch</div><div style=margin-top:8px;font-size:13px;line-height:1.5>{ls if vi.get('real_mode') else 'Chưa có lệnh tiền thật nào chốt (Chỉ ghi lịch sử Tiền thật).'}</div></div>"
+    f"<div class=box><script>setInterval(function(){{try{{var p=document.body.innerText,idx=p.indexOf('-USDT');if(idx===-1)return;var pair=p.substring(0,idx+5).split(/\s+/).pop(),m=p.substring(idx+5).match(/([0-9]+\.?[0-9]*)/);if(!m)return;var ep=parseFloat(m[1]),lp=0;document.querySelectorAll('tr').forEach(function(r){{var d=r.querySelectorAll('td');if(d.length>=2&&d[0].innerText.trim()===pair)lp=parseFloat(d[1].innerText.replace(/,/g,''));}});if(!lp||!ep)return;var ao=document.getElementById('val_vi_ao'),tl=document.getElementById('val_tong_loi');if(ao){{var vg=parseFloat(ao.innerText.split('->')[0]);if(isNaN(vg))vg=4.0;var eq=vg*(lp/ep),pnl=eq-vg;ao.innerText=vg.toFixed(2)+' -> '+eq.toFixed(4)+'$';if(tl){{tl.style.color=pnl>=0?'#10b981':'#ef4444';tl.innerText=(pnl>=0?'+':'')+pnl.toFixed(4)+'$ ('+(pnl>=0?'+':'')+((pnl/vg)*100).toFixed(2)+'%)';}}}}}}catch(e){{}}}},1200);</script><div class=lbl>Lịch Sử Thời Gian Giao Dịch</div><div style=margin-top:8px;font-size:13px;line-height:1.5>{ls if vi.get('real_mode') else 'Chưa có lệnh tiền thật nào chốt (Chỉ ghi lịch sử Tiền thật).'}</div></div>"
     )
 
 @app.route("/nap_von")
