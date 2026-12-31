@@ -236,36 +236,32 @@ async function updateModeUI(){
 }
 async function setBotMode(m){
   const bd = document.getElementById("mode-badge");
-  if(bd) bd.innerText = "⏳ Đang xử lý...";
+  if(bd) bd.innerText = "⏳ Đang chuyển chế độ...";
   try{
-    const r = await fetch("/api/mode", {credentials: "same-origin",method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})});
+    const r = await fetch("/api/mode", {
+      credentials: "same-origin",
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({mode: m})
+    });
     const j = await r.json();
-    if(j.msg){
-      let toast = document.getElementById("angel-toast");
-      if(!toast){
-        toast = document.createElement("div");
-        toast.id = "angel-toast";
-        toast.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.6);max-width:90%;text-align:center;";
-        document.body.appendChild(toast);
-      }
-      toast.innerText = j.msg;
-      toast.style.display = "block";
-      setTimeout(() => { toast.style.display = "none"; }, 4000);
+    let toast = document.getElementById("angel-toast");
+    if(!toast){
+      toast = document.createElement("div");
+      toast.id = "angel-toast";
+      toast.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#38bdf8;border:2px solid #38bdf8;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;z-index:999999;box-shadow:0 8px 25px rgba(0,0,0,0.8);max-width:90%;text-align:center;";
+      document.body.appendChild(toast);
     }
-    const bd = document.getElementById("mode-badge");
-    if(bd && j.ok){
-      if(!j.auto_buy){
-        bd.style.color = "#ef4444";
-        bd.innerText = "🔴 ĐÃ DỪNG (BÁN HẾT)";
-      } else if(j.real_mode){
-        bd.style.color = "#10b981";
-        bd.innerText = "🔥 ĐANG CHẠY TIỀN THẬT OKX";
-      } else {
-        bd.style.color = "#38bdf8";
-        bd.innerText = "🧪 ĐANG CHẠY MÔ PHỎNG";
-      }
-    }
-  }catch(e){ alert("Lỗi kết nối server!"); }
+    toast.innerText = j.msg || (j.ok ? "Đã cập nhật chế độ!" : "Lỗi thao tác!");
+    toast.style.display = "block";
+    setTimeout(() => { 
+      toast.style.display = "none"; 
+      if(typeof loadAll === "function") loadAll();
+      else location.reload();
+    }, 1200);
+  }catch(e){
+    if(bd) bd.innerText = "❌ Lỗi kết nối!";
+  }
 }
 window.addEventListener("DOMContentLoaded", function(){
     updateModeUI();
