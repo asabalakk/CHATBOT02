@@ -553,6 +553,26 @@ function enhanceDashboard(){
     });
     let ctrlBar = document.getElementById("angel-pos-ctrl");
     if(posBox){
+        if(!window._angelPosStartMs){
+            const tm = posBox.innerText.match(/từ\s+(\d+\/\d+\s+)?(\d{1,2}):(\d{2})/);
+            if(tm){
+                const now = new Date();
+                const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(tm[2]), parseInt(tm[3]), 0);
+                if(dt.getTime() > now.getTime()) dt.setDate(dt.getDate() - 1);
+                window._angelPosStartMs = dt.getTime();
+            }
+        }
+        if(window._angelPosStartMs){
+            const sec = Math.max(0, Math.floor((Date.now() - window._angelPosStartMs) / 1000));
+            const hh = String(Math.floor(sec / 3600)).padStart(2, "0");
+            const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+            const ss = String(sec % 60).padStart(2, "0");
+            posBox.querySelectorAll("*").forEach(el => {
+                if(el.children.length === 0 && el.innerText.includes("giữ ")){
+                    el.innerText = el.innerText.replace(/giữ\s+\d+h\s+\d+m(?:\s+\d+s)?/, `giữ ${hh}h ${mm}m ${ss}s`);
+                }
+            });
+        }
       const matchPos = null;
       if(matchPos){
         const pair = matchPos[1];
