@@ -251,6 +251,18 @@ def set_che_do(mode):
         trang_thai_vi["so_du"] = round(bal, 4)
         luu_gh(trang_thai_vi)
         return {"ok": True, "msg": f"💰 Đã bật CHẠY TIỀN THẬT OKX! Số dư khả dụng: {bal:.4f} USDT"}
+    elif mode == "sell_now":
+        s = trang_thai_vi.get("dang_giu")
+        if s:
+            gia_mua = trang_thai_vi.get("gia_mua", 0)
+            sl = trang_thai_vi.get("so_luong", 0)
+            ght = lay_okx(s)[0]
+            lr = round((ght - gia_mua) * sl, 4) if gia_mua > 0 else 0
+            trang_thai_vi["so_du"] = round(trang_thai_vi.get("so_du", 0) + (ght * sl), 4)
+            trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "ts_vao": 0, "max_tl": 0.0})
+            luu_gh(trang_thai_vi)
+            return {"ok": True, "msg": f"⚡ Đã chốt tay {s} tại {ght} (Lời/Lỗ: {lr:+.4f}$)!"}
+        return {"ok": False, "msg": "Không có vị thế nào đang mở!"}
     elif mode == "stop_all":
         trang_thai_vi["auto_buy"] = False
         s = trang_thai_vi.get("dang_giu")
