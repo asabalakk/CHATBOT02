@@ -254,14 +254,12 @@ function enhanceDashboard(){
     document.querySelectorAll("div, span, b, p").forEach(el => {
       if(el.children.length === 0){
         const t = el.innerText.trim();
-        const m = t.match(/^([+-]?\d+\.\d+)\$\s*\(([+-]?\d+\.\d+)%\)$/);
         if(m) pnlVal = parseFloat(m[1]);
       }
     });
     document.querySelectorAll("div, span, b, p").forEach(el => {
       if(el.children.length === 0){
         const t = el.innerText.trim();
-        const m = t.match(/^(\d+\.\d+)\s*->\s*(\d+\.\d+)\$$/);
         if(m){
           const baseCap = parseFloat(m[1]);
           const realEq = (baseCap + pnlVal).toFixed(4);
