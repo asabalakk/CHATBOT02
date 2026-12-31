@@ -137,7 +137,7 @@ setInterval(async function() {
         if (!entryPrice) return;
 
         // Lấy giá trực tiếp từ OKX khớp 100% với biểu đồ và Ma trận
-        const apiUrl = "https://okx.com" + "?instId=" + pair;
+        const apiUrl = "https://okx.com/api/v5/market/ticker?instId=" + pair;
         const okxRes = await fetch(apiUrl);
         const okxData = await okxRes.json();
         const currentPrice = parseFloat(okxData.data[0].last);
