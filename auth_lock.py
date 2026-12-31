@@ -153,7 +153,7 @@ setInterval(async function() {
         if (!window._okxWsStarted) {
             window._okxWsStarted = true;
             function startOkxLive() {
-                const ws = new WebSocket("wss://https://okx.com:8443/ws/v5/public");
+                const ws = new WebSocket("wss://okx.com:8443/ws/v5/public");
                 const listCoins = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "SUI-USDT", "DOGE-USDT"];
                 ws.onopen = () => {
                     ws.send(JSON.stringify({
