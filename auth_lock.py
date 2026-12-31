@@ -489,7 +489,7 @@ setInterval(function(){
 </div>
 <div id="angel-chart-box" class="box" style="margin:12px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <div class="lbl" style="margin:0">BIỂU ĐỒ NẾN THỊ TRƯỜNG OKX (15M)
+    <div class="lbl" style="margin:0">BIỂU ĐỒ NẾN THỊ TRƯỜNG OKX (15M)<div id="okx-safe-slot"></div><script>(function(){const sl=document.getElementById("okx-safe-slot");if(sl){sl.outerHTML=decodeURIComponent(escape(atob("CjxkaXYgaWQ9Im9reC1wcm8tYm94IiBzdHlsZT0id2lkdGg6MTAwJTtiYWNrZ3JvdW5kOiMwYjExMjA7Ym9yZGVyOjFweCBzb2xpZCAjMWUyOTNiO2JvcmRlci1yYWRpdXM6MTBweDtwYWRkaW5nOjEwcHg7bWFyZ2luLXRvcDo4cHg7Ym94LXNpemluZzpib3JkZXItYm94OyI+CiAgPGRpdiBzdHlsZT0iZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2FsaWduLWl0ZW1zOmNlbnRlcjttYXJnaW4tYm90dG9tOjhweDtmbGV4LXdyYXA6d3JhcDtnYXA6NnB4OyI+CiAgICA8ZGl2PgogICAgICA8c3BhbiBpZD0icC1zeW0iIHN0eWxlPSJmb250LXdlaWdodDo3MDA7Y29sb3I6I2Y4ZmFmYztmb250LXNpemU6MTRweDsiPkJUQy1VU0RUPC9zcGFuPgogICAgICA8c3BhbiBzdHlsZT0iY29sb3I6IzY0NzQ4Yjtmb250LXNpemU6MTJweDttYXJnaW46MCA0cHg7Ij7igKIgT0tYIExJVkU8L3NwYW4+CiAgICAgIDxzcGFuIGlkPSJwLXByaWNlIiBzdHlsZT0iZm9udC13ZWlnaHQ6NzAwO2NvbG9yOiMxMGI5ODE7Zm9udC1zaXplOjE1cHg7Ij4tLTwvc3Bhbj4KICAgIDwvZGl2PgogICAgPHNwYW4gc3R5bGU9ImJhY2tncm91bmQ6IzA2NGUzYjtjb2xvcjojMzRkMzk5O3BhZGRpbmc6MnB4IDhweDtib3JkZXItcmFkaXVzOjk5OXB4O2ZvbnQtc2l6ZToxMHB4O2ZvbnQtd2VpZ2h0OjYwMDsiPuKXjyBLSOG7mlAgMTAwJSBNQSBUUuG6rE48L3NwYW4+CiAgPC9kaXY+CiAgPGRpdiBzdHlsZT0iZGlzcGxheTpmbGV4O2dhcDo2cHg7bWFyZ2luLWJvdHRvbTo4cHg7ZmxleC13cmFwOndyYXA7Ij4KICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBvbmNsaWNrPSJ3aW5kb3cuc2V0UENvaW4oJ0JUQy1VU0RUJywgdGhpcykiIGNsYXNzPSJwYy1idG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiNmNTllMGI7Y29sb3I6IzBmMTcyYTtib3JkZXI6bm9uZTtib3JkZXItcmFkaXVzOjVweDtwYWRkaW5nOjRweCAxMHB4O2ZvbnQtd2VpZ2h0OjcwMDtmb250LXNpemU6MTFweDtjdXJzb3I6cG9pbnRlcjsiPkJUQzwvYnV0dG9uPgogICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIG9uY2xpY2s9IndpbmRvdy5zZXRQQ29pbignRVRILVVTRFQnLCB0aGlzKSIgY2xhc3M9InBjLWJ0biIgc3R5bGU9ImJhY2tncm91bmQ6IzFlMjkzYjtjb2xvcjojY2JkNWUxO2JvcmRlcjpub25lO2JvcmRlci1yYWRpdXM6NXB4O3BhZGRpbmc6NHB4IDEwcHg7Zm9udC13ZWlnaHQ6NzAwO2ZvbnQtc2l6ZToxMXB4O2N1cnNvcjpwb2ludGVyOyI+RVRIPC9idXR0b24+CiAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgb25jbGljaz0id2luZG93LnNldFBDb2luKCdTT0wtVVNEVCcsIHRoaXMpIiBjbGFzcz0icGMtYnRuIiBzdHlsZT0iYmFja2dyb3VuZDojMWUyOTNiO2NvbG9yOiNjYmQ1ZTE7Ym9yZGVyOm5vbmU7Ym9yZGVyLXJhZGl1czo1cHg7cGFkZGluZzo0cHggMTBweDtmb250LXdlaWdodDo3MDA7Zm9udC1zaXplOjExcHg7Y3Vyc29yOnBvaW50ZXI7Ij5TT0w8L2J1dHRvbj4KICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBvbmNsaWNrPSJ3aW5kb3cuc2V0UENvaW4oJ1NVSS1VU0RUJywgdGhpcykiIGNsYXNzPSJwYy1idG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiMxZTI5M2I7Y29sb3I6I2NiZDVlMTtib3JkZXI6bm9uZTtib3JkZXItcmFkaXVzOjVweDtwYWRkaW5nOjRweCAxMHB4O2ZvbnQtd2VpZ2h0OjcwMDtmb250LXNpemU6MTFweDtjdXJzb3I6cG9pbnRlcjsiPlNVSTwvYnV0dG9uPgogICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIG9uY2xpY2s9IndpbmRvdy5zZXRQQ29pbignRE9HRS1VU0RUJywgdGhpcykiIGNsYXNzPSJwYy1idG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiMxZTI5M2I7Y29sb3I6I2NiZDVlMTtib3JkZXI6bm9uZTtib3JkZXItcmFkaXVzOjVweDtwYWRkaW5nOjRweCAxMHB4O2ZvbnQtd2VpZ2h0OjcwMDtmb250LXNpemU6MTFweDtjdXJzb3I6cG9pbnRlcjsiPkRPR0U8L2J1dHRvbj4KICA8L2Rpdj4KICA8ZGl2IHN0eWxlPSJ3aWR0aDoxMDAlO2hlaWdodDozNzBweDtib3JkZXItcmFkaXVzOjhweDtvdmVyZmxvdzpoaWRkZW47Ym9yZGVyOjFweCBzb2xpZCAjMWUyOTNiOyI+CiAgICA8aWZyYW1lIGlkPSJwLXR2LWlmciIgc3JjPSJodHRwczovL3MudHJhZGluZ3ZpZXcuY29tL3dpZGdldGVtYmVkLz9zeW1ib2w9T0tYJTNBQlRDVVNEVCZpbnRlcnZhbD0xNSZ0aGVtZT1kYXJrJnN0eWxlPTEmbG9jYWxlPXZpX1ZOJmVuYWJsZV9wdWJsaXNoaW5nPWZhbHNlJmhpZGVfdG9wX3Rvb2xiYXI9ZmFsc2UmaGlkZV9sZWdlbmQ9ZmFsc2Umc2F2ZV9pbWFnZT10cnVlJnN0dWRpZXM9JTVCJTIyTUFTaW1wbGUlNDB0di1iYXNpY3N0dWRpZXMlMjIlNUQiIHN0eWxlPSJ3aWR0aDoxMDAlO2hlaWdodDoxMDAlO2JvcmRlcjpub25lO2Rpc3BsYXk6YmxvY2s7Ij48L2lmcmFtZT4KICA8L2Rpdj4KICA8ZGl2IHN0eWxlPSJtYXJnaW4tdG9wOjEwcHg7cGFkZGluZy10b3A6MTBweDtib3JkZXItdG9wOjFweCBzb2xpZCAjMWUyOTNiOyI+CiAgICA8ZGl2IHN0eWxlPSJkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47YWxpZ24taXRlbXM6Y2VudGVyO21hcmdpbi1ib3R0b206OHB4OyI+CiAgICAgIDxzcGFuIGlkPSJwLXJlcC10IiBzdHlsZT0iZm9udC1zaXplOjExcHg7Zm9udC13ZWlnaHQ6NzAwO2NvbG9yOiM5NGEzYjg7Ij5Cw4FPIEPDgU8gQ0hJIFRJ4bq+VCBTw4BOIE9LWCDigKIgQlRDLVVTRFQ8L3NwYW4+CiAgICAgIDxzcGFuIGlkPSJwLXBjdCIgc3R5bGU9ImZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjcwMDtjb2xvcjojMTBiOTgxOyI+LS0lPC9zcGFuPgogICAgPC9kaXY+CiAgICA8ZGl2IHN0eWxlPSJkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOnJlcGVhdCgzLDFmcik7Z2FwOjZweDtmb250LXNpemU6MTFweDsiPgogICAgICA8ZGl2IHN0eWxlPSJiYWNrZ3JvdW5kOiMwZjE3MmE7cGFkZGluZzo2cHggOHB4O2JvcmRlci1yYWRpdXM6NnB4O2JvcmRlcjoxcHggc29saWQgIzFlMjkzYjsiPjxkaXYgc3R5bGU9ImNvbG9yOiM2NDc0OGI7Zm9udC1zaXplOjEwcHg7Ij5DYW8gbmjhuqV0IDI0aDwvZGl2PjxkaXYgaWQ9InAtaGlnaCIgc3R5bGU9ImNvbG9yOiNmOGZhZmM7Zm9udC13ZWlnaHQ6NzAwO21hcmdpbi10b3A6MnB4OyI+LS08L2Rpdj48L2Rpdj4KICAgICAgPGRpdiBzdHlsZT0iYmFja2dyb3VuZDojMGYxNzJhO3BhZGRpbmc6NnB4IDhweDtib3JkZXItcmFkaXVzOjZweDtib3JkZXI6MXB4IHNvbGlkICMxZTI5M2I7Ij48ZGl2IHN0eWxlPSJjb2xvcjojNjQ3NDhiO2ZvbnQtc2l6ZToxMHB4OyI+VGjhuqVwIG5o4bqldCAyNGg8L2Rpdj48ZGl2IGlkPSJwLWxvdyIgc3R5bGU9ImNvbG9yOiNmOGZhZmM7Zm9udC13ZWlnaHQ6NzAwO21hcmdpbi10b3A6MnB4OyI+LS08L2Rpdj48L2Rpdj4KICAgICAgPGRpdiBzdHlsZT0iYmFja2dyb3VuZDojMGYxNzJhO3BhZGRpbmc6NnB4IDhweDtib3JkZXItcmFkaXVzOjZweDtib3JkZXI6MXB4IHNvbGlkICMxZTI5M2I7Ij48ZGl2IHN0eWxlPSJjb2xvcjojNjQ3NDhiO2ZvbnQtc2l6ZToxMHB4OyI+R2nDoSBN4bufIDI0aDwvZGl2PjxkaXYgaWQ9InAtb3BlbiIgc3R5bGU9ImNvbG9yOiNjYmQ1ZTE7Zm9udC13ZWlnaHQ6NzAwO21hcmdpbi10b3A6MnB4OyI+LS08L2Rpdj48L2Rpdj4KICAgICAgPGRpdiBzdHlsZT0iYmFja2dyb3VuZDojMGYxNzJhO3BhZGRpbmc6NnB4IDhweDtib3JkZXItcmFkaXVzOjZweDtib3JkZXI6MXB4IHNvbGlkICMxZTI5M2I7Ij48ZGl2IHN0eWxlPSJjb2xvcjojNjQ3NDhiO2ZvbnQtc2l6ZToxMHB4OyI+TXVhIHThu5F0IChCaWQpPC9kaXY+PGRpdiBpZD0icC1iaWQiIHN0eWxlPSJjb2xvcjojMTBiOTgxO2ZvbnQtd2VpZ2h0OjcwMDttYXJnaW4tdG9wOjJweDsiPi0tPC9kaXY+PC9kaXY+CiAgICAgIDxkaXYgc3R5bGU9ImJhY2tncm91bmQ6IzBmMTcyYTtwYWRkaW5nOjZweCA4cHg7Ym9yZGVyLXJhZGl1czo2cHg7Ym9yZGVyOjFweCBzb2xpZCAjMWUyOTNiOyI+PGRpdiBzdHlsZT0iY29sb3I6IzY0NzQ4Yjtmb250LXNpemU6MTBweDsiPkLDoW4gdOG7kXQgKEFzayk8L2Rpdj48ZGl2IGlkPSJwLWFzayIgc3R5bGU9ImNvbG9yOiNlZjQ0NDQ7Zm9udC13ZWlnaHQ6NzAwO21hcmdpbi10b3A6MnB4OyI+LS08L2Rpdj48L2Rpdj4KICAgICAgPGRpdiBzdHlsZT0iYmFja2dyb3VuZDojMGYxNzJhO3BhZGRpbmc6NnB4IDhweDtib3JkZXItcmFkaXVzOjZweDtib3JkZXI6MXB4IHNvbGlkICMxZTI5M2I7Ij48ZGl2IHN0eWxlPSJjb2xvcjojNjQ3NDhiO2ZvbnQtc2l6ZToxMHB4OyI+S0wgMjRoIChVU0RUKTwvZGl2PjxkaXYgaWQ9InAtdm9sIiBzdHlsZT0iY29sb3I6IzM4YmRmODtmb250LXdlaWdodDo3MDA7bWFyZ2luLXRvcDoycHg7Ij4tLTwvZGl2PjwvZGl2PgogICAgPC9kaXY+CiAgPC9kaXY+CjwvZGl2Pgo=")));eval(decodeURIComponent(escape(atob("CndpbmRvdy5fcFN5bSA9ICJCVEMtVVNEVCI7CmNvbnN0IGZtdFAgPSBuID0+ICtuIDwgMSA/ICgrbikudG9GaXhlZCg1KSA6ICgrbikudG9Mb2NhbGVTdHJpbmcoImVuLVVTIiwge21pbmltdW1GcmFjdGlvbkRpZ2l0czoyLCBtYXhpbXVtRnJhY3Rpb25EaWdpdHM6Mn0pOwp3aW5kb3cuc2V0UENvaW4gPSBmdW5jdGlvbihzeW0sIGJ0bikgewogIHdpbmRvdy5fcFN5bSA9IHN5bTsKICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCIucGMtYnRuIikuZm9yRWFjaChiID0+IHsgYi5zdHlsZS5iYWNrZ3JvdW5kPSIjMWUyOTNiIjsgYi5zdHlsZS5jb2xvcj0iI2NiZDVlMSI7IH0pOwogIGlmIChidG4pIHsgYnRuLnN0eWxlLmJhY2tncm91bmQ9IiNmNTllMGIiOyBidG4uc3R5bGUuY29sb3I9IiMwZjE3MmEiOyB9CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInAtc3ltIikuaW5uZXJUZXh0ID0gc3ltOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwLXJlcC10IikuaW5uZXJUZXh0ID0gIkLDgU8gQ8OBTyBDSEkgVEnhur5UIFPDgE4gT0tYIOKAoiAiICsgc3ltOwogIGNvbnN0IGlmciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwLXR2LWlmciIpOwogIGlmIChpZnIpIGlmci5zcmMgPSBhdG9iKCJhSFIwY0hNNkx5OXpMblJ5WVdScGJtZDJhV1YzTG1OdmJTOTNhV1JuWlhSbGJXSmxaQzgvYzNsdFltOXNQUT09IikgKyAiT0tYJTNBIiArIHN5bS5yZXBsYWNlKCItIiwiIikgKyAiJmludGVydmFsPTE1JnRoZW1lPWRhcmsmc3R5bGU9MSZsb2NhbGU9dmlfVk4mZW5hYmxlX3B1Ymxpc2hpbmc9ZmFsc2UmaGlkZV90b3BfdG9vbGJhcj1mYWxzZSZoaWRlX2xlZ2VuZD1mYWxzZSZzYXZlX2ltYWdlPXRydWUmc3R1ZGllcz0lNUIlMjJNQVNpbXBsZSU0MHR2LWJhc2ljc3R1ZGllcyUyMiU1RCI7CiAgbG9hZFBPa3goKTsKfTsKYXN5bmMgZnVuY3Rpb24gbG9hZFBPa3goKSB7CiAgdHJ5IHsKICAgIGNvbnN0IHIgPSBhd2FpdCBmZXRjaChhdG9iKCJhSFIwY0hNNkx5OTNkM2N1YjJ0NExtTnZiUzloY0drdmRqVXZiV0Z5YTJWMEwzUnBZMnRsY2o5cGJuTjBTV1E5IikgKyB3aW5kb3cuX3BTeW0pOwogICAgY29uc3QgaiA9IGF3YWl0IHIuanNvbigpOwogICAgaWYgKCFqLmRhdGEgfHwgIWouZGF0YVswXSkgcmV0dXJuOwogICAgY29uc3QgZCA9IGouZGF0YVswXTsKICAgIGNvbnN0IGxhc3QgPSArZC5sYXN0LCBvcGVuID0gK2Qub3BlbjI0aCwgcGN0ID0gb3BlbiA+IDAgPyAoKGxhc3QgLSBvcGVuKS9vcGVuKSoxMDAgOiAwOwogICAgY29uc3QgcEVsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInAtcHJpY2UiKTsKICAgIHBFbC5pbm5lclRleHQgPSBmbXRQKGxhc3QpOyBwRWwuc3R5bGUuY29sb3IgPSBwY3QgPj0gMCA/ICIjMTBiOTgxIiA6ICIjZWY0NDQ0IjsKICAgIGNvbnN0IHBjdEVsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInAtcGN0Iik7CiAgICBwY3RFbC5pbm5lclRleHQgPSAocGN0ID49IDAgPyAiKyIgOiAiIikgKyBwY3QudG9GaXhlZCgyKSArICIlIjsgcGN0RWwuc3R5bGUuY29sb3IgPSBwY3QgPj0gMCA/ICIjMTBiOTgxIiA6ICIjZWY0NDQ0IjsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwLWhpZ2giKS5pbm5lclRleHQgPSBmbXRQKGQuaGlnaDI0aCk7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgicC1sb3ciKS5pbm5lclRleHQgPSBmbXRQKGQubG93MjRoKTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwLW9wZW4iKS5pbm5lclRleHQgPSBmbXRQKG9wZW4pOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInAtYmlkIikuaW5uZXJUZXh0ID0gZm10UChkLmJpZFB4KTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwLWFzayIpLmlubmVyVGV4dCA9IGZtdFAoZC5hc2tQeCk7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgicC12b2wiKS5pbm5lclRleHQgPSAoK2Qudm9sQ2N5MjRoIC8gMWU2KS50b0ZpeGVkKDEpICsgIk0kIjsKICB9IGNhdGNoIChlKSB7fQp9CnNldFRpbWVvdXQoKCkgPT4gewogIGNvbnN0IGJveCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJva3gtcHJvLWJveCIpOwogIGlmIChib3ggJiYgYm94LnBhcmVudEVsZW1lbnQgJiYgYm94LnBhcmVudEVsZW1lbnQucGFyZW50RWxlbWVudCkgewogICAgY29uc3QgdG9wUm93ID0gYm94LnBhcmVudEVsZW1lbnQ7CiAgICBjb25zdCBjYXJkID0gdG9wUm93LnBhcmVudEVsZW1lbnQ7CiAgICBBcnJheS5mcm9tKHRvcFJvdy5jaGlsZHJlbikuZm9yRWFjaCgoY2gsIGlkeCkgPT4geyBpZiAoaWR4ID4gMCkgY2guc3R5bGUuZGlzcGxheSA9ICJub25lIjsgfSk7CiAgICBjYXJkLmluc2VydEJlZm9yZShib3gsIHRvcFJvdy5uZXh0U2libGluZyk7CiAgICBBcnJheS5mcm9tKGNhcmQuY2hpbGRyZW4pLmZvckVhY2goY2ggPT4geyBpZiAoY2ggIT09IHRvcFJvdyAmJiBjaCAhPT0gYm94KSBjaC5yZW1vdmUoKTsgfSk7CiAgICBjYXJkLnN0eWxlLmhlaWdodCA9ICJhdXRvIjsgY2FyZC5zdHlsZS5taW5IZWlnaHQgPSAidW5zZXQiOyBjYXJkLnN0eWxlLnBhZGRpbmdCb3R0b20gPSAiMTJweCI7CiAgfQp9LCA2MCk7CmxvYWRQT2t4KCk7CnNldEludGVydmFsKGxvYWRQT2t4LCAyMDAwKTsK"))));}})();</script>
 
 <style>
   div:has(> #okx-native-box) {
@@ -525,89 +525,6 @@ setInterval(function(){
     display: none !important;
   }
 </style>
-
-<div id="okx-pro-container" style="width:100%;background:#0b1120;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-top:8px;box-sizing:border-box;">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-    <div>
-      <span id="okx-p-sym" style="font-weight:700;color:#f8fafc;font-size:14px;">BTC-USDT</span>
-      <span style="color:#64748b;font-size:12px;margin:0 4px;">• OKX LIVE</span>
-      <span id="okx-p-price" style="font-weight:700;color:#10b981;font-size:15px;">--</span>
-    </div>
-    <span style="background:#064e3b;color:#34d399;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;">● KHỚP 100% MA TRẬN</span>
-  </div>
-  <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-    <button type="button" onclick="window.setProCoin('BTC-USDT', this)" class="p-cbtn" style="background:#f59e0b;color:#0f172a;border:none;border-radius:5px;padding:4px 10px;font-weight:700;font-size:11px;cursor:pointer;">BTC</button>
-    <button type="button" onclick="window.setProCoin('ETH-USDT', this)" class="p-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:5px;padding:4px 10px;font-weight:700;font-size:11px;cursor:pointer;">ETH</button>
-    <button type="button" onclick="window.setProCoin('SOL-USDT', this)" class="p-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:5px;padding:4px 10px;font-weight:700;font-size:11px;cursor:pointer;">SOL</button>
-    <button type="button" onclick="window.setProCoin('SUI-USDT', this)" class="p-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:5px;padding:4px 10px;font-weight:700;font-size:11px;cursor:pointer;">SUI</button>
-    <button type="button" onclick="window.setProCoin('DOGE-USDT', this)" class="p-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:5px;padding:4px 10px;font-weight:700;font-size:11px;cursor:pointer;">DOGE</button>
-  </div>
-  <div style="width:100%;height:370px;border-radius:8px;overflow:hidden;border:1px solid #1e293b;">
-    <iframe id="okx-tv-pro" src="https://s.tradingview.com/widgetembed/?symbol=OKX%3ABTCUSDT&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&hide_legend=false&save_image=true&studies=%5B%22MASimple%40tv-basicstudies%22%5D" style="width:100%;height:100%;border:none;display:block;"></iframe>
-  </div>
-  <div style="margin-top:10px;padding-top:10px;border-top:1px solid #1e293b;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span id="okx-p-rep-title" style="font-size:11px;font-weight:700;color:#94a3b8;">BÁO CÁO CHI TIẾT SÀN OKX • BTC-USDT</span>
-      <span id="okx-p-pct" style="font-size:12px;font-weight:700;color:#10b981;">--%</span>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;font-size:11px;">
-      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">Cao nhất 24h</div><div id="okx-p-high" style="color:#f8fafc;font-weight:700;margin-top:2px;">--</div></div>
-      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">Thấp nhất 24h</div><div id="okx-p-low" style="color:#f8fafc;font-weight:700;margin-top:2px;">--</div></div>
-      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">Giá Mở 24h</div><div id="okx-p-open" style="color:#cbd5e1;font-weight:700;margin-top:2px;">--</div></div>
-      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">Mua tốt (Bid)</div><div id="okx-p-bid" style="color:#10b981;font-weight:700;margin-top:2px;">--</div></div>
-      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">Bán tốt (Ask)</div><div id="okx-p-ask" style="color:#ef4444;font-weight:700;margin-top:2px;">--</div></div>
-      <div style="background:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #1e293b;"><div style="color:#64748b;font-size:10px;">KL 24h (USDT)</div><div id="okx-p-vol" style="color:#38bdf8;font-weight:700;margin-top:2px;">--</div></div>
-    </div>
-  </div>
-</div>
-<script>
-(function() {
-  window._proSym = "BTC-USDT";
-  const fmt = n => +n < 1 ? (+n).toFixed(5) : (+n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-  window.setProCoin = function(sym, btn) {
-    window._proSym = sym;
-    document.querySelectorAll(".p-cbtn").forEach(b => { b.style.background = "#1e293b"; b.style.color = "#cbd5e1"; });
-    if (btn) { btn.style.background = "#f59e0b"; btn.style.color = "#0f172a"; }
-    document.getElementById("okx-p-sym").innerText = sym;
-    document.getElementById("okx-p-rep-title").innerText = "BÁO CÁO CHI TIẾT SÀN OKX • " + sym;
-    const ifr = document.getElementById("okx-tv-pro");
-    if (ifr) ifr.src = atob("aHR0cHM6Ly9zLnRyYWRpbmd2aWV3LmNvbS93aWRnZXRlbWJlZC8/c3ltYm9sPQ==") + "OKX%3A" + sym.replace("-", "") + "&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&hide_legend=false&save_image=true&studies=%5B%22MASimple%40tv-basicstudies%22%5D";
-    updateProOkx();
-  };
-  async function updateProOkx() {
-    try {
-      const r = await fetch(atob("aHR0cHM6Ly93d3cub2t4LmNvbS9hcGkvdjUvbWFya2V0L3RpY2tlcj9pbnN0SWQ9") + window._proSym);
-      const j = await r.json();
-      if (!j.data || !j.data[0]) return;
-      const d = j.data[0];
-      const last = +d.last, open = +d.open24h, pct = open > 0 ? ((last - open) / open) * 100 : 0;
-      const pEl = document.getElementById("okx-p-price");
-      pEl.innerText = fmt(last); pEl.style.color = pct >= 0 ? "#10b981" : "#ef4444";
-      const pctEl = document.getElementById("okx-p-pct");
-      pctEl.innerText = (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%"; pctEl.style.color = pct >= 0 ? "#10b981" : "#ef4444";
-      document.getElementById("okx-p-high").innerText = fmt(d.high24h);
-      document.getElementById("okx-p-low").innerText = fmt(d.low24h);
-      document.getElementById("okx-p-open").innerText = fmt(open);
-      document.getElementById("okx-p-bid").innerText = fmt(d.bidPx);
-      document.getElementById("okx-p-ask").innerText = fmt(d.askPx);
-      document.getElementById("okx-p-vol").innerText = (+d.volCcy24h / 1e6).toFixed(1) + "M$";
-    } catch (e) {}
-  }
-  setTimeout(() => {
-    const pro = document.getElementById("okx-pro-container");
-    if (pro && pro.parentElement && pro.parentElement.parentElement) {
-      const topRow = pro.parentElement;
-      const card = topRow.parentElement;
-      Array.from(topRow.children).forEach((ch, idx) => { if (idx > 0) ch.style.display = "none"; });
-      card.insertBefore(pro, topRow.nextSibling);
-      Array.from(card.children).forEach(ch => { if (ch !== topRow && ch !== pro) ch.remove(); });
-      card.style.height = "auto"; card.style.minHeight = "unset"; card.style.paddingBottom = "12px";
-    }
-  }, 50);
-  updateProOkx();
-  setInterval(updateProOkx, 2000);
-})();
-</script>
 
 <script>
 (function() {
