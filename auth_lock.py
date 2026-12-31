@@ -36,6 +36,7 @@ _LOGIN_HTML = """<!doctype html><html><head><meta name="viewport" content="width
     st.style.color=j.ok?"#10b981":"#ef4444";
     st.innerText=j.msg;
   }
+setTimeout(function(){ if(typeof updateModeUI==='function') updateModeUI(); }, 300);
 </script></body></html>"""
 
 _CHART_INJECT = """
@@ -218,7 +219,7 @@ function renderBars(){
 }
 async function updateModeUI(){
   try{
-    const r = await fetch("/api/status_mode");
+    const r = await fetch("/api/status_mode", {credentials: "same-origin"});
     const j = await r.json();
     const bd = document.getElementById("mode-badge");
     if(!j.auto_buy){
@@ -237,7 +238,7 @@ async function setBotMode(m){
   if(m==="stop_all" && !confirm("Xác nhận BÁN HẾT coin đang giữ và DỪNG bot?")) return;
   if(m==="real" && !confirm("Chuyển sang giao dịch TIỀN THẬT trên sàn OKX?")) return;
   try{
-    const r = await fetch("/api/mode", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})});
+    const r = await fetch("/api/mode", {credentials: "same-origin",method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})});
     const j = await r.json();
     alert(j.msg);
     const bd = document.getElementById("mode-badge");
