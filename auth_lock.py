@@ -109,7 +109,7 @@ setInterval(async function() {
         if (!entryPrice) return;
 
         // Lấy giá trực tiếp từ API OKX mỗi 2 giây
-        const okxRes = await fetch("https://okx.com" + pair);
+        const okxRes = await fetch("https://okx.com/api/v5/market/ticker?instId=" + pair);
         const okxData = await okxRes.json();
         const currentPrice = parseFloat(okxData.data[0].last);
         if (!currentPrice) return;
