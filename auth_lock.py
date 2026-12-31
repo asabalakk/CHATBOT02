@@ -28,123 +28,6 @@ _LOGIN_HTML = """<!doctype html><html><head><meta name="viewport" content="width
   </form>
 </div>
 <script>
-
-window.simWalletAction = async function(act){
-  let inp = document.querySelector('input[placeholder*="USDT"]');
-  let val = inp ? parseFloat(inp.value) : 0;
-  if(!val || val <= 0){
-    val = parseFloat(prompt(act === "nap" ? "Nhập số USDT ảo muốn NẠP THÊM:" : "Nhập số USDT ảo muốn RÚT BỚT:", "10"));
-  }
-  if(!val || isNaN(val) || val <= 0) return;
-
-  let toast = document.getElementById("angel-toast");
-  if(!toast){
-    toast = document.createElement("div");
-    toast.id = "angel-toast";
-    toast.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#38bdf8;border:2px solid #38bdf8;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;z-index:999999;box-shadow:0 8px 25px rgba(0,0,0,0.8);max-width:90%;text-align:center;";
-    document.body.appendChild(toast);
-  }
-  toast.innerText = "⏳ Đang cập nhật ví mô phỏng...";
-  toast.style.display = "block";
-
-  try{
-    const r = await fetch("/api/sim_wallet", {
-      credentials: "same-origin",
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({action: act, amount: val})
-    });
-    const j = await r.json();
-    toast.innerText = j.msg || "Đã cập nhật ví ảo!";
-    if(inp) inp.value = "";
-    setTimeout(() => { toast.style.display = "none"; location.reload(); }, 1200);
-  }catch(e){
-    toast.innerText = "❌ Lỗi kết nối!";
-  }
-};
-
-setInterval(function(){
-  try{
-    // Gan su kien cho nut "+ Nạp vốn" va chen them nut "- Rút vốn" ben canh
-    document.querySelectorAll("button").forEach(btn => {
-      if(btn.innerText && btn.innerText.includes("Nạp vốn") && !btn.dataset.hooked){
-        btn.dataset.hooked = "1";
-        btn.onclick = function(e){ e.preventDefault(); window.simWalletAction("nap"); };
-        const rutBtn = document.createElement("button");
-        rutBtn.innerText = "- Rút vốn";
-        rutBtn.style.cssText = "background:#f59e0b;color:#0f172a;border:none;padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;margin-left:4px;";
-        rutBtn.onclick = function(e){ e.preventDefault(); window.simWalletAction("rut"); };
-        btn.parentNode.insertBefore(rutBtn, btn.nextSibling);
-      }
-    });
-
-    // Doi nhan VỐN GỐC / HIỆN TẠI thanh VỐN ẢO MÔ PHỎNG cho de phan biet
-    document.querySelectorAll("div, span, p").forEach(el => {
-      if(el.children.length === 0 && el.innerText.trim().toUpperCase() === "VỐN GỐC / HIỆN TẠI"){
-        el.innerHTML = '🧪 VỐN ẢO MÔ PHỎNG (GỐC &rarr; HIỆN TẠI)';
-        el.style.color = "#38bdf8";
-      }
-    });
-  }catch(e){}
-}, 1500);
-
-
-
-setInterval(function(){
-  try{
-    let activePair = "", entryPrice = 0;
-    document.querySelectorAll("div, p, b, span").forEach(el => {
-      const t = (el.innerText || "").trim();
-      if(!activePair && t.includes("-USDT @")){
-        const idx = t.indexOf("-USDT @");
-        const sub = t.substring(0, idx + 5).split(/\s+/).pop();
-        const after = t.substring(idx + 7).trim().split(/\s+/)[0].replace(/,/g, "");
-        if(sub && parseFloat(after) > 0){
-          activePair = sub;
-          entryPrice = parseFloat(after);
-        }
-      }
-    });
-    if(!activePair || !entryPrice) return;
-
-    let livePrice = 0;
-    document.querySelectorAll("tr").forEach(tr => {
-      const tds = tr.querySelectorAll("td");
-      if(tds.length >= 2 && tds[0].innerText.trim() === activePair){
-        livePrice = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
-      }
-    });
-    if(!livePrice || isNaN(livePrice)) return;
-
-    let capBox = null, pnlBox = null, baseCap = 4.0;
-    document.querySelectorAll("div, span, p").forEach(el => {
-      const t = (el.innerText || "").trim().toUpperCase();
-      if(t === "VỐN GỐC / HIỆN TẠI" && el.nextElementSibling){
-        capBox = el.nextElementSibling;
-        const firstNum = parseFloat(capBox.innerText.split("->")[0].trim());
-        if(!isNaN(firstNum) && firstNum > 0) baseCap = firstNum;
-      }
-      if(t === "TỔNG LỜI / LỖ RÒNG" && el.nextElementSibling){
-        pnlBox = el.nextElementSibling;
-      }
-    });
-
-    const rawPct = ((livePrice - entryPrice) / entryPrice) - 0.002;
-    const pnlUsd = baseCap * rawPct;
-    const pct = rawPct * 100;
-    const sign = pnlUsd >= 0 ? "+" : "";
-    const color = pnlUsd >= 0 ? "#10b981" : "#ef4444";
-
-    if(pnlBox){
-      pnlBox.innerHTML = `<span style="color:${color};font-weight:800;">${sign}${pnlUsd.toFixed(4)}$ (${sign}${pct.toFixed(2)}%)</span>`;
-    }
-    if(capBox){
-      capBox.innerHTML = `${baseCap.toFixed(2)} &rarr; <span style="color:${color};font-weight:800;">${(baseCap + pnlUsd).toFixed(4)}$</span>`;
-    }
-  }catch(e){}
-}, 1500);
-
-
 window.setBotMode = async function(m){
   const bd = document.getElementById("mode-badge");
   if(bd) bd.innerText = "⏳ Đang chuyển chế độ...";
@@ -210,8 +93,9 @@ document.addEventListener("click", function(e){
     e.preventDefault(); e.stopPropagation();
     window.angelToast("⏳ Đang xử lý...", false);
     fetch("/api/mode", {credentials:"same-origin", method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})})
-      .then(r => r.json()).then(j => { window.angelToast(j.msg || "✅ Xong!", !j.ok); setTimeout(() => location.reload(), 1000); })
-      .catch(err => window.angelToast("❌ Lỗi: " + err.message, true));
+      .then(function(r){ return r.json(); })
+      .then(function(j){ window.angelToast(j.msg || "✅ Xong!", !j.ok); setTimeout(function(){ location.reload(); }, 1000); })
+      .catch(function(err){ window.angelToast("❌ Lỗi: " + err.message, true); });
   } else if(lb.includes("Nạp vốn") || lb.includes("Rút vốn")){
     var act = lb.includes("Nạp vốn") ? "nap" : "rut";
     var inp = document.querySelector("input");
@@ -221,10 +105,30 @@ document.addEventListener("click", function(e){
     e.preventDefault(); e.stopPropagation();
     window.angelToast("⏳ Đang cập nhật ví ảo...", false);
     fetch("/api/sim_wallet", {credentials:"same-origin", method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:act, amount:val})})
-      .then(r => r.json()).then(j => { window.angelToast(j.msg || "✅ Xong!", !j.ok); setTimeout(() => location.reload(), 1000); })
-      .catch(err => window.angelToast("❌ Lỗi: " + err.message, true));
+      .then(function(r){ return r.json(); })
+      .then(function(j){ window.angelToast(j.msg || "✅ Xong!", !j.ok); setTimeout(function(){ location.reload(); }, 1000); })
+      .catch(function(err){ window.angelToast("❌ Lỗi: " + err.message, true); });
   }
 }, true);
+setInterval(function(){
+  try{
+    document.querySelectorAll("button").forEach(function(btn){
+      if(btn.innerText && btn.innerText.includes("Nạp vốn") && !btn.dataset.hooked){
+        btn.dataset.hooked = "1";
+        var rutBtn = document.createElement("button");
+        rutBtn.innerText = "- Rút vốn";
+        rutBtn.style.cssText = "background:#f59e0b;color:#0f172a;border:none;padding:6px 10px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;margin-left:4px;";
+        btn.parentNode.insertBefore(rutBtn, btn.nextSibling);
+      }
+    });
+    document.querySelectorAll("div, span, p").forEach(function(el){
+      if(el.children.length === 0 && el.innerText.trim().toUpperCase() === "VỐN GỐC / HIỆN TẠI"){
+        el.innerHTML = "🧪 VỐN ẢO MÔ PHỎNG (GỐC &rarr; HIỆN TẠI)";
+        el.style.color = "#38bdf8";
+      }
+    });
+  }catch(e){}
+}, 1500);
 </script>
 
 <div id="angel-mode-bar" class="box" style="margin:10px 0;padding:10px">
@@ -587,16 +491,7 @@ def init_lock(app, get_bot):
                 resp.set_data(html)
         return resp
 
-    
-@app.route("/api/sim_wallet", methods=["POST"])
-def _api_sim_wallet():
-    import phong_crypto
-    data = request.get_json(silent=True) or {}
-    act = data.get("action", "")
-    amt = data.get("amount", 0)
-    return jsonify(phong_crypto.dieu_chinh_von_ao(act, amt))
-
-@app.route("/api/mode", methods=["POST"])
+    @app.route("/api/mode", methods=["POST"])
     def _api_mode():
         import phong_crypto
         data = request.get_json(silent=True) or {}
