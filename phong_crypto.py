@@ -86,8 +86,32 @@ def kiem_tra_15m_an_toan(sym):
     return ok
 
 
+
+from datetime import datetime, timezone, timedelta
+
+# GOI 1: KHUNG GIO BAO GIAO PHIEN MY (20:30 - 22:30 Gio VN -> De quet SL)
+def dang_gio_bao_vn():
+    vn_now = datetime.now(timezone(timedelta(hours=7)))
+    phut_trong_ngay = vn_now.hour * 60 + vn_now.minute
+    return (20 * 60 + 30) <= phut_trong_ngay <= (22 * 60 + 30)
+
+# GOI 2: TU DIEN TINH CACH RIENG TUNG DONG COIN
+DAC_TINH_COIN = {
+    "BTC-USDT":  {"vec_min": 0.78, "tp": 0.022, "sl": 0.011, "rsi_max": 60},
+    "ETH-USDT":  {"vec_min": 0.79, "tp": 0.025, "sl": 0.012, "rsi_max": 61},
+    "SOL-USDT":  {"vec_min": 0.82, "tp": 0.036, "sl": 0.017, "rsi_max": 63},
+    "SUI-USDT":  {"vec_min": 0.84, "tp": 0.042, "sl": 0.019, "rsi_max": 64},
+    "DOGE-USDT": {"vec_min": 0.84, "tp": 0.040, "sl": 0.018, "rsi_max": 64},
+}
+
+def lay_nguong_coin(sym):
+    cfg = DAC_TINH_COIN.get(sym, {"vec_min": 0.80, "tp": 0.030, "sl": 0.015, "rsi_max": 62})
+    # Cong them phat chuoi thua tu bo nho tu hoc Telegram
+    phat_thua = 0.03 * min(2, BO_NHO_HOC.get("chuoi_thua", 0))
+    return round(cfg["vec_min"] + phat_thua, 2), cfg["tp"], cfg["sl"], cfg["rsi_max"]
+
 TG_MEM_CHAT_ID = "-5575914272"
-BO_NHO_HOC = {"chuoi_thua": 0, "tong_thang": 0, "tong_thua": 0, "nguong_vec": 0.80, "msg_id": None}
+BO_NHO_HOC = {"chuoi_thua": 0, "tong_thang": 0, "tong_thua": 0, "nguong_vec": 0.80, "nhat_ky": ["SEED:BTC@RSI48:W", "SEED:ETH@RSI51:W"], "msg_id": None}
 
 def tai_bo_nho_tg():
     tk = os.environ.get("CRYPTO_BOT_TOKEN", "").strip()
@@ -105,7 +129,10 @@ def tai_bo_nho_tg():
     except Exception:
         pass
 
-def cap_nhat_bo_nho_tg(la_lenh_thang):
+def cap_nhat_bo_nho_tg(la_lenh_thang, cap_coin="COIN"):
+    nk = BO_NHO_HOC.get("nhat_ky", [])
+    nk.append(f"{cap_coin}:{'W' if la_lenh_thang else 'L'}")
+    BO_NHO_HOC["nhat_ky"] = nk[-6:]
     if la_lenh_thang:
         BO_NHO_HOC["tong_thang"] = BO_NHO_HOC.get("tong_thang", 0) + 1
         BO_NHO_HOC["chuoi_thua"] = 0
@@ -125,7 +152,7 @@ def cap_nhat_bo_nho_tg(la_lenh_thang):
         "chuoi_thua": BO_NHO_HOC["chuoi_thua"],
         "tong_thang": BO_NHO_HOC["tong_thang"],
         "tong_thua": BO_NHO_HOC["tong_thua"],
-        "nguong_vec": BO_NHO_HOC["nguong_vec"]
+        "nguong_vec": BO_NHO_HOC["nguong_vec"], "nhat_ky": BO_NHO_HOC.get("nhat_ky", [])[-6:]
     })
     noi_dung = f"🧠 BỘ NHỚ TỰ HỌC ANGEL BOT\n• Thắng/Thua: {BO_NHO_HOC['tong_thang']}W - {BO_NHO_HOC['tong_thua']}L\n• Chuỗi thua hiện tại: {BO_NHO_HOC['chuoi_thua']}\n• Ngưỡng Vec thích nghi: {BO_NHO_HOC['nguong_vec']:.2f}\n#ANGEL_MEM:{payload_str}"
     try:
@@ -324,7 +351,7 @@ def set_che_do(mode):
             ght = lay_okx(s)[0]
             lr = round((ght - gia_mua) * sl, 4) if gia_mua > 0 else 0
             trang_thai_vi["so_du"] = round(trang_thai_vi.get("so_du", 0) + (ght * sl), 4)
-            cap_nhat_bo_nho_tg(lr > 0)
+            cap_nhat_bo_nho_tg(lr > 0, s)
             trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "ts_vao": 0, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
             return {"ok": True, "msg": f"⚡ Đã chốt tay {s} tại {ght} (Lời/Lỗ: {lr:+.4f}$)!"}
@@ -461,7 +488,7 @@ def chay_chu_ky_giao_dich():
         btc_info = next(((v, r) for sym_i, _, v, r, _ in mt if sym_i == "BTC-USDT"), (0.55, 50.0))
         btc_khoe = not (btc_info[0] <= 0.35 and btc_info[1] < 32.0)
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
-        if trang_thai_vi.get("auto_buy", True) and btc_khoe and het_nguoi and tv >= BO_NHO_HOC.get("nguong_vec", 0.80) and tr <= 62 and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
+        if trang_thai_vi.get("auto_buy", True) and (not dang_gio_bao_vn()) and btc_khoe and het_nguoi and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
             vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
             if trang_thai_vi.get("real_mode") and okx_real.has_keys():
                 res_ord = okx_real.place_market_order(ts, "buy", round(trang_thai_vi["so_du"], 2))
