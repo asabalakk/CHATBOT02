@@ -97,7 +97,35 @@ setInterval(function(){
 
 </script>
 
+
 <script>
+let holdSecondsOffset = 0;
+let lastHoldStr = "";
+
+setInterval(function() {
+    // Đếm giây liên tục cho thời gian giữ lệnh ở VỊ THẾ GIAO DỊCH HIỆN TẠI
+    document.querySelectorAll("div, span, p, h1, h2, h3, strong, b").forEach(function(el) {
+        if (el.children.length === 0 && el.innerText.includes("| giữ ")) {
+            const m = el.innerText.match(/\(từ\s+([^|]+)\|\s*giữ\s+(\d+)h\s+(\d+)m(?:\s+(\d+)s)?\)/);
+            if (m) {
+                const startStr = m[1].trim();
+                const baseKey = startStr + "_" + m[2] + "_" + m[3];
+                if (baseKey !== lastHoldStr) {
+                    lastHoldStr = baseKey;
+                    holdSecondsOffset = m[4] ? parseInt(m[4]) : 0;
+                } else {
+                    holdSecondsOffset++;
+                }
+                let totalSec = parseInt(m[2]) * 3600 + parseInt(m[3]) * 60 + holdSecondsOffset;
+                const hh = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+                const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+                const ss = String(totalSec % 60).padStart(2, "0");
+                el.innerText = el.innerText.replace(/\(từ\s+[^)]+\)/, `(từ ${startStr} | giữ ${hh}h ${mm}m ${ss}s)`);
+            }
+        }
+    });
+}, 1000);
+
 setInterval(async function() {
     try {
         const bodyText = document.body.innerText;
@@ -108,13 +136,14 @@ setInterval(async function() {
         const entryPrice = parseFloat(posMatch[2]);
         if (!entryPrice) return;
 
-        // Lấy giá trực tiếp từ API OKX mỗi 2 giây
-        const okxRes = await fetch("https://okx.com/api/v5/market/ticker?instId=" + pair);
+        // Lấy giá trực tiếp từ OKX khớp 100% với biểu đồ và Ma trận
+        const apiUrl = "https://okx.com" + "?instId=" + pair;
+        const okxRes = await fetch(apiUrl);
         const okxData = await okxRes.json();
         const currentPrice = parseFloat(okxData.data[0].last);
         if (!currentPrice) return;
 
-        // Cập nhật giá ngay trên bảng Ma trận OKX
+        // Đồng bộ giá mới nhất lên bảng MA TRẬN OKX
         document.querySelectorAll("table tr").forEach(function(row) {
             const cells = row.querySelectorAll("td");
             if (cells.length >= 2 && cells[0].innerText.trim() === pair) {
@@ -122,7 +151,7 @@ setInterval(async function() {
             }
         });
 
-        // Xác định Ví Ảo hoặc Ví Thật đang chạy
+        // Đồng bộ số dư VÍ ẢO hoặc VÍ THẬT
         const isReal = bodyText.includes("ĐANG CHẠY TIỀN THẬT");
         const activeWallet = isReal ? "VÍ THẬT" : "VÍ ẢO";
         let baseCap = 0;
@@ -138,7 +167,7 @@ setInterval(async function() {
             }
         });
 
-        // Cập nhật TỔNG LỜI / LỖ RÒNG theo thời gian thực
+        // Đồng bộ TỔNG LỜI / LỖ RÒNG khớp từng nhịp với giá và ma trận
         if (baseCap > 0) {
             const pnl = ((currentPrice - entryPrice) / entryPrice) * baseCap;
             const pnlPct = ((currentPrice - entryPrice) / entryPrice) * 100;
