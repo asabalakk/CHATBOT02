@@ -281,7 +281,7 @@ function enhanceDashboard(){
   }catch(e){}
 }
 
-async function manualClosePos(){
+window.manualClosePos = async function(){
   let toast = document.getElementById("angel-toast");
   if(!toast){
     toast = document.createElement("div");
@@ -381,7 +381,7 @@ async function updateModeUI(){
     }
   }catch(e){}
 }
-async function setBotMode(m){
+window.setBotMode = async function(m){
   const bd = document.getElementById("mode-badge");
   if(bd) bd.innerText = "⏳ Đang chuyển chế độ...";
   try{
@@ -407,7 +407,7 @@ async function setBotMode(m){
       else location.reload();
     }, 1200);
   }catch(e){
-    if(bd) bd.innerText = "❌ Lỗi kết nối!";
+    if(bd) bd.innerText = "❌ Lỗi: " + (e.message || "Kết nối");
   }
 }
 window.addEventListener("DOMContentLoaded", function(){
