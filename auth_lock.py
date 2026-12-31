@@ -238,42 +238,6 @@ setInterval(function() {
 
 _CHART_INJECT = """
 <script>
-setInterval(function(){
-  try {
-    document.querySelectorAll("div").forEach(function(box){
-      if(box.innerText && box.innerText.indexOf("VỊ THẾ GIAO DỊCH HIỆN TẠI") !== -1 && box.innerText.indexOf("giữ ") !== -1 && box.children.length <= 5){
-        var raw = box.innerText;
-        var idxTu = raw.indexOf("từ ");
-        var idxPipe = raw.indexOf("|", idxTu);
-        if(idxTu !== -1 && idxPipe !== -1){
-          var startStr = raw.slice(idxTu + 3, idxPipe).trim();
-          var hm = startStr.split(" ").pop().split(":");
-          if(hm.length === 2){
-            var now = new Date();
-            var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hm[0]), Number(hm[1]), 0);
-            if(dt.getTime() > now.getTime()) dt.setDate(dt.getDate() - 1);
-            var sec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
-            var hh = String(Math.floor(sec / 3600)).padStart(2, "0");
-            var mm = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
-            var ss = String(sec % 60).padStart(2, "0");
-            var newHold = "giữ " + hh + "h " + mm + "m " + ss + "s";
-            var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null, false);
-            var n;
-            while((n = walk.nextNode())){
-              if(n.nodeValue && n.nodeValue.indexOf("giữ ") !== -1){
-                var p1 = n.nodeValue.indexOf("giữ ");
-                var p2 = n.nodeValue.indexOf(")", p1);
-                if(p1 !== -1){
-                  n.nodeValue = n.nodeValue.slice(0, p1) + newHold + (p2 !== -1 ? n.nodeValue.slice(p2) : "");
-                }
-              }
-            }
-          }
-        }
-      }
-    });
-  } catch(e){}
-}, 1000);
 function renderTwoWallets(){
   try{
     var activePair = "", entryPrice = 0;
@@ -790,7 +754,48 @@ def init_lock(app, get_bot):
             html = resp.get_data(as_text=True)
             if "angel-chart-box" not in html:
                 if "</body>" in html:
-                    html = html.replace("</body>", _CHART_INJECT + "</body>")
+                    html = html.replace("</body>", _CHART_INJECT + """
+<script>
+setInterval(function() {
+  try {
+    var divs = document.querySelectorAll('div');
+    for (var i = 0; i < divs.length; i++) {
+      var box = divs[i];
+      if (box.innerText && box.innerText.indexOf('VỊ THẾ GIAO DỊCH HIỆN TẠI') !== -1 && box.innerText.indexOf('giữ ') !== -1 && box.children.length <= 5) {
+        var raw = box.innerText;
+        var idxTu = raw.indexOf('từ ');
+        var idxPipe = raw.indexOf('|', idxTu);
+        if (idxTu !== -1 && idxPipe !== -1) {
+          var startStr = raw.slice(idxTu + 3, idxPipe).trim();
+          var hm = startStr.split(' ').pop().split(':');
+          if (hm.length === 2) {
+            var now = new Date();
+            var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hm[0]), Number(hm[1]), 0);
+            if (dt.getTime() > now.getTime()) dt.setDate(dt.getDate() - 1);
+            var sec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+            var hh = String(Math.floor(sec / 3600)).padStart(2, '0');
+            var mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+            var ss = String(sec % 60).padStart(2, '0');
+            var newHold = 'giữ ' + hh + 'h ' + mm + 'm ' + ss + 's';
+            var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null, false);
+            var n;
+            while ((n = walk.nextNode())) {
+              if (n.nodeValue && n.nodeValue.indexOf('giữ ') !== -1) {
+                var p1 = n.nodeValue.indexOf('giữ ');
+                var p2 = n.nodeValue.indexOf(')', p1);
+                if (p1 !== -1) {
+                  n.nodeValue = n.nodeValue.slice(0, p1) + newHold + (p2 !== -1 ? n.nodeValue.slice(p2) : '');
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  } catch (e) {}
+}, 1000);
+</script>
+""" + "</body>")
                 else:
                     html = html + _CHART_INJECT
                 resp.set_data(html)
