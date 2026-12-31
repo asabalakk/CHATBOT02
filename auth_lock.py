@@ -650,7 +650,7 @@ BIỂU ĐỒ NẾN THỊ TRƯỜNG OKX (15M)<div id="okx-safe-slot"></div><scrip
 
     // Bảng Báo cáo chi tiết 24h trực tiếp từ sàn OKX ngay dưới biểu đồ
     const rep = document.createElement("div");
-    rep.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11px;";
+    rep.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid #1e293b;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:11px;";
     rep.innerHTML = [
       ["Cao 24h", "okx-r-high", "#f8fafc"],
       ["Thấp 24h", "okx-r-low", "#f8fafc"],
