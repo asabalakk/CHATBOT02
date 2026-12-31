@@ -348,9 +348,9 @@ def init_lock(app, get_bot):
     @app.route("/api/status_mode")
     def _api_status_mode():
         import phong_crypto, json, os
-        if os.path.exists(phong_crypto.FILE_VI):
+        if os.path.exists("vi_ao_4usd.json"):
             try:
-                with open(phong_crypto.FILE_VI, "r", encoding="utf-8") as jf:
+                with open("vi_ao_4usd.json", "r", encoding="utf-8") as jf:
                     phong_crypto.trang_thai_vi.update(json.load(jf))
             except Exception:
                 pass
