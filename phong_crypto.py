@@ -513,11 +513,11 @@ def chay_chu_ky_giao_dich():
         tl = (gtb - von_lenh) / von_lenh
         max_tl = max(trang_thai_vi.get("max_tl", tl), tl)
         trang_thai_vi["max_tl"] = max_tl
-        truot_dinh = (max_tl >= 0.022 and (max_tl - tl) >= 0.008)
-        chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 14400 and -0.004 <= tl <= 0.005)
-        sl_dong = -0.016 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else STOP_LOSS
-        tp_dong = 0.036 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else TAKE_PROFIT
-        bao_hiem_hoa_von = (max_tl >= 0.011 and tl <= 0.003)
+        truot_dinh = (max_tl >= 0.010 and (max_tl - tl) >= 0.004)
+        chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 7200 and -0.003 <= tl <= 0.004)
+        sl_dong = -0.012 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else -0.010
+        tp_dong = 0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else 0.012
+        bao_hiem_hoa_von = (max_tl >= 0.006 and tl <= 0.0015)
         ld = "🎯 CHỐT LỜI" if tl >= tp_dong else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if bao_hiem_hoa_von else ("BAO_HIEM_HOA_VON" if tl <= sl_dong else ("📉 ĐẢO CHIỀU" if ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 180 and vmap.get(s, 0.5) < 0.20) else None))))
         if ld:
             vc = trang_thai_vi["so_du"]
@@ -554,12 +554,17 @@ def chay_chu_ky_giao_dich():
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
         la_mo_phong = not trang_thai_vi.get("real_mode", False)
         # Chấm điểm xu hướng lên: ưu tiên Vec tăng mạnh + RSI vùng đang lên đẹp (30-68) + Vol hỗ trợ
-        diem_rsi = 1.2 if (40.0 <= tr <= 62.0) else (0.6 if (38.0 <= tr <= 66.0) else -2.0)
+        btc_ok = True
+        for m_item in mt:
+            if m_item[0] == "BTC-USDT":
+                btc_ok = (m_item[2] >= 0.30 and m_item[3] >= 38.0)
+                break
+        diem_rsi = 1.3 if (42.0 <= tr <= 60.0) else (0.7 if (40.0 <= tr <= 64.0) else -2.0)
         kn = trang_thai_vi.get("kinh_nghiem", {"nguong_diem": 0.85, "uy_tin": {}})
         diem_uy_tin = kn.get("uy_tin", {}).get(ts, 0.0)
-        nguong_hoc = min(1.55, kn.get("nguong_diem", 0.85))
+        nguong_hoc = min(1.45, kn.get("nguong_diem", 0.85))
         diem_co_hoi = (tv * 2.5) + (tvl * 1.2) + diem_rsi + diem_uy_tin
-        xu_dang_len_tot = (tv >= 0.38 and 38.0 <= tr <= 66.0 and diem_uy_tin > -0.40 and diem_co_hoi >= nguong_hoc)
+        xu_dang_len_tot = (btc_ok and tv >= 0.40 and 40.0 <= tr <= 64.0 and diem_uy_tin > -0.40 and diem_co_hoi >= nguong_hoc)
         dieu_kien_an_toan = True if la_mo_phong else ((not dang_gio_bao_vn()) and btc_khoe and het_nguoi and kiem_tra_15m_an_toan(ts))
         if trang_thai_vi.get("auto_buy", True) and trang_thai_vi.get("so_du", 0) > 0 and (xu_dang_len_tot if la_mo_phong else (dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20)):
             von_lenh = round(trang_thai_vi["so_du"] * 0.30, 4)
