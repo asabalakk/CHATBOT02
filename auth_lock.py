@@ -28,6 +28,66 @@ _LOGIN_HTML = """<!doctype html><html><head><meta name="viewport" content="width
   </form>
 </div>
 <script>
+
+setInterval(function(){
+  try{
+    let activePair = "", entryPrice = 0, posBox = null;
+    document.querySelectorAll("div").forEach(d => {
+      if(d.innerText && d.innerText.includes("VỊ THẾ GIAO DỊCH HIỆN TẠI") && d.innerText.includes("@")){
+        posBox = d;
+        const lines = d.innerText.split("\n");
+        for(let ln of lines){
+          if(ln.includes("-USDT") && ln.includes("@")){
+            const parts = ln.split("@");
+            activePair = parts[0].trim();
+            entryPrice = parseFloat(parts[1].trim().split(" ")[0].replace(/,/g, ""));
+          }
+        }
+      }
+    });
+    if(!activePair || !entryPrice) return;
+
+    let livePrice = 0;
+    document.querySelectorAll("tr").forEach(tr => {
+      const tds = tr.querySelectorAll("td");
+      if(tds.length >= 2 && tds[0].innerText.trim() === activePair){
+        livePrice = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
+      }
+    });
+    if(!livePrice || isNaN(livePrice)) return;
+
+    let baseCap = 4.0, capEl = null, pnlEl = null;
+    document.querySelectorAll("div, span, b, p").forEach(el => {
+      if(el.children.length === 0){
+        const t = el.innerText.trim();
+        if(t.includes("->") && t.endsWith("$")){
+          capEl = el;
+          baseCap = parseFloat(t.split("->")[0].trim()) || 4.0;
+        }
+        if(t.endsWith("%)") && t.includes("$ (")){
+          pnlEl = el;
+        }
+      }
+    });
+
+    const rawPct = ((livePrice - entryPrice) / entryPrice) - 0.002;
+    const pnlUsd = baseCap * rawPct;
+    const pct = rawPct * 100;
+    const sign = pnlUsd >= 0 ? "+" : "";
+    const color = pnlUsd >= 0 ? "#10b981" : "#ef4444";
+
+    if(pnlEl){
+      pnlEl.innerText = sign + pnlUsd.toFixed(4) + "$ (" + sign + pct.toFixed(2) + "%)";
+      pnlEl.style.color = color;
+    }
+    if(capEl){
+      capEl.innerText = baseCap.toFixed(2) + " -> " + (baseCap + pnlUsd).toFixed(4) + "$";
+      capEl.style.color = color;
+    }
+  }catch(e){}
+}, 2000);
+
+
 window.setBotMode = async function(m){
   const bd = document.getElementById("mode-badge");
   if(bd) bd.innerText = "⏳ Đang chuyển chế độ...";

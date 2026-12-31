@@ -113,8 +113,21 @@ def lay_nguong_coin(sym):
 TG_MEM_CHAT_ID = "-5575914272"
 BO_NHO_HOC = {"chuoi_thua": 0, "tong_thang": 0, "tong_thua": 0, "nguong_vec": 0.80, "nhat_ky": ["SEED:BTC@RSI48:W", "SEED:ETH@RSI51:W"], "msg_id": None}
 
+
+def gui_tin_nhom_tg(noi_dung):
+    tk = (os.environ.get("CRYPTO_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN") or "").strip()
+    if not tk:
+        return
+    try:
+        requests.post(f"https://telegram.org{tk}/sendMessage", json={
+            "chat_id": "-5575914272",
+            "text": noi_dung
+        }, timeout=8)
+    except Exception:
+        pass
+
 def tai_bo_nho_tg():
-    tk = os.environ.get("CRYPTO_BOT_TOKEN", "").strip()
+    tk = (os.environ.get("CRYPTO_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN") or "").strip()
     if not tk:
         return
     try:
@@ -145,7 +158,7 @@ def cap_nhat_bo_nho_tg(la_lenh_thang, cap_coin="COIN"):
         else:
             BO_NHO_HOC["nguong_vec"] = 0.87
 
-    tk = os.environ.get("CRYPTO_BOT_TOKEN", "").strip()
+    tk = (os.environ.get("CRYPTO_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN") or "").strip()
     if not tk:
         return
     payload_str = json.dumps({
@@ -351,6 +364,7 @@ def set_che_do(mode):
             ght = lay_okx(s)[0]
             lr = round((ght - gia_mua) * sl, 4) if gia_mua > 0 else 0
             trang_thai_vi["so_du"] = round(trang_thai_vi.get("so_du", 0) + (ght * sl), 4)
+            gui_tin_nhom_tg(f"🔴 BOT CHỐT LỆNH: {s}\n• Giá bán: {ght}\n• Lời/Lỗ: {lr:+.4f}$")
             cap_nhat_bo_nho_tg(lr > 0, s)
             trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "ts_vao": 0, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
