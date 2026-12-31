@@ -168,6 +168,7 @@ setInterval(async function() {
                         const inst = res.data[0].instId;
                         const last = parseFloat(res.data[0].last);
                         if (!last) return;
+                        if (window.updateOkxNativeChart) window.updateOkxNativeChart(inst, last);
                         // Đồng bộ điểm cuối trên biểu đồ thực (nếu đang hiển thị coin này)
                         if (window.activeChartCoin === inst || document.body.innerText.includes(inst + " Giá:")) {
                             if (window.myChart && window.myChart.data && window.myChart.data.datasets[0]) {
@@ -488,7 +489,94 @@ setInterval(function(){
 </div>
 <div id="angel-chart-box" class="box" style="margin:12px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <div class="lbl" style="margin:0">BIỂU ĐỒ NẾN THỊ TRƯỜNG OKX (15M)</div>
+    <div class="lbl" style="margin:0">BIỂU ĐỒ NẾN THỊ TRƯỜNG OKX (15M)
+<div id="okx-native-box" style="width:100%;background:#0b1120;border:1px solid #1e293b;border-radius:10px;padding:10px;margin:8px 0 14px 0;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;">
+    <div>
+      <span id="okx-chart-sym" style="font-weight:700;color:#f8fafc;">BTC-USDT</span>
+      <span style="color:#64748b;margin:0 4px;">• 15M • OKX GỐC</span>
+      <span id="okx-chart-live-price" style="font-weight:700;color:#10b981;font-size:15px;margin-left:6px;">--</span>
+    </div>
+    <span style="background:#064e3b;color:#34d399;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;">● KHỚP 100% MA TRẬN</span>
+  </div>
+  <div id="okx-lw-chart" style="width:100%;height:310px;"></div>
+</div>
+<script src="https://unpkg.com"></script>
+<script>
+(function() {
+  window.activeChartCoin = "BTC-USDT";
+  const container = document.getElementById("okx-lw-chart");
+  if (!container || typeof LightweightCharts === "undefined") return;
+
+  const chart = LightweightCharts.createChart(container, {
+    width: container.clientWidth,
+    height: 310,
+    layout: { background: { color: "#0b1120" }, textColor: "#94a3b8" },
+    grid: { vertLines: { color: "#1e293b" }, horzLines: { color: "#1e293b" } },
+    timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#1e293b" },
+    rightPriceScale: { borderColor: "#1e293b" }
+  });
+
+  const candleSeries = chart.addCandlestickSeries({
+    upColor: "#10b981", downColor: "#ef4444",
+    borderDownColor: "#ef4444", borderUpColor: "#10b981",
+    wickDownColor: "#ef4444", wickUpColor: "#10b981"
+  });
+
+  let lastCandle = null;
+
+  async function loadOkxCandles(instId) {
+    window.activeChartCoin = instId;
+    document.getElementById("okx-chart-sym").innerText = instId;
+    try {
+      const r = await fetch("https://okx.com" + instId + "&bar=15m&limit=80");
+      const j = await r.json();
+      if (!j.data) return;
+      const bars = j.data.reverse().map(d => ({
+        time: Math.floor(parseInt(d[0]) / 1000) + 7 * 3600,
+        open: parseFloat(d[1]),
+        high: parseFloat(d[2]),
+        low: parseFloat(d[3]),
+        close: parseFloat(d[4])
+      }));
+      candleSeries.setData(bars);
+      lastCandle = bars[bars.length - 1];
+      if (lastCandle) {
+        document.getElementById("okx-chart-live-price").innerText = lastCandle.close < 1 ? lastCandle.close.toFixed(5) : lastCandle.close.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      }
+      chart.timeScale().fitContent();
+    } catch (e) {}
+  }
+
+  // Hàm nhận giá live từ WebSocket OKX để cập nhật cây nến cuối cùng trùng 100% với bảng Ma trận
+  window.updateOkxNativeChart = function(instId, price) {
+    if (instId !== window.activeChartCoin || !lastCandle) return;
+    const priceEl = document.getElementById("okx-chart-live-price");
+    if (priceEl) {
+      priceEl.style.color = price >= lastCandle.open ? "#10b981" : "#ef4444";
+      priceEl.innerText = price < 1 ? price.toFixed(5) : price.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+    lastCandle.close = price;
+    if (price > lastCandle.high) lastCandle.high = price;
+    if (price < lastCandle.low) lastCandle.low = price;
+    candleSeries.update(lastCandle);
+  };
+
+  loadOkxCandles("BTC-USDT");
+  window.addEventListener("resize", () => chart.applyOptions({ width: container.clientWidth }));
+
+  // Đổi coin khi bấm 5 nút phía trên hoặc bấm vào tên coin trong bảng Ma trận
+  document.addEventListener("click", function(e) {
+    const txt = (e.target.innerText || "").trim();
+    const mapCoin = {"BTC":"BTC-USDT","ETH":"ETH-USDT","SOL":"SOL-USDT","SUI":"SUI-USDT","DOGE":"DOGE-USDT"};
+    const cName = mapCoin[txt] || txt;
+    if (["BTC-USDT","ETH-USDT","SOL-USDT","SUI-USDT","DOGE-USDT"].includes(cName)) {
+      loadOkxCandles(cName);
+    }
+  });
+})();
+</script>
+</div>
     <div id="tv-btns" style="display:flex;gap:4px">
       <button onclick="setTv('BTC-USDT',this)" style="background:#f59e0b;color:#000;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:bold;cursor:pointer">BTC</button>
       <button onclick="setTv('ETH-USDT',this)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer">ETH</button>
@@ -501,33 +589,8 @@ setInterval(function(){
     <div id="line-info" style="position:absolute;top:8px;left:10px;font-size:11px;color:#94a3b8;z-index:2"></div>
     
 
-<style>
-  /* Tự động mở rộng hộp chứa biểu đồ để không đè lên ô Ví Ảo & Tổng Lời/Lỗ */
-  div:has(> #tv-okx-live) {
-    height: auto !important;
-    min-height: unset !important;
-    padding-bottom: 10px !important;
-    margin-bottom: 16px !important;
-    overflow: hidden !important;
-  }
-  /* Ẩn sạch toàn bộ chữ & khung biểu đồ cũ nằm sau #tv-okx-live */
-  div:has(> #tv-okx-live) > div:not(#tv-okx-live):not(:first-child), #chart-info, [id*='chart-header'], div:has(+ #tv-okx-live):not(:first-child), #tv-okx-live ~ div, #tv-okx-live ~ canvas, #tv-okx-live ~ svg {
-    display: none !important;
-  }
-</style>
-<div id="tv-okx-live" style="position:relative;z-index:20;background:#0b1120;width:100%;height:360px;margin:6px 0 0 0;border-radius:10px;overflow:hidden;border:1px solid #1e293b;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
-  <iframe id="tv-iframe" src="https://s.tradingview.com/widgetembed/?symbol=OKX%3ABTCUSDT&interval=15&theme=dark&style=1&locale=vi_VN" style="width:100%;height:100%;border:none;"></iframe>
-</div>
-<script>
-document.addEventListener("click", function(e) {
-  const txt = (e.target.innerText || "").trim();
-  const mapCoin = {"BTC":"BTC-USDT","ETH":"ETH-USDT","SOL":"SOL-USDT","SUI":"SUI-USDT","DOGE":"DOGE-USDT"}; const cName = mapCoin[txt] || txt; if (["BTC-USDT","ETH-USDT","SOL-USDT","SUI-USDT","DOGE-USDT"].includes(cName)) {
-    const sym = "OKX%3A" + cName.replace("-", "");
-    const ifr = document.getElementById("tv-iframe");
-    if (ifr) ifr.src = "https://s.tradingview.com/widgetembed/?symbol=" + sym + "&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&save_image=false";
-  }
-});
-</script>
+
+
 
   </div>
   <div class="lbl" style="margin:12px 0 6px 0">CHỈ SỐ SỨC MẠNH RSI & VOL</div>
