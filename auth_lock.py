@@ -165,6 +165,9 @@ setInterval(function(){
             '</div>';
         }
       }
+      if(t === "TỶ LỆ THẮNG" && el.nextElementSibling && !isReal){
+        el.nextElementSibling.innerHTML = "<span style=\"color:#94a3b8;font-size:13px;\">0/0 lệnh</span> <span style=\"font-size:10px;color:#64748b;\">(Chỉ tính Tiền thật)</span>";
+      }
       if(t === "TỔNG LỜI / LỖ RÒNG" && el.nextElementSibling && activePair && entryPrice > 0 && livePrice > 0){
         var sign = pnlUsd >= 0 ? "+" : "";
         var col = pnlUsd >= 0 ? "#10b981" : "#ef4444";
