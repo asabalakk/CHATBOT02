@@ -554,18 +554,16 @@ def chay_chu_ky_giao_dich():
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
         la_mo_phong = not trang_thai_vi.get("real_mode", False)
         # Chấm điểm xu hướng lên: ưu tiên Vec tăng mạnh + RSI vùng đang lên đẹp (30-68) + Vol hỗ trợ
-        btc_ok = True
-        for m_item in mt:
-            if m_item[0] == "BTC-USDT":
-                btc_ok = (m_item[2] >= 0.30 and m_item[3] >= 38.0)
-                break
-        san_day_do = (28.0 <= tr < 40.0 and tv >= 0.30 and tvl >= 0.25)
-        diem_rsi = 1.3 if (42.0 <= tr <= 60.0) else (1.1 if san_day_do else (0.7 if (40.0 <= tr <= 64.0) else -2.0))
-        kn = trang_thai_vi.get("kinh_nghiem", {"nguong_diem": 0.85, "uy_tin": {}})
-        diem_uy_tin = kn.get("uy_tin", {}).get(ts, 0.0)
-        nguong_hoc = min(1.45, kn.get("nguong_diem", 0.85))
-        diem_co_hoi = (tv * 2.5) + (tvl * 1.2) + diem_rsi + diem_uy_tin
-        xu_dang_len_tot = (((btc_ok and tv >= 0.30 and 40.0 <= tr <= 64.0) or san_day_do) and diem_uy_tin > -0.40 and diem_co_hoi >= nguong_hoc)
+        # Quét sóng toàn diện: chấp nhận cả sóng hồi vùng đỏ (RSI 28-40) và sóng tăng (RSI 40-68)
+        vung_an_toan = (28.0 <= tr <= 68.0 and tv >= 0.26)
+        diem_rsi = 1.2 if (38.0 <= tr <= 62.0) else (1.0 if (28.0 <= tr < 38.0) else 0.6)
+        kn = trang_thai_vi.setdefault("kinh_nghiem", {"nguong_diem": 0.90, "uy_tin": {}, "bai_hoc": 0})
+        if kn.get("nguong_diem", 0.90) > 1.15:
+            kn["nguong_diem"] = 0.90
+        diem_uy_tin = max(-0.20, kn.get("uy_tin", {}).get(ts, 0.0))
+        nguong_hoc = kn.get("nguong_diem", 0.90)
+        diem_co_hoi = (tv * 2.5) + (tvl * 1.0) + diem_rsi + diem_uy_tin
+        xu_dang_len_tot = (vung_an_toan and diem_co_hoi >= nguong_hoc)
         dieu_kien_an_toan = True if la_mo_phong else ((not dang_gio_bao_vn()) and btc_khoe and het_nguoi and kiem_tra_15m_an_toan(ts))
         if trang_thai_vi.get("auto_buy", True) and trang_thai_vi.get("so_du", 0) > 0 and (xu_dang_len_tot if la_mo_phong else (dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20)):
             von_lenh = round(trang_thai_vi["so_du"] * 0.30, 4)
