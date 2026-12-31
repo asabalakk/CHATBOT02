@@ -345,7 +345,13 @@ def init_lock(app, get_bot):
 
     @app.route("/api/status_mode")
     def _api_status_mode():
-        import phong_crypto
+        import phong_crypto, json, os
+        if os.path.exists(phong_crypto.FILE_VI):
+            try:
+                with open(phong_crypto.FILE_VI, "r", encoding="utf-8") as jf:
+                    phong_crypto.trang_thai_vi.update(json.load(jf))
+            except Exception:
+                pass
         return jsonify({
             "real_mode": bool(phong_crypto.trang_thai_vi.get("real_mode", False)),
             "auto_buy": bool(phong_crypto.trang_thai_vi.get("auto_buy", True)),

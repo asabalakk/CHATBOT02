@@ -60,8 +60,11 @@ def home():
 
 @app.route("/nap_von")
 def web_nap_von():
-    st = request.args.get("so_tien", "0")
-    phong_crypto.nap_von_ao(st)
+    try:
+        st = request.args.get("so_tien", "0")
+        phong_crypto.nap_von_ao(st)
+    except Exception as e:
+        print("Loi nap von:", e)
     return redirect("/")
 
 @app.route("/reset")
