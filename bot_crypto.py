@@ -49,13 +49,14 @@ def home():
         "table{width:100%;border-collapse:collapse;margin-top:6px}th,td{padding:8px 4px;border-bottom:1px solid #1e293b;text-align:left;font-size:13px}</style>"
         "<h3 style=margin:0 0 12px 0;color:#f59e0b>ANGEL CRYPTO <span style=background:#f59e0b;color:#000;padding:2px 6px;border-radius:4px;font-size:11px>ADMIN V6.8</span></h3>"
         f"<div class=nav><a class=btn href=/>🔄 Làm mới</a><a class=btn href={u_ai} target=_blank>📊 Web AI Admin</a><a class=btn style=background:#dc2626 href=/reset>🗑 Reset Ví</a><form action=/nap_von method=get style='display:inline-flex;gap:4px;margin-left:8px'><input type=number step=any name=so_tien placeholder='Thêm USDT...' required style='width:95px;padding:6px 8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:12px'><button type=submit style='padding:6px 10px;border-radius:6px;border:none;background:#10b981;color:#fff;font-weight:bold;cursor:pointer;font-size:12px'>➕ Nạp vốn</button></form></div>"
-        f"<div class=grid><div class=box><div class=lbl>Vốn Gốc / Hiện Tại</div><div class=val>{vg:.2f} → {sd:.4f}$</div></div>"
-        f"<div class=box><div class=lbl>Tổng Lời / Lỗ Ròng</div><div class=val style=color:{mau}>{tong_lai:+.4f}$ ({tong_pct:+.2f}%)</div></div>"
+        f"<div class=grid><div class=box style=display:grid;grid-template-columns:1fr_1fr;gap:6px><div style=background:rgba(56,189,248,0.08);border:1px_solid_#0284c7;border-radius:8px;padding:6px><div class=lbl style=color:#38bdf8;font-size:10px>🧪 VÍ ẢO</div><div id=val_vi_ao class=val style=font-size:13px>{vg:.2f} → {sd:.4f}$</div></div><div style=background:rgba(16,185,129,0.08);border:1px_solid_#059669;border-radius:8px;padding:6px><div class=lbl style=color:#10b981;font-size:10px>💰 VÍ THẬT (4$)</div><div id=val_vi_thuc class=val style=font-size:13px>4.00 → {4.0*(sd/vg if vg>0 else 1.0):.4f}$</div></div></div>"
+        f"<div class=box><div class=lbl>Tổng Lời / Lỗ Ròng</div><div id=val_tong_loi class=val style=color:{mau}>{tong_lai:+.4f}$ ({tong_pct:+.2f}%)</div></div>"
         f"<div class=box><div class=lbl>Thời Gian Chạy</div><div class=val style=font-size:14px>{tg_chay}</div><div style=font-size:11px;color:#64748b>Từ {vi.get('bat_dau_str','--')}</div></div>"
-        f"<div class=box><div class=lbl>Tỷ Lệ Thắng</div><div class=val>{vi['thang']}/{vi['tong_lenh']} lệnh</div></div></div>"
+        f"<div class=box><div class=lbl>Tỷ Lệ Thắng</div><div class=val>{'{}/{}'.format(vi['thang'],vi['tong_lenh'])+' lệnh' if vi.get('real_mode') else '0/0 lệnh (Chỉ Tiền thật)'}</div></div></div>"
         f"<div class=box style=margin-bottom:12px><div class=lbl>Vị Thế Giao Dịch Hiện Tại</div><div style=margin-top:6px;font-size:14px;font-weight:bold>{tt_str}</div></div>"
         f"<div class=box style=margin-bottom:12px><div class=lbl>Ma Trận OKX (Tự làm mới 30s)</div><table><tr><th>Cặp</th><th>Giá</th><th>Vec</th><th>RSI</th><th>Vol</th></tr>{rows}</table></div>"
-        f"<div class=box><div class=lbl>Lịch Sử Thời Gian Giao Dịch</div><div style=margin-top:8px;font-size:13px;line-height:1.5>{ls}</div></div>"
+        "<script>setInterval(function(){try{var p=document.body.innerText,idx=p.indexOf('-USDT @');if(idx===-1)return;var pair=p.substring(0,idx+5).split(' ').pop(),ep=parseFloat(p.substring(idx+7).trim().split(' ')[0]),lp=0;document.querySelectorAll('tr').forEach(function(r){var d=r.querySelectorAll('td');if(d.length>=2&&d[0].innerText.trim()===pair)lp=parseFloat(d[1].innerText.replace(/,/g,''));});if(!lp||!ep)return;var ao=document.getElementById('val_vi_ao'),th=document.getElementById('val_vi_thuc'),tl=document.getElementById('val_tong_loi');if(ao){var vg=parseFloat(ao.innerText.split('→')[0])||4.0,rp=((lp-ep)/ep)-0.002,pnl=vg*rp,eq=vg+pnl;ao.innerHTML=vg.toFixed(2)+' → '+eq.toFixed(4)+'$';if(th)th.innerHTML='4.00 → '+(4.0*(eq/vg)).toFixed(4)+'$';if(tl){tl.style.color=pnl>=0?'#10b981':'#ef4444';tl.innerText=(pnl>=0?'+':'')+pnl.toFixed(4)+'$ ('+(pnl>=0?'+':'')+(rp*100).toFixed(2)+'%)';}}}catch(e){}},1200);</script>"
+    f"<div class=box><div class=lbl>Lịch Sử Thời Gian Giao Dịch</div><div style=margin-top:8px;font-size:13px;line-height:1.5>{ls if vi.get('real_mode') else 'Chưa có lệnh tiền thật nào chốt (Chỉ ghi lịch sử Tiền thật).'}</div></div>"
     )
 
 @app.route("/nap_von")
@@ -65,6 +66,15 @@ def web_nap_von():
         phong_crypto.nap_von_ao(st)
     except Exception as e:
         print("Loi nap von:", e)
+    return redirect("/")
+
+@app.route("/rut_von")
+def web_rut_von():
+    try:
+        st = request.args.get("so_tien", "0")
+        phong_crypto.dieu_chinh_von_ao("rut", st)
+    except Exception as e:
+        print("Loi rut von:", e)
     return redirect("/")
 
 @app.route("/reset")
