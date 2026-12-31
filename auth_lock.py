@@ -153,7 +153,7 @@ setInterval(async function() {
         if (!window._okxWsStarted) {
             window._okxWsStarted = true;
             function startOkxLive() {
-                const ws = new WebSocket("wss://okx.com:8443/ws/v5/public");
+                const ws = new WebSocket("wss://ws.okx.com:8443/ws/v5/public");
                 const listCoins = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "SUI-USDT", "DOGE-USDT"];
                 ws.onopen = () => {
                     ws.send(JSON.stringify({
@@ -168,6 +168,13 @@ setInterval(async function() {
                         const inst = res.data[0].instId;
                         const last = parseFloat(res.data[0].last);
                         if (!last) return;
+                        // Đồng bộ điểm cuối trên biểu đồ thực (nếu đang hiển thị coin này)
+                        if (window.activeChartCoin === inst || document.body.innerText.includes(inst + " Giá:")) {
+                            if (window.myChart && window.myChart.data && window.myChart.data.datasets[0]) {
+                                const ds = window.myChart.data.datasets[0].data;
+                                if (ds.length > 0) { ds[ds.length - 1] = last; window.myChart.update("none"); }
+                            }
+                        }
                         document.querySelectorAll("table tr").forEach(row => {
                             const cells = row.querySelectorAll("td");
                             if (cells.length >= 2 && cells[0].innerText.trim() === inst) {
