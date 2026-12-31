@@ -358,6 +358,18 @@ function renderTwoWallets(){
 }
 document.addEventListener("DOMContentLoaded", renderTwoWallets);
 setInterval(renderTwoWallets, 1000);
+setInterval(function(){
+  try {
+    var btns = document.querySelectorAll('#tv-btns button');
+    var activeSym = 'DOGE-USDT';
+    for (var b = 0; b < btns.length; b++) {
+      if (btns[b].style.background && btns[b].style.background.indexOf('245') !== -1 || btns[b].style.background.indexOf('f59e0b') !== -1) {
+        activeSym = btns[b].innerText.trim() + '-USDT';
+      }
+    }
+    if (typeof setTv === 'function') setTv(activeSym);
+  } catch (e) {}
+}, 3000);
 </script>
 
 <script>
