@@ -339,6 +339,34 @@ def tinh_lo_trinh():
 
 import okx_real
 
+
+def dieu_chinh_von_ao(hanh_dong, so_tien):
+    if trang_thai_vi.get("real_mode", False):
+        return {"ok": False, "msg": "⚠️ Đang ở chế độ TIỀN THẬT! Hãy chuyển sang Mô phỏng để nạp/rút vốn ảo."}
+    try:
+        amt = round(float(so_tien), 2)
+    except Exception:
+        return {"ok": False, "msg": "❌ Số tiền không hợp lệ!"}
+    if amt <= 0:
+        return {"ok": False, "msg": "❌ Vui lòng nhập số USDT lớn hơn 0!"}
+
+    vg = float(trang_thai_vi.get("von_goc", 4.0))
+    sd = float(trang_thai_vi.get("so_du", 4.0))
+
+    if hanh_dong == "nap":
+        trang_thai_vi["von_goc"] = round(vg + amt, 2)
+        trang_thai_vi["so_du"] = round(sd + amt, 4)
+        luu_gh(trang_thai_vi)
+        return {"ok": True, "msg": f"🧪 Đã nạp thêm +{amt}$ vốn ảo! Tổng vốn gốc: {trang_thai_vi['von_goc']}$"}
+    elif hanh_dong == "rut":
+        if amt >= vg or amt > sd:
+            return {"ok": False, "msg": f"⚠️ Số tiền rút vượt quá số dư khả dụng ({sd:.2f}$)!"}
+        trang_thai_vi["von_goc"] = round(vg - amt, 2)
+        trang_thai_vi["so_du"] = round(sd - amt, 4)
+        luu_gh(trang_thai_vi)
+        return {"ok": True, "msg": f"💸 Đã rút bớt -{amt}$ vốn ảo! Vốn gốc còn lại: {trang_thai_vi['von_goc']}$"}
+    return {"ok": False, "msg": "Lỗi thao tác!"}
+
 def set_che_do(mode):
     if mode == "sim":
         trang_thai_vi["real_mode"] = False
