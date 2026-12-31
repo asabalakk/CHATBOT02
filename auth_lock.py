@@ -256,6 +256,7 @@ async function setBotMode(m){
   }catch(e){ alert("Lỗi kết nối server!"); }
 }
 window.addEventListener("DOMContentLoaded", function(){
+    updateModeUI();
   const modeBar = document.getElementById("angel-mode-bar");
   const chartBox = document.getElementById("angel-chart-box");
   const firstBox = document.querySelector(".grid") || document.querySelector(".box");
