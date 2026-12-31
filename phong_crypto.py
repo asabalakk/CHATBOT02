@@ -85,6 +85,71 @@ def kiem_tra_15m_an_toan(sym):
     _CACHE_15M[sym] = (now, ok)
     return ok
 
+
+TG_MEM_CHAT_ID = "-5575914272"
+BO_NHO_HOC = {"chuoi_thua": 0, "tong_thang": 0, "tong_thua": 0, "nguong_vec": 0.80, "msg_id": None}
+
+def tai_bo_nho_tg():
+    tk = os.environ.get("CRYPTO_BOT_TOKEN", "").strip()
+    if not tk:
+        return
+    try:
+        r = requests.get(f"https://telegram.org{tk}/getChat", params={"chat_id": TG_MEM_CHAT_ID}, timeout=8).json()
+        pin = r.get("result", {}).get("pinned_message", {})
+        txt_pin = pin.get("text", "")
+        if "#ANGEL_MEM:" in txt_pin:
+            raw_json = txt_pin.split("#ANGEL_MEM:", 1)[1].strip()
+            data = json.loads(raw_json)
+            BO_NHO_HOC.update(data)
+            BO_NHO_HOC["msg_id"] = pin.get("message_id")
+    except Exception:
+        pass
+
+def cap_nhat_bo_nho_tg(la_lenh_thang):
+    if la_lenh_thang:
+        BO_NHO_HOC["tong_thang"] = BO_NHO_HOC.get("tong_thang", 0) + 1
+        BO_NHO_HOC["chuoi_thua"] = 0
+        BO_NHO_HOC["nguong_vec"] = 0.80
+    else:
+        BO_NHO_HOC["tong_thua"] = BO_NHO_HOC.get("tong_thua", 0) + 1
+        BO_NHO_HOC["chuoi_thua"] = BO_NHO_HOC.get("chuoi_thua", 0) + 1
+        if BO_NHO_HOC["chuoi_thua"] == 1:
+            BO_NHO_HOC["nguong_vec"] = 0.83
+        else:
+            BO_NHO_HOC["nguong_vec"] = 0.87
+
+    tk = os.environ.get("CRYPTO_BOT_TOKEN", "").strip()
+    if not tk:
+        return
+    payload_str = json.dumps({
+        "chuoi_thua": BO_NHO_HOC["chuoi_thua"],
+        "tong_thang": BO_NHO_HOC["tong_thang"],
+        "tong_thua": BO_NHO_HOC["tong_thua"],
+        "nguong_vec": BO_NHO_HOC["nguong_vec"]
+    })
+    noi_dung = f"🧠 BỘ NHỚ TỰ HỌC ANGEL BOT\n• Thắng/Thua: {BO_NHO_HOC['tong_thang']}W - {BO_NHO_HOC['tong_thua']}L\n• Chuỗi thua hiện tại: {BO_NHO_HOC['chuoi_thua']}\n• Ngưỡng Vec thích nghi: {BO_NHO_HOC['nguong_vec']:.2f}\n#ANGEL_MEM:{payload_str}"
+    try:
+        mid = BO_NHO_HOC.get("msg_id")
+        if mid:
+            res = requests.post(f"https://telegram.org{tk}/editMessageText", json={
+                "chat_id": TG_MEM_CHAT_ID, "message_id": mid, "text": noi_dung
+            }, timeout=8).json()
+            if res.get("ok"):
+                return
+        res = requests.post(f"https://telegram.org{tk}/sendMessage", json={
+            "chat_id": TG_MEM_CHAT_ID, "text": noi_dung
+        }, timeout=8).json()
+        if res.get("ok"):
+            new_mid = res["result"]["message_id"]
+            BO_NHO_HOC["msg_id"] = new_mid
+            requests.post(f"https://telegram.org{tk}/pinChatMessage", json={
+                "chat_id": TG_MEM_CHAT_ID, "message_id": new_mid, "disable_notification": True
+            }, timeout=8)
+    except Exception:
+        pass
+
+tai_bo_nho_tg()
+
 def lay_okx(sym):
     now = time.time()
     ttl = 8 if trang_thai_vi.get("dang_giu") else 30
@@ -188,7 +253,7 @@ def xem_bao_cao_nhanh():
     else:
         tong_lai = sd - vg
         tong_pct = (tong_lai / vg) * 100
-        tt = "📌 Trạng thái: Đang cầm USDT (chờ Vec >= 0.80 & RSI <= 62 (Pullback EMA20))"
+        tt = "📌 Trạng thái: Đang cầm USDT (chờ Vec >= {BO_NHO_HOC.get('nguong_vec', 0.80):.2f} & RSI <= 62 (Pullback EMA20))"
     ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])
     return (
@@ -259,6 +324,7 @@ def set_che_do(mode):
             ght = lay_okx(s)[0]
             lr = round((ght - gia_mua) * sl, 4) if gia_mua > 0 else 0
             trang_thai_vi["so_du"] = round(trang_thai_vi.get("so_du", 0) + (ght * sl), 4)
+            cap_nhat_bo_nho_tg(lr > 0)
             trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "ts_vao": 0, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
             return {"ok": True, "msg": f"⚡ Đã chốt tay {s} tại {ght} (Lời/Lỗ: {lr:+.4f}$)!"}
@@ -395,7 +461,7 @@ def chay_chu_ky_giao_dich():
         btc_info = next(((v, r) for sym_i, _, v, r, _ in mt if sym_i == "BTC-USDT"), (0.55, 50.0))
         btc_khoe = not (btc_info[0] <= 0.35 and btc_info[1] < 32.0)
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
-        if trang_thai_vi.get("auto_buy", True) and btc_khoe and het_nguoi and tv >= 0.80 and tr <= 62 and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
+        if trang_thai_vi.get("auto_buy", True) and btc_khoe and het_nguoi and tv >= BO_NHO_HOC.get("nguong_vec", 0.80) and tr <= 62 and tvl >= 1.1 and kiem_tra_15m_an_toan(ts):
             vsp = trang_thai_vi["so_du"] * (1 - PHI_SAN)
             if trang_thai_vi.get("real_mode") and okx_real.has_keys():
                 res_ord = okx_real.place_market_order(ts, "buy", round(trang_thai_vi["so_du"], 2))
