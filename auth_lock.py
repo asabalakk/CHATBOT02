@@ -102,25 +102,34 @@ setInterval(function(){
 let holdSecondsOffset = 0;
 let lastHoldStr = "";
 
+let holdStartMs = null;
+let lastStartLabel = "";
+
 setInterval(function() {
-    // Đếm giây liên tục cho thời gian giữ lệnh ở VỊ THẾ GIAO DỊCH HIỆN TẠI
     document.querySelectorAll("div, span, p, h1, h2, h3, strong, b").forEach(function(el) {
-        if (el.children.length === 0 && el.innerText.includes("| giữ ")) {
-            const m = el.innerText.match(/\(từ\s+([^|]+)\|\s*giữ\s+(\d+)h\s+(\d+)m(?:\s+(\d+)s)?\)/);
-            if (m) {
-                const startStr = m[1].trim();
-                const baseKey = startStr + "_" + m[2] + "_" + m[3];
-                if (baseKey !== lastHoldStr) {
-                    lastHoldStr = baseKey;
-                    holdSecondsOffset = m[4] ? parseInt(m[4]) : 0;
-                } else {
-                    holdSecondsOffset++;
+        if (el.children.length === 0 && el.innerText.indexOf("giữ ") !== -1 && el.innerText.indexOf("từ ") !== -1) {
+            const raw = el.innerText;
+            const idxTu = raw.indexOf("từ ");
+            const idxPipe = raw.indexOf("|", idxTu);
+            if (idxTu !== -1 && idxPipe !== -1) {
+                const startLabel = raw.slice(idxTu + 3, idxPipe).trim();
+                if (startLabel !== lastStartLabel) {
+                    lastStartLabel = startLabel;
+                    const parts = startLabel.split(" ");
+                    const hm = parts[parts.length - 1].split(":");
+                    const now = new Date();
+                    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(hm[0]), parseInt(hm[1]), 0);
+                    if (dt.getTime() > now.getTime()) dt.setDate(dt.getDate() - 1);
+                    holdStartMs = dt.getTime();
                 }
-                let totalSec = parseInt(m[2]) * 3600 + parseInt(m[3]) * 60 + holdSecondsOffset;
-                const hh = String(Math.floor(totalSec / 3600)).padStart(2, "0");
-                const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-                const ss = String(totalSec % 60).padStart(2, "0");
-                el.innerText = el.innerText.replace(/\(từ\s+[^)]+\)/, `(từ ${startStr} | giữ ${hh}h ${mm}m ${ss}s)`);
+                if (holdStartMs) {
+                    const diffSec = Math.max(0, Math.floor((Date.now() - holdStartMs) / 1000));
+                    const hh = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+                    const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+                    const ss = String(diffSec % 60).padStart(2, "0");
+                    const prefix = raw.slice(0, raw.indexOf("(từ "));
+                    el.innerText = prefix + "(từ " + startLabel + " | giữ " + hh + "h " + mm + "m " + ss + "s)";
+                }
             }
         }
     });
