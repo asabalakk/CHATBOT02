@@ -235,12 +235,23 @@ async function updateModeUI(){
   }catch(e){}
 }
 async function setBotMode(m){
-  if(m==="stop_all" && !confirm("Xác nhận BÁN HẾT coin đang giữ và DỪNG bot?")) return;
-  if(m==="real" && !confirm("Chuyển sang giao dịch TIỀN THẬT trên sàn OKX?")) return;
+  const bd = document.getElementById("mode-badge");
+  if(bd) bd.innerText = "⏳ Đang xử lý...";
   try{
     const r = await fetch("/api/mode", {credentials: "same-origin",method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})});
     const j = await r.json();
-    alert(j.msg);
+    if(j.msg){
+      let toast = document.getElementById("angel-toast");
+      if(!toast){
+        toast = document.createElement("div");
+        toast.id = "angel-toast";
+        toast.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.6);max-width:90%;text-align:center;";
+        document.body.appendChild(toast);
+      }
+      toast.innerText = j.msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 4000);
+    }
     const bd = document.getElementById("mode-badge");
     if(bd && j.ok){
       if(!j.auto_buy){
