@@ -563,7 +563,7 @@ def init_lock(app, get_bot):
                 resp.set_data(html)
         return resp
 
-    @app.route("/api/mode", "/api/sim_wallet", methods=["POST"])
+    @app.route("/api/mode", methods=["POST"])
     def _api_mode():
         import phong_crypto
         data = request.get_json(silent=True) or {}
