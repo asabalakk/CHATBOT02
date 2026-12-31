@@ -92,13 +92,42 @@ setInterval(function(){
       });
     }
 
-    // 2. Chia doi o Von thanh 2 ngan: VI AO & VI THUC
+    }catch(e){}
+}, 1500);
+
+</script></body></html>"""
+
+_CHART_INJECT = """
+<script>
+setInterval(function(){
+  try{
+    var activePair = "", entryPrice = 0;
+    document.querySelectorAll("div, p, b, span").forEach(function(el){
+      var t = (el.innerText || "").trim();
+      if(!activePair && t.indexOf("-USDT @") !== -1){
+        var idx = t.indexOf("-USDT @");
+        var sub = t.substring(0, idx + 5).split(" ").pop();
+        var after = t.substring(idx + 7).trim().split(" ")[0].replace(/,/g, "");
+        if(sub && parseFloat(after) > 0){ activePair = sub; entryPrice = parseFloat(after); }
+      }
+    });
+
+    var livePrice = 0;
+    if(activePair){
+      document.querySelectorAll("tr").forEach(function(tr){
+        var tds = tr.querySelectorAll("td");
+        if(tds.length >= 2 && tds[0].innerText.trim() === activePair){
+          livePrice = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
+        }
+      });
+    }
+
     var isReal = document.body.innerText.indexOf("TIỀN THẬT OKX") !== -1;
     var baseCap = 4.0, curEq = 4.0, pnlUsd = 0, pct = 0;
 
     document.querySelectorAll("div, span, p").forEach(function(el){
-      var t = (el.innerText || "").trim();
-      if(t.indexOf("VỐN ẢO MÔ PHỎNG") !== -1 || t.indexOf("VỐN GỐC") !== -1){
+      var t = (el.innerText || "").trim().toUpperCase();
+      if(t === "VỐN GỐC / HIỆN TẠI" || t.indexOf("VỐN ẢO MÔ PHỎNG") !== -1){
         var valBox = el.nextElementSibling;
         if(valBox){
           if(!valBox.dataset.base){
@@ -121,32 +150,31 @@ setInterval(function(){
           var realEq = realBase * ratio;
           var cAo = curEq >= baseCap ? "#10b981" : "#f59e0b";
           var cThuc = realEq >= realBase ? "#10b981" : "#f59e0b";
+
           el.style.display = "none";
           valBox.innerHTML =
-            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">' +
-              '<div style="background:rgba(56,189,248,0.08);border:1px solid #0284c7;border-radius:8px;padding:6px 8px;">' +
-                '<div style="font-size:10px;color:#38bdf8;font-weight:800;">🧪 VÍ ẢO (MÔ PHỎNG)</div>' +
-                '<div style="font-size:13px;font-weight:800;color:#fff;margin-top:2px;">' + baseCap.toFixed(2) + ' &rarr; <span style="color:' + cAo + ';">' + curEq.toFixed(4) + '$</span></div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px;">' +
+              '<div style="background:rgba(56,189,248,0.08);border:1px solid #0284c7;border-radius:8px;padding:6px;">' +
+                '<div style="font-size:10px;color:#38bdf8;font-weight:800;">🧪 VÍ ẢO</div>' +
+                '<div style="font-size:12px;font-weight:800;color:#fff;margin-top:2px;">' + baseCap.toFixed(2) + '&rarr;<span style="color:' + cAo + ';">' + curEq.toFixed(4) + '$</span></div>' +
               '</div>' +
-              '<div style="background:rgba(16,185,129,0.08);border:1px solid ' + (isReal ? "#10b981" : "#059669") + ';border-radius:8px;padding:6px 8px;">' +
-                '<div style="font-size:10px;color:#10b981;font-weight:800;">💰 VÍ THẬT ' + (isReal ? "(OKX LIVE)" : "(4$ CHỜ API)") + '</div>' +
-                '<div style="font-size:13px;font-weight:800;color:#fff;margin-top:2px;">' + realBase.toFixed(2) + ' &rarr; <span style="color:' + cThuc + ';">' + realEq.toFixed(4) + '$</span></div>' +
+              '<div style="background:rgba(16,185,129,0.08);border:1px solid #059669;border-radius:8px;padding:6px;">' +
+                '<div style="font-size:10px;color:#10b981;font-weight:800;">💰 VÍ THẬT ' + (isReal ? "(LIVE)" : "(4$)") + '</div>' +
+                '<div style="font-size:12px;font-weight:800;color:#fff;margin-top:2px;">' + realBase.toFixed(2) + '&rarr;<span style="color:' + cThuc + ';">' + realEq.toFixed(4) + '$</span></div>' +
               '</div>' +
             '</div>';
         }
       }
-      if(t.toUpperCase() === "TỔNG LỜI / LỖ RÒNG" && el.nextElementSibling && activePair && entryPrice > 0 && livePrice > 0){
+      if(t === "TỔNG LỜI / LỖ RÒNG" && el.nextElementSibling && activePair && entryPrice > 0 && livePrice > 0){
         var sign = pnlUsd >= 0 ? "+" : "";
         var col = pnlUsd >= 0 ? "#10b981" : "#ef4444";
         el.nextElementSibling.innerHTML = '<span style="color:' + col + ';font-weight:800;">' + sign + pnlUsd.toFixed(4) + '$ (' + sign + pct.toFixed(2) + '%)</span>';
       }
     });
   }catch(e){}
-}, 1500);
+}, 1200);
+</script>
 
-</script></body></html>"""
-
-_CHART_INJECT = """
 <script>
 window.angelToast = function(msg, isErr){
   var t = document.getElementById("angel-toast");
