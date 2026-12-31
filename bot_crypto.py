@@ -62,7 +62,7 @@ def home():
 def web_nap_von():
     st = request.args.get("so_tien", "0")
     phong_crypto.nap_von_ao(st)
-    return "<script>location.href='/';</script>"
+    return redirect("/")
 
 @app.route("/reset")
 def web_reset():
