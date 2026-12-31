@@ -9,6 +9,8 @@ app = Flask(__name__)
 import auth_lock
 auth_lock.init_lock(app, lambda: globals().get("bot"))
 
+GIU_LENH_TOI_THIEU = 300  # Tối thiểu 5 phút mới xét đảo chiều
+
 def kb():
     m = ReplyKeyboardMarkup(resize_keyboard=True)
     m.row(KeyboardButton("📊 Báo cáo"), KeyboardButton("📜 Lịch sử"))

@@ -6,6 +6,8 @@ PHI_SAN, TAKE_PROFIT, STOP_LOSS, VON_MAC_DINH = 0.001, 0.032, -0.010, 0.0000
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPO", "").strip()
 
+GIU_LENH_TOI_THIEU = 300  # Tối thiểu 5 phút mới xét đảo chiều
+
 def now_vn():
     return datetime.now(timezone(timedelta(hours=7)))
 
@@ -149,14 +151,14 @@ def cap_nhat_bo_nho_tg(la_lenh_thang, cap_coin="COIN"):
     if la_lenh_thang:
         BO_NHO_HOC["tong_thang"] = BO_NHO_HOC.get("tong_thang", 0) + 1
         BO_NHO_HOC["chuoi_thua"] = 0
-        BO_NHO_HOC["nguong_vec"] = 0.80
+        BO_NHO_HOC["nguong_vec"] = min(0.45, max(0.25, 0.80))
     else:
         BO_NHO_HOC["tong_thua"] = BO_NHO_HOC.get("tong_thua", 0) + 1
         BO_NHO_HOC["chuoi_thua"] = BO_NHO_HOC.get("chuoi_thua", 0) + 1
         if BO_NHO_HOC["chuoi_thua"] == 1:
-            BO_NHO_HOC["nguong_vec"] = 0.83
+            BO_NHO_HOC["nguong_vec"] = min(0.45, max(0.25, 0.83))
         else:
-            BO_NHO_HOC["nguong_vec"] = 0.87
+            BO_NHO_HOC["nguong_vec"] = min(0.45, max(0.25, 0.87))
 
     tk = (os.environ.get("CRYPTO_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN") or "").strip()
     if not tk:
@@ -293,7 +295,7 @@ def xem_bao_cao_nhanh():
     else:
         tong_lai = sd - vg
         tong_pct = ((tong_lai / vg) * 100 if vg > 0 else 0.0)
-        tt = "📌 Trạng thái: Đang cầm USDT (chờ Vec >= {BO_NHO_HOC.get('nguong_vec', 0.80):.2f} & RSI <= 62 (Pullback EMA20))"
+        tt = "📌 Trạng thái: Đang cầm USDT (chờ Vec >= {BO_NHO_HOC.get('nguong_vec', 0.35):.2f} & RSI <= 62 (Pullback EMA20))"
     ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])
     return (
