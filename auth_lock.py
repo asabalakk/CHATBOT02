@@ -31,17 +31,16 @@ _LOGIN_HTML = """<!doctype html><html><head><meta name="viewport" content="width
 
 setInterval(function(){
   try{
-    let activePair = "", entryPrice = 0, posBox = null;
-    document.querySelectorAll("div").forEach(d => {
-      if(d.innerText && d.innerText.includes("VỊ THẾ GIAO DỊCH HIỆN TẠI") && d.innerText.includes("@")){
-        posBox = d;
-        const lines = d.innerText.split("\n");
-        for(let ln of lines){
-          if(ln.includes("-USDT") && ln.includes("@")){
-            const parts = ln.split("@");
-            activePair = parts[0].trim();
-            entryPrice = parseFloat(parts[1].trim().split(" ")[0].replace(/,/g, ""));
-          }
+    let activePair = "", entryPrice = 0;
+    document.querySelectorAll("div, p, b, span").forEach(el => {
+      const t = (el.innerText || "").trim();
+      if(!activePair && t.includes("-USDT @")){
+        const idx = t.indexOf("-USDT @");
+        const sub = t.substring(0, idx + 5).split(/\s+/).pop();
+        const after = t.substring(idx + 7).trim().split(/\s+/)[0].replace(/,/g, "");
+        if(sub && parseFloat(after) > 0){
+          activePair = sub;
+          entryPrice = parseFloat(after);
         }
       }
     });
@@ -56,17 +55,16 @@ setInterval(function(){
     });
     if(!livePrice || isNaN(livePrice)) return;
 
-    let baseCap = 4.0, capEl = null, pnlEl = null;
-    document.querySelectorAll("div, span, b, p").forEach(el => {
-      if(el.children.length === 0){
-        const t = el.innerText.trim();
-        if(t.includes("->") && t.endsWith("$")){
-          capEl = el;
-          baseCap = parseFloat(t.split("->")[0].trim()) || 4.0;
-        }
-        if(t.endsWith("%)") && t.includes("$ (")){
-          pnlEl = el;
-        }
+    let capBox = null, pnlBox = null, baseCap = 4.0;
+    document.querySelectorAll("div, span, p").forEach(el => {
+      const t = (el.innerText || "").trim().toUpperCase();
+      if(t === "VỐN GỐC / HIỆN TẠI" && el.nextElementSibling){
+        capBox = el.nextElementSibling;
+        const firstNum = parseFloat(capBox.innerText.split("->")[0].trim());
+        if(!isNaN(firstNum) && firstNum > 0) baseCap = firstNum;
+      }
+      if(t === "TỔNG LỜI / LỖ RÒNG" && el.nextElementSibling){
+        pnlBox = el.nextElementSibling;
       }
     });
 
@@ -76,16 +74,14 @@ setInterval(function(){
     const sign = pnlUsd >= 0 ? "+" : "";
     const color = pnlUsd >= 0 ? "#10b981" : "#ef4444";
 
-    if(pnlEl){
-      pnlEl.innerText = sign + pnlUsd.toFixed(4) + "$ (" + sign + pct.toFixed(2) + "%)";
-      pnlEl.style.color = color;
+    if(pnlBox){
+      pnlBox.innerHTML = `<span style="color:${color};font-weight:800;">${sign}${pnlUsd.toFixed(4)}$ (${sign}${pct.toFixed(2)}%)</span>`;
     }
-    if(capEl){
-      capEl.innerText = baseCap.toFixed(2) + " -> " + (baseCap + pnlUsd).toFixed(4) + "$";
-      capEl.style.color = color;
+    if(capBox){
+      capBox.innerHTML = `${baseCap.toFixed(2)} &rarr; <span style="color:${color};font-weight:800;">${(baseCap + pnlUsd).toFixed(4)}$</span>`;
     }
   }catch(e){}
-}, 2000);
+}, 1500);
 
 
 window.setBotMode = async function(m){
