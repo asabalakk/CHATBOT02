@@ -597,7 +597,7 @@ def init_lock(app, get_bot):
         data = request.get_json(silent=True) or {}
         mode = data.get("mode", "")
         phong_crypto._LAST_AMT = data.get("amount", 0)
-    res = phong_crypto.set_che_do(mode)
+        res = phong_crypto.set_che_do(mode)
         res["real_mode"] = bool(phong_crypto.trang_thai_vi.get("real_mode", False))
         res["auto_buy"] = bool(phong_crypto.trang_thai_vi.get("auto_buy", True))
         return jsonify(res)
