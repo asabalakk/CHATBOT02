@@ -503,6 +503,17 @@ setInterval(function(){
     width: 100% !important;
     margin-bottom: 6px !important;
   }
+  
+  div:has(> #okx-pro-box),
+  div:has(> div > #okx-pro-box),
+  div:has(> div > div > #okx-pro-box) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 10px !important;
+  }
+
   #okx-pro-box {
     width: 100% !important;
     max-width: 100% !important;
