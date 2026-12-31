@@ -194,6 +194,7 @@ setInterval(async function() {
             }
             startOkxLive();
         }
+        if (false) { // Tắt fetch cũ tránh giật nhịp WebSocket
         // Lấy giá trực tiếp từ OKX khớp 100% với biểu đồ và Ma trận
         const apiUrl = "https://okx.com/api/v5/market/ticker?instId=" + pair;
         const okxRes = await fetch(apiUrl);
@@ -209,6 +210,7 @@ setInterval(async function() {
             }
         });
 
+        }
         // Đồng bộ số dư VÍ ẢO hoặc VÍ THẬT
         const isReal = bodyText.includes("ĐANG CHẠY TIỀN THẬT");
         const activeWallet = isReal ? "VÍ THẬT" : "VÍ ẢO";
@@ -497,7 +499,21 @@ setInterval(function(){
   </div>
   <div style="position:relative;height:190px;background:#090d16;border-radius:8px;border:1px solid #1e293b;padding:8px">
     <div id="line-info" style="position:absolute;top:8px;left:10px;font-size:11px;color:#94a3b8;z-index:2">Đang tải biểu đồ đường...</div>
-    <canvas id="okx-canvas" style="width:100%;height:100%;display:block"></canvas>
+    
+<div id="tv-okx-live" style="width:100%;height:340px;margin-bottom:12px;border-radius:10px;overflow:hidden;border:1px solid #1e293b;">
+  <iframe id="tv-iframe" src="https://tradingview.com" style="width:100%;height:100%;border:none;"></iframe>
+</div>
+<script>
+document.addEventListener("click", function(e) {
+  const txt = (e.target.innerText || "").trim();
+  if (["BTC-USDT","ETH-USDT","SOL-USDT","SUI-USDT","DOGE-USDT"].includes(txt)) {
+    const sym = "OKX%3A" + txt.replace("-", "");
+    const ifr = document.getElementById("tv-iframe");
+    if (ifr) ifr.src = "https://tradingview.com" + sym + "&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&save_image=false";
+  }
+});
+</script>
+<canvas style="display:none;"  id="okx-canvas" style="width:100%;height:100%;display:block"></canvas>
   </div>
   <div class="lbl" style="margin:12px 0 6px 0">CHỈ SỐ SỨC MẠNH RSI & VOL</div>
   <div id="okx-bars" style="display:flex;flex-direction:column;gap:7px"></div>
