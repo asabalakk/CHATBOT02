@@ -96,79 +96,65 @@ setInterval(function(){
 }, 1500);
 
 </script>
+
 <script>
 setInterval(async function() {
     try {
-        const res = await fetch(window.location.href, { cache: "no-store" });
-        const html = await res.text();
-        const doc = new DOMParser().parseFromString(html, "text/html");
-        
-        const newCards = doc.querySelectorAll("div");
-        const curCards = document.querySelectorAll("div");
-        
-        const syncSection = (title) => {
-            let newEl = null, curEl = null;
-            newCards.forEach(d => { if (d.innerText && d.innerText.includes(title) && d.innerText.length < 300) newEl = d; });
-            curCards.forEach(d => { if (d.innerText && d.innerText.includes(title) && d.innerText.length < 300) curEl = d; });
-            if (newEl && curEl && curEl.innerHTML !== newEl.innerHTML) {
-                curEl.innerHTML = newEl.innerHTML;
-            }
-        };
-        syncSection("VỊ THẾ GIAO DỊCH HIỆN TẠI");
-        syncSection("LỊCH SỬ THỜI GIAN GIAO DỊCH");
-
         const bodyText = document.body.innerText;
         const posMatch = bodyText.match(/([A-Z]+-USDT)\s*@\s*([0-9.]+)/);
-        const isReal = bodyText.includes("ĐANG CHẠY TIỀN THẬT");
-        const activeWallet = isReal ? "VÍ THẬT" : "VÍ ẢO";
-
-        if (!posMatch) {
-            syncSection("VÍ ẢO");
-            syncSection("VÍ THẬT");
-            syncSection("TỔNG LỜI / LỖ RÒNG");
-            return;
-        }
+        if (!posMatch) return;
 
         const pair = posMatch[1];
         const entryPrice = parseFloat(posMatch[2]);
-        let currentPrice = 0;
+        if (!entryPrice) return;
 
-        document.querySelectorAll("table tr").forEach(row => {
+        // Lấy giá trực tiếp từ API OKX mỗi 2 giây
+        const okxRes = await fetch("https://okx.com" + pair);
+        const okxData = await okxRes.json();
+        const currentPrice = parseFloat(okxData.data[0].last);
+        if (!currentPrice) return;
+
+        // Cập nhật giá ngay trên bảng Ma trận OKX
+        document.querySelectorAll("table tr").forEach(function(row) {
             const cells = row.querySelectorAll("td");
             if (cells.length >= 2 && cells[0].innerText.trim() === pair) {
-                currentPrice = parseFloat(cells[1].innerText.trim());
+                cells[1].innerText = currentPrice.toString();
             }
         });
-        if (!currentPrice || !entryPrice) return;
 
+        // Xác định Ví Ảo hoặc Ví Thật đang chạy
+        const isReal = bodyText.includes("ĐANG CHẠY TIỀN THẬT");
+        const activeWallet = isReal ? "VÍ THẬT" : "VÍ ẢO";
         let baseCap = 0;
-        curCards.forEach(div => {
+
+        document.querySelectorAll("div").forEach(function(div) {
             if (div.innerText && div.innerText.includes(activeWallet) && div.innerText.includes("->") && div.innerText.length < 150) {
                 const m = div.innerText.match(/([0-9.]+)\s*->\s*([0-9.]+)\$/);
                 if (m) {
                     baseCap = parseFloat(m[1]);
                     const newBal = (baseCap / entryPrice) * currentPrice;
-                    div.innerHTML = div.innerHTML.replace(/([0-9.]+)\s*->\s*[0-9.]+\$/, `$1 -> ${newBal.toFixed(4)}$`);
+                    div.innerHTML = div.innerHTML.replace(/([0-9.]+)\s*->\s*[0-9.]+\$/, "$1 -> " + newBal.toFixed(4) + "$");
                 }
             }
         });
 
+        // Cập nhật TỔNG LỜI / LỖ RÒNG theo thời gian thực
         if (baseCap > 0) {
             const pnl = ((currentPrice - entryPrice) / entryPrice) * baseCap;
             const pnlPct = ((currentPrice - entryPrice) / entryPrice) * 100;
             const sign = pnl >= 0 ? "+" : "";
             const color = pnl >= 0 ? "#10b981" : "#ef4444";
-            const newPnlText = `${sign}${pnl.toFixed(4)}$ (${sign}${pnlPct.toFixed(2)}%)`;
+            const newPnlText = sign + pnl.toFixed(4) + "$ (" + sign + pnlPct.toFixed(2) + "%)";
 
-            document.querySelectorAll("div, span, p, h1, h2, h3, strong, b").forEach(el => {
-                if (el.children.length === 0 && /[+-]?[0-9.]+\$\s*\([+-]?[0-9.]+%\)/.test(el.innerText.trim())) {
+            document.querySelectorAll("div, span, p, h1, h2, h3, strong, b").forEach(function(el) {
+                if (el.children.length === 0 && /^[+-]?[0-9.]+\$\s*\([+-]?[0-9.]+%\)$/.test(el.innerText.trim())) {
                     el.style.color = color;
                     el.innerText = newPnlText;
                 }
             });
         }
     } catch (e) {}
-}, 3000);
+}, 2000);
 </script>
 
 </body></html>"""
