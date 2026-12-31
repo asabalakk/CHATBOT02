@@ -501,7 +501,7 @@ setInterval(function(){
   </div>
   <div id="okx-lw-chart" style="width:100%;height:310px;"></div>
 </div>
-<script src="https://unpkg.com"></script>
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 (function() {
   window.activeChartCoin = "BTC-USDT";
@@ -529,7 +529,7 @@ setInterval(function(){
     window.activeChartCoin = instId;
     document.getElementById("okx-chart-sym").innerText = instId;
     try {
-      const r = await fetch("https://okx.com" + instId + "&bar=15m&limit=80");
+      const r = await fetch("https://www.okx.com/api/v5/market/candles?instId=" + instId + "&bar=15m&limit=80");
       const j = await r.json();
       if (!j.data) return;
       const bars = j.data.reverse().map(d => ({
