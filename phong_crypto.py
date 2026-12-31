@@ -536,7 +536,9 @@ def chay_chu_ky_giao_dich():
         btc_info = next(((v, r) for sym_i, _, v, r, _ in mt if sym_i == "BTC-USDT"), (0.55, 50.0))
         btc_khoe = not (btc_info[0] <= 0.35 and btc_info[1] < 32.0)
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
-        if trang_thai_vi.get("auto_buy", True) and (not dang_gio_bao_vn()) and btc_khoe and het_nguoi and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20 and kiem_tra_15m_an_toan(ts):
+        la_mo_phong = not trang_thai_vi.get("real_mode", False)
+        dieu_kien_an_toan = True if la_mo_phong else ((not dang_gio_bao_vn()) and btc_khoe and het_nguoi and kiem_tra_15m_an_toan(ts))
+        if trang_thai_vi.get("auto_buy", True) and dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20:
             vsp = trang_thai_vi["so_du"] * ((1 - PHI_SAN) if trang_thai_vi.get("real_mode") else 1.0)
             if trang_thai_vi.get("real_mode") and okx_real.has_keys():
                 res_ord = okx_real.place_market_order(ts, "buy", round(trang_thai_vi["so_du"], 2))
