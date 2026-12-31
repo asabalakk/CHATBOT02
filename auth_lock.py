@@ -95,81 +95,85 @@ setInterval(function(){
     }catch(e){}
 }, 1500);
 
-</script></body></html>"""
-
-_CHART_INJECT = """
+</script>
 <script>
-setInterval(function(){
-  try{
-    var isReal = document.body.innerText.indexOf("TIỀN THẬT OKX") !== -1;
-    var activePair = "", entryPrice = 0;
-    document.querySelectorAll("div, p, b, span").forEach(function(el){
-      var t = (el.innerText || "").trim();
-      if(!activePair && t.indexOf("-USDT @") !== -1){
-        var idx = t.indexOf("-USDT @");
-        var sub = t.substring(0, idx + 5).split(" ").pop();
-        var after = t.substring(idx + 7).trim().split(" ")[0].replace(/,/g, "");
-        if(sub && parseFloat(after) > 0){ activePair = sub; entryPrice = parseFloat(after); }
-      }
-    });
-    var livePrice = 0;
-    if(activePair){
-      document.querySelectorAll("tr").forEach(function(tr){
-        var tds = tr.querySelectorAll("td");
-        if(tds.length >= 2 && tds[0].innerText.trim() === activePair){
-          livePrice = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
+setInterval(async function() {
+    try {
+        const res = await fetch(window.location.href, { cache: "no-store" });
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        
+        const newCards = doc.querySelectorAll("div");
+        const curCards = document.querySelectorAll("div");
+        
+        const syncSection = (title) => {
+            let newEl = null, curEl = null;
+            newCards.forEach(d => { if (d.innerText && d.innerText.includes(title) && d.innerText.length < 300) newEl = d; });
+            curCards.forEach(d => { if (d.innerText && d.innerText.includes(title) && d.innerText.length < 300) curEl = d; });
+            if (newEl && curEl && curEl.innerHTML !== newEl.innerHTML) {
+                curEl.innerHTML = newEl.innerHTML;
+            }
+        };
+        syncSection("VỊ THẾ GIAO DỊCH HIỆN TẠI");
+        syncSection("LỊCH SỬ THỜI GIAN GIAO DỊCH");
+
+        const bodyText = document.body.innerText;
+        const posMatch = bodyText.match(/([A-Z]+-USDT)\s*@\s*([0-9.]+)/);
+        const isReal = bodyText.includes("ĐANG CHẠY TIỀN THẬT");
+        const activeWallet = isReal ? "VÍ THẬT" : "VÍ ẢO";
+
+        if (!posMatch) {
+            syncSection("VÍ ẢO");
+            syncSection("VÍ THẬT");
+            syncSection("TỔNG LỜI / LỖ RÒNG");
+            return;
         }
-      });
-    }
-    document.querySelectorAll("div, span, p").forEach(function(el){
-      var u = (el.innerText || "").trim().toUpperCase();
-      if(u === "VỐN GỐC / HIỆN TẠI" && el.nextElementSibling){
-        var vb = el.nextElementSibling;
-        if(!vb.dataset.base){
-          var b = parseFloat(vb.innerText.split("->")[0].trim());
-          if(!isNaN(b) && b > 0) vb.dataset.base = b;
+
+        const pair = posMatch[1];
+        const entryPrice = parseFloat(posMatch[2]);
+        let currentPrice = 0;
+
+        document.querySelectorAll("table tr").forEach(row => {
+            const cells = row.querySelectorAll("td");
+            if (cells.length >= 2 && cells[0].innerText.trim() === pair) {
+                currentPrice = parseFloat(cells[1].innerText.trim());
+            }
+        });
+        if (!currentPrice || !entryPrice) return;
+
+        let baseCap = 0;
+        curCards.forEach(div => {
+            if (div.innerText && div.innerText.includes(activeWallet) && div.innerText.includes("->") && div.innerText.length < 150) {
+                const m = div.innerText.match(/([0-9.]+)\s*->\s*([0-9.]+)\$/);
+                if (m) {
+                    baseCap = parseFloat(m[1]);
+                    const newBal = (baseCap / entryPrice) * currentPrice;
+                    div.innerHTML = div.innerHTML.replace(/([0-9.]+)\s*->\s*[0-9.]+\$/, `$1 -> ${newBal.toFixed(4)}$`);
+                }
+            }
+        });
+
+        if (baseCap > 0) {
+            const pnl = ((currentPrice - entryPrice) / entryPrice) * baseCap;
+            const pnlPct = ((currentPrice - entryPrice) / entryPrice) * 100;
+            const sign = pnl >= 0 ? "+" : "";
+            const color = pnl >= 0 ? "#10b981" : "#ef4444";
+            const newPnlText = `${sign}${pnl.toFixed(4)}$ (${sign}${pnlPct.toFixed(2)}%)`;
+
+            document.querySelectorAll("div, span, p, h1, h2, h3, strong, b").forEach(el => {
+                if (el.children.length === 0 && /[+-]?[0-9.]+\$\s*\([+-]?[0-9.]+%\)/.test(el.innerText.trim())) {
+                    el.style.color = color;
+                    el.innerText = newPnlText;
+                }
+            });
         }
-        var baseCap = parseFloat(vb.dataset.base) || 0.0;
-        var curEq = baseCap, pnlUsd = 0, pct = 0;
-        if(activePair && entryPrice > 0 && livePrice > 0){
-          var rawPct = ((livePrice - entryPrice) / entryPrice) - 0.002;
-          pnlUsd = baseCap * rawPct;
-          pct = rawPct * 100;
-          curEq = baseCap + pnlUsd;
-        } else {
-          var pts = vb.innerText.split("->");
-          if(pts.length > 1) curEq = parseFloat(pts[1].replace("$","").trim()) || baseCap;
-        }
-        var realBase = 4.00, realEq = realBase * (baseCap > 0 ? curEq / baseCap : 1.0);
-        el.style.display = "none";
-        vb.innerHTML =
-          "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px;\">" +
-            "<div style=\"background:rgba(56,189,248,0.08);border:1px solid #0284c7;border-radius:8px;padding:6px;\">" +
-              "<div style=\"font-size:10px;color:#38bdf8;font-weight:800;\">🧪 VÍ ẢO</div>" +
-              "<div style=\"font-size:12px;font-weight:800;color:#fff;margin-top:2px;\">" + baseCap.toFixed(2) + "&rarr;<span style=\"color:" + (curEq>=baseCap?"#10b981":"#f59e0b") + ";\">" + curEq.toFixed(4) + "$</span></div>" +
-            "</div>" +
-            "<div style=\"background:rgba(16,185,129,0.08);border:1px solid #059669;border-radius:8px;padding:6px;\">" +
-              "<div style=\"font-size:10px;color:#10b981;font-weight:800;\">💰 VÍ THẬT " + (isReal?"(LIVE)":"(4$)") + "</div>" +
-              "<div style=\"font-size:12px;font-weight:800;color:#fff;margin-top:2px;\">" + realBase.toFixed(2) + "&rarr;<span style=\"color:" + (realEq>=realBase?"#10b981":"#f59e0b") + ";\">" + realEq.toFixed(4) + "$</span></div>" +
-            "</div>" +
-          "</div>";
-      }
-      if(u === "TỔNG LỜI / LỖ RÒNG" && el.nextElementSibling && activePair && entryPrice > 0 && livePrice > 0){
-        var s = pnlUsd >= 0 ? "+" : "", c = pnlUsd >= 0 ? "#10b981" : "#ef4444";
-        el.nextElementSibling.innerHTML = "<span style=\"color:" + c + ";font-weight:800;\">" + s + pnlUsd.toFixed(4) + "$ (" + s + pct.toFixed(2) + "%)</span>";
-      }
-      if(u === "TỶ LỆ THẮNG" && el.nextElementSibling && !isReal){
-        el.nextElementSibling.innerHTML = "<span style=\"color:#94a3b8;font-size:13px;\">0/0 lệnh</span> <span style=\"font-size:10px;color:#64748b;\">(Chỉ tính Tiền thật)</span>";
-      }
-      if(u.indexOf("LỊCH SỬ THỜI GIAN GIAO DỊCH") !== -1 && el.nextElementSibling && !isReal){
-        el.nextElementSibling.innerHTML = "<span style=\"color:#64748b;font-size:13px;\">Chưa có lệnh tiền thật nào chốt (Chỉ ghi lịch sử Tiền thật).</span>";
-      }
-    });
-  }catch(e){}
-}, 1000);
+    } catch (e) {}
+}, 3000);
 </script>
 
+</body></html>"""
 
+_CHART_INJECT = """
 <script>
 function renderTwoWallets(){
   try{
@@ -255,89 +259,6 @@ function renderTwoWallets(){
 }
 document.addEventListener("DOMContentLoaded", renderTwoWallets);
 setInterval(renderTwoWallets, 1000);
-</script>
-
-<script>
-setInterval(function(){
-  try{
-    var activePair = "", entryPrice = 0;
-    document.querySelectorAll("div, p, b, span").forEach(function(el){
-      var t = (el.innerText || "").trim();
-      if(!activePair && t.indexOf("-USDT @") !== -1){
-        var idx = t.indexOf("-USDT @");
-        var sub = t.substring(0, idx + 5).split(" ").pop();
-        var after = t.substring(idx + 7).trim().split(" ")[0].replace(/,/g, "");
-        if(sub && parseFloat(after) > 0){ activePair = sub; entryPrice = parseFloat(after); }
-      }
-    });
-
-    var livePrice = 0;
-    if(activePair){
-      document.querySelectorAll("tr").forEach(function(tr){
-        var tds = tr.querySelectorAll("td");
-        if(tds.length >= 2 && tds[0].innerText.trim() === activePair){
-          livePrice = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
-        }
-      });
-    }
-
-    var isReal = document.body.innerText.indexOf("TIỀN THẬT OKX") !== -1;
-    var baseCap = 0.0, curEq = 0.0, pnlUsd = 0, pct = 0;
-
-    document.querySelectorAll("div, span, p").forEach(function(el){
-      var t = (el.innerText || "").trim().toUpperCase();
-      if(t === "VỐN GỐC / HIỆN TẠI" || t.indexOf("VỐN ẢO MÔ PHỎNG") !== -1){
-        var valBox = el.nextElementSibling;
-        if(valBox){
-          if(!valBox.dataset.base){
-            var b = parseFloat(valBox.innerText.split("->")[0].trim());
-            if(!isNaN(b) && b > 0) valBox.dataset.base = b;
-          }
-          baseCap = parseFloat(valBox.dataset.base) || 0.0;
-          if(activePair && entryPrice > 0 && livePrice > 0){
-            var rawPct = ((livePrice - entryPrice) / entryPrice) - 0.002;
-            pnlUsd = baseCap * rawPct;
-            pct = rawPct * 100;
-            curEq = baseCap + pnlUsd;
-          } else {
-            var parts = valBox.innerText.split("->");
-            if(parts.length > 1) curEq = parseFloat(parts[1].replace("$","").trim()) || baseCap;
-          }
-
-          var realBase = 0.00;
-          var ratio = baseCap > 0 ? (curEq / baseCap) : 1.0;
-          var realEq = realBase * ratio;
-          var cAo = curEq >= baseCap ? "#10b981" : "#f59e0b";
-          var cThuc = realEq >= realBase ? "#10b981" : "#f59e0b";
-
-          el.style.display = "none";
-          valBox.innerHTML =
-            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px;">' +
-              '<div style="background:rgba(56,189,248,0.08);border:1px solid #0284c7;border-radius:8px;padding:6px;">' +
-                '<div style="font-size:10px;color:#38bdf8;font-weight:800;">🧪 VÍ ẢO</div>' +
-                '<div style="font-size:12px;font-weight:800;color:#fff;margin-top:2px;">' + baseCap.toFixed(2) + '&rarr;<span style="color:' + cAo + ';">' + curEq.toFixed(4) + '$</span></div>' +
-              '</div>' +
-              '<div style="background:rgba(16,185,129,0.08);border:1px solid #059669;border-radius:8px;padding:6px;">' +
-                '<div style="font-size:10px;color:#10b981;font-weight:800;">💰 VÍ THẬT ' + (isReal ? "(LIVE)" : "(4$)") + '</div>' +
-                '<div style="font-size:12px;font-weight:800;color:#fff;margin-top:2px;">' + realBase.toFixed(2) + '&rarr;<span style="color:' + cThuc + ';">' + realEq.toFixed(4) + '$</span></div>' +
-              '</div>' +
-            '</div>';
-        }
-      }
-      if(t.indexOf("LỊCH SỬ THỜI GIAN GIAO DỊCH") !== -1 && el.nextElementSibling && !isReal){
-        el.nextElementSibling.innerHTML = "<span style=\"color:#64748b;font-size:13px;\">Chưa có lệnh tiền thật nào chốt (Chỉ ghi lịch sử Tiền thật).</span>";
-      }
-      if(t === "TỶ LỆ THẮNG" && el.nextElementSibling && !isReal){
-        el.nextElementSibling.innerHTML = "<span style=\"color:#94a3b8;font-size:13px;\">0/0 lệnh</span> <span style=\"font-size:10px;color:#64748b;\">(Chỉ tính Tiền thật)</span>";
-      }
-      if(t === "TỔNG LỜI / LỖ RÒNG" && el.nextElementSibling && activePair && entryPrice > 0 && livePrice > 0){
-        var sign = pnlUsd >= 0 ? "+" : "";
-        var col = pnlUsd >= 0 ? "#10b981" : "#ef4444";
-        el.nextElementSibling.innerHTML = '<span style="color:' + col + ';font-weight:800;">' + sign + pnlUsd.toFixed(4) + '$ (' + sign + pct.toFixed(2) + '%)</span>';
-      }
-    });
-  }catch(e){}
-}, 1200);
 </script>
 
 <script>
