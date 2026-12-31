@@ -528,7 +528,7 @@ document.addEventListener("click", function(e) {
   }
 });
 </script>
-<canvas style="display:none !important;"  id="okx-canvas" style="width:100%;height:100%;display:block"></canvas>
+
   </div>
   <div class="lbl" style="margin:12px 0 6px 0">CHỈ SỐ SỨC MẠNH RSI & VOL</div>
   <div id="okx-bars" style="display:flex;flex-direction:column;gap:7px"></div>
