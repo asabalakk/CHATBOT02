@@ -500,7 +500,22 @@ setInterval(function(){
   <div style="position:relative;height:190px;background:#090d16;border-radius:8px;border:1px solid #1e293b;padding:8px">
     <div id="line-info" style="position:absolute;top:8px;left:10px;font-size:11px;color:#94a3b8;z-index:2">Đang tải biểu đồ đường...</div>
     
-<div id="tv-okx-live" style="position:relative;z-index:20;background:#0f172a;width:100%;height:360px;margin-top:6px;border-radius:10px;overflow:hidden;border:1px solid #1e293b;">
+
+<style>
+  /* Tự động mở rộng hộp chứa biểu đồ để không đè lên ô Ví Ảo & Tổng Lời/Lỗ */
+  div:has(> #tv-okx-live) {
+    height: auto !important;
+    min-height: 430px !important;
+    padding-bottom: 14px !important;
+    margin-bottom: 16px !important;
+    overflow: hidden !important;
+  }
+  /* Ẩn sạch toàn bộ chữ & khung biểu đồ cũ nằm sau #tv-okx-live */
+  #tv-okx-live ~ div, #tv-okx-live ~ canvas, #tv-okx-live ~ svg {
+    display: none !important;
+  }
+</style>
+<div id="tv-okx-live" style="position:relative;z-index:20;background:#0b1120;width:100%;height:370px;margin:8px 0 14px 0;border-radius:10px;overflow:hidden;border:1px solid #1e293b;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
   <iframe id="tv-iframe" src="https://s.tradingview.com/widgetembed/?symbol=OKX%3ASUIUSDT&interval=15&theme=dark&style=1&locale=vi_VN" style="width:100%;height:100%;border:none;"></iframe>
 </div>
 <script>
