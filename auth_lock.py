@@ -89,7 +89,7 @@ async function drawLineChart(){
     document.querySelectorAll("tr").forEach(r=>{
       const tds = r.querySelectorAll("td");
       if(tds.length >= 2 && tds[0].innerText.trim() === curPair){
-        const v = parseFloat(tds[1].innerText.trim());
+        const v = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
         if(!isNaN(v) && v > 0) liveMatrixPrice = v;
       }
     });
@@ -240,8 +240,19 @@ async function setBotMode(m){
     const r = await fetch("/api/mode", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:m})});
     const j = await r.json();
     alert(j.msg);
-    updateModeUI();
-    if(j.ok) location.reload();
+    const bd = document.getElementById("mode-badge");
+    if(bd && j.ok){
+      if(!j.auto_buy){
+        bd.style.color = "#ef4444";
+        bd.innerText = "🔴 ĐÃ DỪNG (BÁN HẾT)";
+      } else if(j.real_mode){
+        bd.style.color = "#10b981";
+        bd.innerText = "🔥 ĐANG CHẠY TIỀN THẬT OKX";
+      } else {
+        bd.style.color = "#38bdf8";
+        bd.innerText = "🧪 ĐANG CHẠY MÔ PHỎNG";
+      }
+    }
   }catch(e){ alert("Lỗi kết nối server!"); }
 }
 window.addEventListener("DOMContentLoaded", function(){
@@ -267,7 +278,27 @@ window.addEventListener("DOMContentLoaded", function(){
   document.querySelectorAll("#tv-btns button").forEach(b=>{if(b.innerText===coin)targetBtn=b;});
   setTv(curPair, targetBtn);
   renderBars();
-  setInterval(drawLineChart, 5000);
+  setInterval(async function(){
+    try {
+      const r = await fetch("https://www.okx.com/api/v5/market/tickers?instType=SPOT");
+      const j = await r.json();
+      if(j.data){
+        const map = {};
+        j.data.forEach(x => { map[x.instId] = parseFloat(x.last); });
+        document.querySelectorAll("tr").forEach(tr => {
+          const tds = tr.querySelectorAll("td");
+          if(tds.length >= 2){
+            const sym = tds[0].innerText.trim();
+            if(map[sym] !== undefined){
+              const g = map[sym];
+              tds[1].innerText = g >= 1000 ? g.toLocaleString("en-US") : g;
+            }
+          }
+        });
+      }
+    } catch(e){}
+  }, 2000);
+  setInterval(drawLineChart, 2000);
 });
 </script>
 """
