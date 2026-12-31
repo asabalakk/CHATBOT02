@@ -791,7 +791,43 @@ setInterval(function() {
     });
 }, 1000);
 </script>"""
-                    html = html.replace("</body>", _CHART_INJECT + "</body>")
+                    html = html.replace("</body>", """<script>
+setInterval(function() {
+    document.querySelectorAll("div").forEach(function(box) {
+        if (box.innerText && box.innerText.indexOf("VỊ THẾ GIAO DỊCH HIỆN TẠI") !== -1 && box.innerText.indexOf("giữ ") !== -1 && box.children.length <= 5) {
+            const raw = box.innerText;
+            const idxTu = raw.indexOf("từ ");
+            const idxPipe = raw.indexOf("|", idxTu);
+            if (idxTu !== -1 && idxPipe !== -1) {
+                const startStr = raw.slice(idxTu + 3, idxPipe).trim();
+                const hm = startStr.split(" ").pop().split(":");
+                if (hm.length === 2) {
+                    const now = new Date();
+                    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hm[0]), Number(hm[1]), 0);
+                    if (dt.getTime() > now.getTime()) dt.setDate(dt.getDate() - 1);
+                    const sec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+                    const hh = String(Math.floor(sec / 3600)).padStart(2, "0");
+                    const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+                    const ss = String(sec % 60).padStart(2, "0");
+                    const newHold = "giữ " + hh + "h " + mm + "m " + ss + "s";
+
+                    const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null, false);
+                    let n;
+                    while ((n = walk.nextNode())) {
+                        if (n.nodeValue && n.nodeValue.indexOf("giữ ") !== -1) {
+                            const p1 = n.nodeValue.indexOf("giữ ");
+                            const p2 = n.nodeValue.indexOf(")", p1);
+                            if (p1 !== -1) {
+                                n.nodeValue = n.nodeValue.slice(0, p1) + newHold + (p2 !== -1 ? n.nodeValue.slice(p2) : "");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    });
+}, 1000);
+</script>""" + _CHART_INJECT + "</body>")
                 else:
                     html = html + _CHART_INJECT
                 resp.set_data(html)
