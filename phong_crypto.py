@@ -287,12 +287,12 @@ def xem_bao_cao_nhanh():
         pct_lenh = (lai_lenh / sd) * 100
         tg_giu = fmt_duration(time.time() - trang_thai_vi.get("ts_vao", int(time.time())))
         tong_lai = gtb - vg
-        tong_pct = (tong_lai / vg) * 100
+        tong_pct = ((tong_lai / vg) * 100 if vg > 0 else 0.0)
         ic = "🟢" if lai_lenh >= 0 else "🔴"
         tt = f"📌 Đang giữ: {s} @ {gm}\n⏱ Vào lúc: {trang_thai_vi.get('gio_vao', '--')} (giữ {tg_giu})\n{ic} Lệnh này: {lai_lenh:+.4f} USDT ({pct_lenh:+.2f}%)"
     else:
         tong_lai = sd - vg
-        tong_pct = (tong_lai / vg) * 100
+        tong_pct = ((tong_lai / vg) * 100 if vg > 0 else 0.0)
         tt = "📌 Trạng thái: Đang cầm USDT (chờ Vec >= {BO_NHO_HOC.get('nguong_vec', 0.80):.2f} & RSI <= 62 (Pullback EMA20))"
     ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])

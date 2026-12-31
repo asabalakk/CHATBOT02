@@ -32,7 +32,7 @@ def home():
     else:
         tong_lai = sd - vg
         tt_str = "Đang cầm USDT (Chờ tín hiệu)"
-    tong_pct = (tong_lai / vg) * 100
+    tong_pct = ((tong_lai / vg) * 100 if vg > 0 else 0.0)
     mau = "#22c55e" if tong_lai >= 0 else "#ef4444"
     rows = "".join([f"<tr><td>{s}</td><td>{g}</td><td>{v:.3f}</td><td>{r}</td><td>{vl}x</td></tr>" for s, g, v, r, vl in mt])
     ls = "<br><br>".join(vi["lich_su"][-10:]).replace("\n", "<br>") or "Chưa có lệnh nào chốt."
