@@ -305,7 +305,64 @@ async function manualClosePos(){
     toast.innerText = "❌ Lỗi kết nối khi chốt lệnh!";
   }
 }
-setInterval(enhanceDashboard, 1500);
+function syncRealtimePnL(){
+  try{
+    // 1. Tim lenh dang giu (VD: ETH-USDT @ 1644.14)
+    let activePair = null, entryPrice = 0;
+    document.querySelectorAll("div, span, b, p").forEach(el => {
+      if(!activePair && el.innerText && el.innerText.includes("-USDT @")){
+        const m = el.innerText.match(/([A-Z0-9]+-USDT)\s*@\s*([0-9,.]+)/);
+        if(m){
+          activePair = m[1];
+          entryPrice = parseFloat(m[2].replace(/,/g, ""));
+        }
+      }
+    });
+    if(!activePair || !entryPrice) return;
+
+    // 2. Lay gia Live tu bang Ma Tran OKX
+    let livePrice = 0;
+    document.querySelectorAll("tr").forEach(r => {
+      const tds = r.querySelectorAll("td");
+      if(tds.length >= 2 && tds[0].innerText.trim() === activePair){
+        const p = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
+        if(!isNaN(p) && p > 0) livePrice = p;
+      }
+    });
+    if(!livePrice) return;
+
+    // 3. Lay von goc & tinh toan Loi/Lo thoi gian thuc
+    let baseCap = 4.0;
+    document.querySelectorAll("div, span, b, p").forEach(el => {
+      if(el.children.length === 0){
+        const m = el.innerText.trim().match(/^(\d+\.\d+)\s*->\s*(\d+\.\d+)\$$/);
+        if(m) baseCap = parseFloat(m[1]);
+      }
+    });
+
+    const pct = ((livePrice - entryPrice) / entryPrice) * 100;
+    const pnlUsd = baseCap * ((livePrice - entryPrice) / entryPrice);
+    const sign = pnlUsd >= 0 ? "+" : "";
+    const color = pnlUsd >= 0 ? "#10b981" : "#ef4444";
+
+    // 4. Cap nhat truc tiep o Tong Loi / Lo Rong & Von Hien Tai
+    document.querySelectorAll("div, span, b, p").forEach(el => {
+      if(el.children.length === 0){
+        const t = el.innerText.trim();
+        if(t.match(/^[+-]?\d+\.\d+\$\s*\([+-]?\d+\.\d+%\)$/)){
+          el.innerText = `${sign}${pnlUsd.toFixed(4)}$ (${sign}${pct.toFixed(2)}%)`;
+          el.style.color = color;
+        }
+      }
+    });
+
+    // 5. Ve lai bieu do theo nhip gia live
+    if(typeof drawLineChart === "function" && typeof curPair !== "undefined" && curPair === activePair){
+      drawLineChart();
+    }
+  }catch(e){}
+}
+setInterval(() => { syncRealtimePnL(); enhanceDashboard(); }, 2000);
 
 async function updateModeUI(){
   try{
