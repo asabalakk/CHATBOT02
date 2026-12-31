@@ -597,7 +597,30 @@ setInterval(function(){
     candleSeries.update(lastCandle);
   };
 
-  loadOkxCandles("BTC-USDT"); setTimeout(() => chart.applyOptions({ width: container.clientWidth }), 150);
+  loadOkxCandles("BTC-USDT");
+
+  // Tự động đưa hộp biểu đồ OKX ra đúng vị trí rộng 100% dưới thanh tiêu đề & ẩn hộp đen thừa
+  setTimeout(() => {
+    const box = document.getElementById("okx-native-box");
+    const lw = document.getElementById("okx-lw-chart");
+    if (box && box.parentElement && box.parentElement.parentElement) {
+      const card = box.parentElement.parentElement;
+      const topRow = box.parentElement;
+      topRow.style.width = "100%";
+      topRow.style.display = "flex";
+      topRow.style.justifyContent = "space-between";
+      topRow.style.alignItems = "center";
+      card.insertBefore(box, topRow.nextSibling);
+      Array.from(card.children).forEach(ch => {
+        if (ch !== topRow && ch !== box) ch.style.display = "none";
+      });
+      card.style.height = "auto";
+      card.style.minHeight = "unset";
+      box.style.width = "100%";
+      if (lw) chart.applyOptions({ width: lw.clientWidth });
+    }
+  }, 50);
+ setTimeout(() => chart.applyOptions({ width: container.clientWidth }), 150);
   window.addEventListener("resize", () => chart.applyOptions({ width: container.clientWidth }));
 
   // Đổi coin khi bấm 5 nút phía trên hoặc bấm vào tên coin trong bảng Ma trận
