@@ -508,8 +508,9 @@ def chay_chu_ky_giao_dich():
         ght = gmap.get(s)
         if not ght:
             return None
+        von_lenh = trang_thai_vi.get("von_lenh") or trang_thai_vi["so_du"]
         gtb = trang_thai_vi["so_luong"] * ght * (1 - PHI_SAN)
-        tl = (gtb - trang_thai_vi["so_du"]) / trang_thai_vi["so_du"]
+        tl = (gtb - von_lenh) / von_lenh
         max_tl = max(trang_thai_vi.get("max_tl", tl), tl)
         trang_thai_vi["max_tl"] = max_tl
         truot_dinh = (max_tl >= 0.022 and (max_tl - tl) >= 0.008)
@@ -520,7 +521,9 @@ def chay_chu_ky_giao_dich():
         ld = "🎯 CHỐT LỜI" if tl >= tp_dong else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if bao_hiem_hoa_von else ("BAO_HIEM_HOA_VON" if tl <= sl_dong else ("📉 ĐẢO CHIỀU" if vmap.get(s, 0.5) < 0.35 else None))))
         if ld:
             vc = trang_thai_vi["so_du"]
-            trang_thai_vi["so_du"] = round(gtb, 4)
+            von_lenh = trang_thai_vi.get("von_lenh") or vc
+            trang_thai_vi["so_du"] = round(vc - von_lenh + gtb, 4)
+            trang_thai_vi["von_lenh"] = 0.0
             trang_thai_vi["tong_lenh"] += 1
             if trang_thai_vi["so_du"] > vc:
                 trang_thai_vi["thang"] += 1
@@ -559,9 +562,11 @@ def chay_chu_ky_giao_dich():
         xu_dang_len_tot = (tv >= 0.15 and tr <= 76.0 and diem_co_hoi >= nguong_hoc)
         dieu_kien_an_toan = True if la_mo_phong else ((not dang_gio_bao_vn()) and btc_khoe and het_nguoi and kiem_tra_15m_an_toan(ts))
         if trang_thai_vi.get("auto_buy", True) and trang_thai_vi.get("so_du", 0) > 0 and (xu_dang_len_tot if la_mo_phong else (dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20)):
-            vsp = trang_thai_vi["so_du"] * ((1 - PHI_SAN) if trang_thai_vi.get("real_mode") else 1.0)
+            von_lenh = round(trang_thai_vi["so_du"] * 0.30, 4)
+            trang_thai_vi["von_lenh"] = von_lenh
+            vsp = von_lenh * ((1 - PHI_SAN) if trang_thai_vi.get("real_mode") else 1.0)
             if trang_thai_vi.get("real_mode") and okx_real.has_keys():
-                res_ord = okx_real.place_market_order(ts, "buy", round(trang_thai_vi["so_du"], 2))
+                res_ord = okx_real.place_market_order(ts, "buy", round(von_lenh, 2))
                 if not res_ord.get("ok"):
                     return None
                 sl_p = tg * (1 - (0.016 if ts in ("SUI-USDT","DOGE-USDT","SOL-USDT") else 0.010))
