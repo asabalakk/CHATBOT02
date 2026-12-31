@@ -28,6 +28,36 @@ _LOGIN_HTML = """<!doctype html><html><head><meta name="viewport" content="width
   </form>
 </div>
 <script>
+window.setBotMode = async function(m){
+  const bd = document.getElementById("mode-badge");
+  if(bd) bd.innerText = "⏳ Đang chuyển chế độ...";
+  try{
+    const r = await fetch("/api/mode", {
+      credentials: "same-origin",
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({mode: m})
+    });
+    const j = await r.json();
+    let toast = document.getElementById("angel-toast");
+    if(!toast){
+      toast = document.createElement("div");
+      toast.id = "angel-toast";
+      toast.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#38bdf8;border:2px solid #38bdf8;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;z-index:999999;box-shadow:0 8px 25px rgba(0,0,0,0.8);max-width:90%;text-align:center;";
+      document.body.appendChild(toast);
+    }
+    toast.innerText = j.msg || (j.ok ? "Đã cập nhật chế độ!" : "Lỗi thao tác!");
+    toast.style.display = "block";
+    setTimeout(() => { 
+      toast.style.display = "none"; 
+      if(typeof loadAll === "function") loadAll();
+      else location.reload();
+    }, 1200);
+  }catch(e){
+    if(bd) bd.innerText = "❌ Lỗi: " + (e.message || "Kết nối");
+  }
+}
+
   async function getOtp(){
     const st=document.getElementById("st");
     st.innerText="Đang gửi mã qua Telegram...";
@@ -305,65 +335,6 @@ window.manualClosePos = async function(){
     toast.innerText = "❌ Lỗi kết nối khi chốt lệnh!";
   }
 }
-function syncRealtimePnL(){
-  try{
-    // 1. Tim lenh dang giu (VD: ETH-USDT @ 1644.14)
-    let activePair = null, entryPrice = 0;
-    document.querySelectorAll("div, span, b, p").forEach(el => {
-      if(!activePair && el.innerText && el.innerText.includes("-USDT @")){
-        const m = el.innerText.match(/([A-Z0-9]+-USDT)\s*@\s*([0-9,.]+)/);
-        if(m){
-          activePair = m[1];
-          entryPrice = parseFloat(m[2].replace(/,/g, ""));
-        }
-      }
-    });
-    if(!activePair || !entryPrice) return;
-
-    // 2. Lay gia Live tu bang Ma Tran OKX
-    let livePrice = 0;
-    document.querySelectorAll("tr").forEach(r => {
-      const tds = r.querySelectorAll("td");
-      if(tds.length >= 2 && tds[0].innerText.trim() === activePair){
-        const p = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
-        if(!isNaN(p) && p > 0) livePrice = p;
-      }
-    });
-    if(!livePrice) return;
-
-    // 3. Lay von goc & tinh toan Loi/Lo thoi gian thuc
-    let baseCap = 4.0;
-    document.querySelectorAll("div, span, b, p").forEach(el => {
-      if(el.children.length === 0){
-        const m = el.innerText.trim().match(/^(\d+\.\d+)\s*->\s*(\d+\.\d+)\$$/);
-        if(m) baseCap = parseFloat(m[1]);
-      }
-    });
-
-    const pct = ((livePrice - entryPrice) / entryPrice) * 100;
-    const pnlUsd = baseCap * ((livePrice - entryPrice) / entryPrice);
-    const sign = pnlUsd >= 0 ? "+" : "";
-    const color = pnlUsd >= 0 ? "#10b981" : "#ef4444";
-
-    // 4. Cap nhat truc tiep o Tong Loi / Lo Rong & Von Hien Tai
-    document.querySelectorAll("div, span, b, p").forEach(el => {
-      if(el.children.length === 0){
-        const t = el.innerText.trim();
-        if(t.match(/^[+-]?\d+\.\d+\$\s*\([+-]?\d+\.\d+%\)$/)){
-          el.innerText = `${sign}${pnlUsd.toFixed(4)}$ (${sign}${pct.toFixed(2)}%)`;
-          el.style.color = color;
-        }
-      }
-    });
-
-    // 5. Ve lai bieu do theo nhip gia live
-    if(typeof drawLineChart === "function" && typeof curPair !== "undefined" && curPair === activePair){
-      drawLineChart();
-    }
-  }catch(e){}
-}
-setInterval(() => { syncRealtimePnL(); enhanceDashboard(); }, 2000);
-
 async function updateModeUI(){
   try{
     const r = await fetch("/api/status_mode", {credentials: "same-origin"});
@@ -381,35 +352,7 @@ async function updateModeUI(){
     }
   }catch(e){}
 }
-window.setBotMode = async function(m){
-  const bd = document.getElementById("mode-badge");
-  if(bd) bd.innerText = "⏳ Đang chuyển chế độ...";
-  try{
-    const r = await fetch("/api/mode", {
-      credentials: "same-origin",
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({mode: m})
-    });
-    const j = await r.json();
-    let toast = document.getElementById("angel-toast");
-    if(!toast){
-      toast = document.createElement("div");
-      toast.id = "angel-toast";
-      toast.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#38bdf8;border:2px solid #38bdf8;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;z-index:999999;box-shadow:0 8px 25px rgba(0,0,0,0.8);max-width:90%;text-align:center;";
-      document.body.appendChild(toast);
-    }
-    toast.innerText = j.msg || (j.ok ? "Đã cập nhật chế độ!" : "Lỗi thao tác!");
-    toast.style.display = "block";
-    setTimeout(() => { 
-      toast.style.display = "none"; 
-      if(typeof loadAll === "function") loadAll();
-      else location.reload();
-    }, 1200);
-  }catch(e){
-    if(bd) bd.innerText = "❌ Lỗi: " + (e.message || "Kết nối");
-  }
-}
+
 window.addEventListener("DOMContentLoaded", function(){
     updateModeUI();
   const modeBar = document.getElementById("angel-mode-bar");
