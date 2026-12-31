@@ -142,8 +142,14 @@ def lay_okx(sym):
 
         if xu_huong_tang and cham_ho_tro and bien_do >= 0.009 and (42 <= rsi <= 62) and (vr >= 1.1):
             diem = 0.80 + min(0.19, (vr - 1.1) * 0.05 + bien_do * 2)
+        elif xu_huong_tang:
+            diem_rsi = max(0.0, 0.12 - abs(rsi - 54.0) * 0.004)
+            diem_vol = min(0.12, vr * 0.08)
+            diem = 0.52 + diem_rsi + diem_vol + min(0.05, bien_do * 1.5)
         else:
-            diem = 0.55 if xu_huong_tang else 0.35
+            diem_rsi = max(0.0, (rsi - 30.0) * 0.003)
+            diem_vol = min(0.08, vr * 0.05)
+            diem = min(0.49, 0.25 + diem_rsi + diem_vol)
 
         vec = round(diem, 4)
         res = (ght, vec, rsi, round(vr, 2))

@@ -217,6 +217,96 @@ function renderBars(){
     }
   });
 }
+function enhanceDashboard(){
+  try{
+    // A. Dong bo Von Hien Tai (Equity = Von goc + Loi/Lo rong)
+    let pnlVal = 0;
+    document.querySelectorAll("div, span, b, p").forEach(el => {
+      if(el.children.length === 0){
+        const t = el.innerText.trim();
+        const m = t.match(/^([+-]?\d+\.\d+)\$\s*\(([+-]?\d+\.\d+)%\)$/);
+        if(m) pnlVal = parseFloat(m[1]);
+      }
+    });
+    document.querySelectorAll("div, span, b, p").forEach(el => {
+      if(el.children.length === 0){
+        const t = el.innerText.trim();
+        const m = t.match(/^(\d+\.\d+)\s*->\s*(\d+\.\d+)\$$/);
+        if(m){
+          const baseCap = parseFloat(m[1]);
+          const realEq = (baseCap + pnlVal).toFixed(4);
+          el.innerText = baseCap.toFixed(2) + " -> " + realEq + "$";
+          el.style.color = pnlVal >= 0 ? "#10b981" : "#f59e0b";
+        }
+      }
+    });
+
+    // B. Bo sung TP / SL & Nut Chot Lenh Tay ngay duoi Vi the giao dich
+    let posBox = null;
+    document.querySelectorAll("div").forEach(d => {
+      if(d.innerText && d.innerText.includes("VỊ THẾ GIAO DỊCH HIỆN TẠI") && d.innerText.includes("@") && d.children.length <= 5){
+        posBox = d;
+      }
+    });
+    let ctrlBar = document.getElementById("angel-pos-ctrl");
+    if(posBox){
+      const matchPos = posBox.innerText.match(/([A-Z0-9]+-USDT)\s*@\s*([0-9.]+)/);
+      if(matchPos){
+        const pair = matchPos[1];
+        const entry = parseFloat(matchPos[2]);
+        const isHighVol = ["SUI-USDT", "DOGE-USDT", "SOL-USDT"].includes(pair);
+        const tpPct = isHighVol ? 0.036 : 0.025;
+        const slPct = isHighVol ? 0.016 : 0.012;
+        const dec = entry < 1 ? 5 : (entry < 100 ? 3 : 2);
+        const tpPrice = (entry * (1 + tpPct)).toFixed(dec);
+        const slPrice = (entry * (1 - slPct)).toFixed(dec);
+
+        if(!ctrlBar){
+          ctrlBar = document.createElement("div");
+          ctrlBar.id = "angel-pos-ctrl";
+          ctrlBar.style.cssText = "margin-top:10px;padding-top:10px;border-top:1px dashed #334155;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;";
+          posBox.appendChild(ctrlBar);
+        }
+        ctrlBar.innerHTML = `
+          <div style="font-size:12px;line-height:1.5;">
+            <span style="color:#10b981;font-weight:700;">🎯 TP dự kiến: ${tpPrice} (+${(tpPct*100).toFixed(1)}%)</span> &nbsp;|&nbsp;
+            <span style="color:#ef4444;font-weight:700;">🛡️ SL dự kiến: ${slPrice} (-${(slPct*100).toFixed(1)}%)</span>
+          </div>
+          <button onclick="manualClosePos()" style="background:#dc2626;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(220,38,38,0.4);">⚡ CHỐT LỆNH TAY</button>
+        `;
+      }
+    } else if(ctrlBar){
+      ctrlBar.remove();
+    }
+  }catch(e){}
+}
+
+async function manualClosePos(){
+  let toast = document.getElementById("angel-toast");
+  if(!toast){
+    toast = document.createElement("div");
+    toast.id = "angel-toast";
+    toast.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#38bdf8;border:2px solid #38bdf8;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;z-index:999999;box-shadow:0 8px 25px rgba(0,0,0,0.8);max-width:90%;text-align:center;";
+    document.body.appendChild(toast);
+  }
+  toast.innerText = "⏳ Đang gửi lệnh chốt vị thế hiện tại...";
+  toast.style.display = "block";
+  try{
+    const r = await fetch("/api/mode", {
+      credentials: "same-origin",
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({mode: "sell_now"})
+    });
+    const j = await r.json();
+    toast.innerText = j.msg || "✅ Đã thực hiện lệnh chốt tay!";
+    setTimeout(() => { toast.style.display = "none"; location.reload(); }, 1200);
+  }catch(e){
+    toast.innerText = "❌ Lỗi kết nối khi chốt lệnh!";
+  }
+}
+setInterval(enhanceDashboard, 1500);
+
 async function updateModeUI(){
   try{
     const r = await fetch("/api/status_mode", {credentials: "same-origin"});
