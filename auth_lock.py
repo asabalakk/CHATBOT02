@@ -199,6 +199,41 @@ setInterval(async function() {
 }, 2000);
 </script>
 
+
+<script>
+setInterval(function() {
+    document.querySelectorAll("div").forEach(function(box) {
+        if (box.innerText && box.innerText.indexOf("VỊ THẾ GIAO DỊCH HIỆN TẠI") !== -1 && box.innerText.indexOf("giữ ") !== -1 && box.children.length <= 5) {
+            const raw = box.innerText;
+            const idxTu = raw.indexOf("từ ");
+            const idxPipe = raw.indexOf("|", idxTu);
+            if (idxTu !== -1 && idxPipe !== -1) {
+                const startStr = raw.slice(idxTu + 3, idxPipe).trim();
+                const hm = startStr.split(" ").pop().split(":");
+                if (hm.length === 2) {
+                    const now = new Date();
+                    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hm[0]), Number(hm[1]), 0);
+                    if (dt.getTime() > now.getTime()) dt.setDate(dt.getDate() - 1);
+                    const sec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+                    const hh = String(Math.floor(sec / 3600)).padStart(2, "0");
+                    const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+                    const ss = String(sec % 60).padStart(2, "0");
+                    box.querySelectorAll("*").forEach(function(el) {
+                        if (el.children.length === 0 && el.innerText.indexOf("giữ ") !== -1) {
+                            const p1 = el.innerText.indexOf("giữ ");
+                            const p2 = el.innerText.indexOf(")", p1);
+                            if (p1 !== -1 && p2 !== -1) {
+                                el.innerText = el.innerText.slice(0, p1) + "giữ " + hh + "h " + mm + "m " + ss + "s" + el.innerText.slice(p2);
+                            }
+                        }
+                    });
+                }
+            }
+        }
+    });
+}, 1000);
+</script>
+
 </body></html>"""
 
 _CHART_INJECT = """
