@@ -542,7 +542,7 @@ setInterval(function(){
     <button type="button" onclick="window.switchOkxCoin('SUI-USDT', this)" class="okx-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">SUI</button>
     <button type="button" onclick="window.switchOkxCoin('DOGE-USDT', this)" class="okx-cbtn" style="background:#1e293b;color:#cbd5e1;border:none;border-radius:6px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;">DOGE</button>
   </div>
-<div id="okx-lw-chart" style="width:100%;height:310px;"></div>
+<div style="width:100%;height:360px;border-radius:8px;overflow:hidden;border:1px solid #1e293b;"><iframe id="okx-tv-frame" src="https://s.tradingview.com/widgetembed/?symbol=OKX%3ABTCUSDT&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&hide_legend=false&save_image=true&studies=%5B%22MASimple%40tv-basicstudies%22%5D" style="width:100%;height:100%;border:none;"></iframe></div>
 </div>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -616,7 +616,7 @@ setInterval(function(){
     const tfBar = document.createElement("div");
     tfBar.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #1e293b;font-size:11px;";
     tfBar.innerHTML = '<div>' + ["1m","5m","15m","1H","4H","1D"].map(t => '<button type="button" data-tf="'+t+'" style="background:'+(t==="15m"?"#334155":"transparent")+';color:'+(t==="15m"?"#fff":"#94a3b8")+';border:none;border-radius:4px;padding:2px 6px;margin-right:3px;font-weight:700;cursor:pointer;">'+t+'</button>').join("") + '</div><button type="button" id="okx-fs-btn" style="background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:2px 7px;cursor:pointer;">⛶</button>';
-    box.insertBefore(tfBar, lw);
+    // TradingView đã có sẵn thanh công cụ đầy đủ
 
     tfBar.querySelectorAll("button[data-tf]").forEach(btn => {
       btn.onclick = async () => {
