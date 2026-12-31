@@ -119,7 +119,7 @@ def gui_tin_nhom_tg(noi_dung):
     if not tk:
         return
     try:
-        requests.post(f"https://telegram.org{tk}/sendMessage", json={
+        requests.post(f"https://api.telegram.org/bot{tk}/sendMessage", json={
             "chat_id": "-5575914272",
             "text": noi_dung
         }, timeout=8)
