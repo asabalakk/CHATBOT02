@@ -285,8 +285,9 @@ def xem_bao_cao_nhanh():
     if trang_thai_vi["dang_giu"]:
         s, gm = trang_thai_vi["dang_giu"], trang_thai_vi["gia_mua"]
         gtb = trang_thai_vi["so_luong"] * gmap.get(s, gm) * (1 - PHI_SAN)
-        lai_lenh = gtb - sd
-        pct_lenh = (lai_lenh / sd) * 100
+        von_lenh = trang_thai_vi["so_luong"] * gm
+        lai_lenh = gtb - von_lenh
+        pct_lenh = (lai_lenh / von_lenh) * 100 if von_lenh > 0 else 0
         tg_giu = fmt_duration(time.time() - trang_thai_vi.get("ts_vao", int(time.time())))
         tong_lai = gtb - vg
         tong_pct = ((tong_lai / vg) * 100 if vg > 0 else 0.0)
@@ -295,7 +296,7 @@ def xem_bao_cao_nhanh():
     else:
         tong_lai = sd - vg
         tong_pct = ((tong_lai / vg) * 100 if vg > 0 else 0.0)
-        tt = "📌 Trạng thái: Đang cầm USDT (chờ Vec >= {BO_NHO_HOC.get('nguong_vec', 0.35):.2f} & RSI <= 62 (Pullback EMA20))"
+        tt = f"📈 Trạng thái: Đang cầm USDT (chờ Vec >= {BO_NHO_HOC.get('nguong_vec', 0.35):.2f} & RSI <= 62 (Pullback EMA20))"
     ic_tong = "📈" if tong_lai >= 0 else "📉"
     xh = "\n".join([f"• {s}: {g} | Vec: {v:.3f} | RSI: {r} | Vol: {vl}x" for s, g, v, r, vl in mt])
     return (
