@@ -129,7 +129,7 @@ setInterval(function(){
           var b = parseFloat(vb.innerText.split("->")[0].trim());
           if(!isNaN(b) && b > 0) vb.dataset.base = b;
         }
-        var baseCap = parseFloat(vb.dataset.base) || 4.0;
+        var baseCap = parseFloat(vb.dataset.base) || 0.0;
         var curEq = baseCap, pnlUsd = 0, pct = 0;
         if(activePair && entryPrice > 0 && livePrice > 0){
           var rawPct = ((livePrice - entryPrice) / entryPrice) - 0.002;
@@ -198,7 +198,7 @@ function renderTwoWallets(){
     }
 
     var isReal = document.body.innerText.indexOf("TIỀN THẬT OKX") !== -1;
-    var baseCap = 4.0, curEq = 4.0, pnlUsd = 0, pct = 0;
+    var baseCap = 0.0, curEq = 0.0, pnlUsd = 0, pct = 0;
 
     for(var k=0; k<allEls.length; k++){
       var el = allEls[k];
@@ -209,7 +209,7 @@ function renderTwoWallets(){
           var b = parseFloat(valBox.innerText.split("->")[0].trim());
           if(!isNaN(b) && b > 0) valBox.dataset.base = b;
         }
-        baseCap = parseFloat(valBox.dataset.base) || 4.0;
+        baseCap = parseFloat(valBox.dataset.base) || 0.0;
         if(activePair && entryPrice > 0 && livePrice > 0){
           var rawPct = ((livePrice - entryPrice) / entryPrice) - 0.002;
           pnlUsd = baseCap * rawPct;
@@ -220,7 +220,7 @@ function renderTwoWallets(){
           if(parts.length > 1) curEq = parseFloat(parts[1].replace("$","").trim()) || baseCap;
         }
 
-        var realBase = 4.00;
+        var realBase = 0.00;
         var ratio = baseCap > 0 ? (curEq / baseCap) : 1.0;
         var realEq = realBase * ratio;
         var cAo = curEq >= baseCap ? "#10b981" : "#f59e0b";
@@ -282,7 +282,7 @@ setInterval(function(){
     }
 
     var isReal = document.body.innerText.indexOf("TIỀN THẬT OKX") !== -1;
-    var baseCap = 4.0, curEq = 4.0, pnlUsd = 0, pct = 0;
+    var baseCap = 0.0, curEq = 0.0, pnlUsd = 0, pct = 0;
 
     document.querySelectorAll("div, span, p").forEach(function(el){
       var t = (el.innerText || "").trim().toUpperCase();
@@ -293,7 +293,7 @@ setInterval(function(){
             var b = parseFloat(valBox.innerText.split("->")[0].trim());
             if(!isNaN(b) && b > 0) valBox.dataset.base = b;
           }
-          baseCap = parseFloat(valBox.dataset.base) || 4.0;
+          baseCap = parseFloat(valBox.dataset.base) || 0.0;
           if(activePair && entryPrice > 0 && livePrice > 0){
             var rawPct = ((livePrice - entryPrice) / entryPrice) - 0.002;
             pnlUsd = baseCap * rawPct;
@@ -304,7 +304,7 @@ setInterval(function(){
             if(parts.length > 1) curEq = parseFloat(parts[1].replace("$","").trim()) || baseCap;
           }
 
-          var realBase = 4.00;
+          var realBase = 0.00;
           var ratio = baseCap > 0 ? (curEq / baseCap) : 1.0;
           var realEq = realBase * ratio;
           var cAo = curEq >= baseCap ? "#10b981" : "#f59e0b";

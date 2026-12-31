@@ -2,7 +2,7 @@ import os, json, time, base64, requests
 from datetime import datetime, timezone, timedelta
 
 SYMBOLS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "SUI-USDT", "DOGE-USDT"]
-PHI_SAN, TAKE_PROFIT, STOP_LOSS, VON_MAC_DINH = 0.001, 0.032, -0.010, 4.0000
+PHI_SAN, TAKE_PROFIT, STOP_LOSS, VON_MAC_DINH = 0.001, 0.032, -0.010, 0.0000
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPO", "").strip()
 
@@ -350,8 +350,8 @@ def dieu_chinh_von_ao(hanh_dong, so_tien):
     if amt <= 0:
         return {"ok": False, "msg": "❌ Vui lòng nhập số USDT lớn hơn 0!"}
 
-    vg = float(trang_thai_vi.get("von_goc", 4.0))
-    sd = float(trang_thai_vi.get("so_du", 4.0))
+    vg = float(trang_thai_vi.get("von_goc", 0.0))
+    sd = float(trang_thai_vi.get("so_du", 0.0))
 
     if hanh_dong == "nap":
         trang_thai_vi["von_goc"] = round(vg + amt, 2)
