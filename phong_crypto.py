@@ -537,8 +537,12 @@ def chay_chu_ky_giao_dich():
         btc_khoe = not (btc_info[0] <= 0.35 and btc_info[1] < 32.0)
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
         la_mo_phong = not trang_thai_vi.get("real_mode", False)
+        # Chấm điểm độ dễ đầu tư: ưu tiên Vec cao, Vol mạnh, RSI vùng đẹp (35-62)
+        diem_rsi = 1.0 if (35.0 <= tr <= 62.0) else (0.5 if tr < 35.0 else 0.2)
+        diem_co_hoi = (tv * 2.0) + (tvl * 1.0) + diem_rsi
+        du_tieu_chuan_dep = (tv >= 0.35 and 30.0 <= tr <= 65.0 and tvl >= 0.35 and diem_co_hoi >= 1.8)
         dieu_kien_an_toan = True if la_mo_phong else ((not dang_gio_bao_vn()) and btc_khoe and het_nguoi and kiem_tra_15m_an_toan(ts))
-        if trang_thai_vi.get("auto_buy", True) and trang_thai_vi.get("so_du", 0) > 0 and (la_mo_phong or (dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20)):
+        if trang_thai_vi.get("auto_buy", True) and trang_thai_vi.get("so_du", 0) > 0 and (du_tieu_chuan_dep if la_mo_phong else (dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20)):
             vsp = trang_thai_vi["so_du"] * ((1 - PHI_SAN) if trang_thai_vi.get("real_mode") else 1.0)
             if trang_thai_vi.get("real_mode") and okx_real.has_keys():
                 res_ord = okx_real.place_market_order(ts, "buy", round(trang_thai_vi["so_du"], 2))
