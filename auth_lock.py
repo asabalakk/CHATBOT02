@@ -488,7 +488,7 @@ setInterval(function(){
 </div>
 <div id="angel-chart-box" class="box" style="margin:12px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <div class="lbl" style="margin:0">BIỂU ĐỒ ĐƯỜNG GIÁ OKX (15M)</div>
+    <div class="lbl" style="margin:0">BIỂU ĐỒ NẾN THỊ TRƯỜNG OKX (15M)</div>
     <div id="tv-btns" style="display:flex;gap:4px">
       <button onclick="setTv('BTC-USDT',this)" style="background:#f59e0b;color:#000;border:none;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:bold;cursor:pointer">BTC</button>
       <button onclick="setTv('ETH-USDT',this)" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer">ETH</button>
@@ -500,20 +500,20 @@ setInterval(function(){
   <div style="position:relative;height:190px;background:#090d16;border-radius:8px;border:1px solid #1e293b;padding:8px">
     <div id="line-info" style="position:absolute;top:8px;left:10px;font-size:11px;color:#94a3b8;z-index:2">Đang tải biểu đồ đường...</div>
     
-<div id="tv-okx-live" style="width:100%;height:340px;margin-bottom:12px;border-radius:10px;overflow:hidden;border:1px solid #1e293b;">
+<div id="tv-okx-live" style="position:relative;z-index:20;background:#0f172a;width:100%;height:360px;margin-top:6px;border-radius:10px;overflow:hidden;border:1px solid #1e293b;">
   <iframe id="tv-iframe" src="https://s.tradingview.com/widgetembed/?symbol=OKX%3ASUIUSDT&interval=15&theme=dark&style=1&locale=vi_VN" style="width:100%;height:100%;border:none;"></iframe>
 </div>
 <script>
 document.addEventListener("click", function(e) {
   const txt = (e.target.innerText || "").trim();
-  if (["BTC-USDT","ETH-USDT","SOL-USDT","SUI-USDT","DOGE-USDT"].includes(txt)) {
-    const sym = "OKX%3A" + txt.replace("-", "");
+  const mapCoin = {"BTC":"BTC-USDT","ETH":"ETH-USDT","SOL":"SOL-USDT","SUI":"SUI-USDT","DOGE":"DOGE-USDT"}; const cName = mapCoin[txt] || txt; if (["BTC-USDT","ETH-USDT","SOL-USDT","SUI-USDT","DOGE-USDT"].includes(cName)) {
+    const sym = "OKX%3A" + cName.replace("-", "");
     const ifr = document.getElementById("tv-iframe");
     if (ifr) ifr.src = "https://s.tradingview.com/widgetembed/?symbol=" + sym + "&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&save_image=false";
   }
 });
 </script>
-<canvas style="display:none;"  id="okx-canvas" style="width:100%;height:100%;display:block"></canvas>
+<canvas style="display:none !important;"  id="okx-canvas" style="width:100%;height:100%;display:block"></canvas>
   </div>
   <div class="lbl" style="margin:12px 0 6px 0">CHỈ SỐ SỨC MẠNH RSI & VOL</div>
   <div id="okx-bars" style="display:flex;flex-direction:column;gap:7px"></div>
