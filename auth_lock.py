@@ -496,7 +496,7 @@ async function drawLineChart(){
     const maxP = Math.max(...pts);
     const minP = Math.min(...pts);
     const midP = (maxP + minP) / 2;
-    const dec = last < 1 ? 5 : (last < 100 ? 3 : 1);
+    const dec = last < 1 ? 5 : (last < 100 ? 3 : 2);
 
     document.getElementById("line-info").innerHTML = `<b style="color:#fff">${curPair}</b> &nbsp; Giá: <b style="color:${col}">${fmtNum(last, dec)}</b> (${chg>=0?"+":""}${chg}%) &nbsp; <span style="color:#64748b">Cao:${fmtNum(maxP, dec)} Thấp:${fmtNum(minP, dec)}</span>`;
 
@@ -510,7 +510,7 @@ async function drawLineChart(){
     const W = rect.width, H = rect.height;
     ctx.clearRect(0,0,W,H);
 
-    const padT = 26, padB = 18, padR = 54, plotW = W - padR, plotH = H - padT - padB;
+    const padT = 26, padB = 18, padR = 68, plotW = W - padR, plotH = H - padT - padB;
     const toY = v => padT + plotH * (1 - (v - minP) / (maxP - minP || 1));
     const step = plotW / (pts.length - 1);
 
