@@ -501,7 +501,7 @@ setInterval(function(){
     <div id="line-info" style="position:absolute;top:8px;left:10px;font-size:11px;color:#94a3b8;z-index:2">Đang tải biểu đồ đường...</div>
     
 <div id="tv-okx-live" style="width:100%;height:340px;margin-bottom:12px;border-radius:10px;overflow:hidden;border:1px solid #1e293b;">
-  <iframe id="tv-iframe" src="https://tradingview.comtradingview.com/widgetembed/?symbol=OKX%3ASUIUSDT&interval=15&theme=dark&style=1&locale=vi_VN" style="width:100%;height:100%;border:none;"></iframe>
+  <iframe id="tv-iframe" src="https://s.tradingview.com/widgetembed/?symbol=OKX%3ASUIUSDT&interval=15&theme=dark&style=1&locale=vi_VN" style="width:100%;height:100%;border:none;"></iframe>
 </div>
 <script>
 document.addEventListener("click", function(e) {
@@ -509,7 +509,7 @@ document.addEventListener("click", function(e) {
   if (["BTC-USDT","ETH-USDT","SOL-USDT","SUI-USDT","DOGE-USDT"].includes(txt)) {
     const sym = "OKX%3A" + txt.replace("-", "");
     const ifr = document.getElementById("tv-iframe");
-    if (ifr) ifr.src = "https://tradingview.comtradingview.com/widgetembed/?symbol=" + sym + "&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&save_image=false";
+    if (ifr) ifr.src = "https://s.tradingview.com/widgetembed/?symbol=" + sym + "&interval=15&theme=dark&style=1&locale=vi_VN&enable_publishing=false&hide_top_toolbar=false&save_image=false";
   }
 });
 </script>
