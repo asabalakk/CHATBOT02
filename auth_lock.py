@@ -165,6 +165,9 @@ setInterval(function(){
             '</div>';
         }
       }
+      if(t.indexOf("LỊCH SỬ THỜI GIAN GIAO DỊCH") !== -1 && el.nextElementSibling && !isReal){
+        el.nextElementSibling.innerHTML = "<span style=\"color:#64748b;font-size:13px;\">Chưa có lệnh tiền thật nào chốt (Chỉ ghi lịch sử Tiền thật).</span>";
+      }
       if(t === "TỶ LỆ THẮNG" && el.nextElementSibling && !isReal){
         el.nextElementSibling.innerHTML = "<span style=\"color:#94a3b8;font-size:13px;\">0/0 lệnh</span> <span style=\"font-size:10px;color:#64748b;\">(Chỉ tính Tiền thật)</span>";
       }
