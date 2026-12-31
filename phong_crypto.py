@@ -538,7 +538,7 @@ def chay_chu_ky_giao_dich():
         het_nguoi = (now_ts - trang_thai_vi.get("last_sl_ts", 0)) >= 900
         la_mo_phong = not trang_thai_vi.get("real_mode", False)
         dieu_kien_an_toan = True if la_mo_phong else ((not dang_gio_bao_vn()) and btc_khoe and het_nguoi and kiem_tra_15m_an_toan(ts))
-        if trang_thai_vi.get("auto_buy", True) and dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20:
+        if trang_thai_vi.get("auto_buy", True) and trang_thai_vi.get("so_du", 0) > 0 and (la_mo_phong or (dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20)):
             vsp = trang_thai_vi["so_du"] * ((1 - PHI_SAN) if trang_thai_vi.get("real_mode") else 1.0)
             if trang_thai_vi.get("real_mode") and okx_real.has_keys():
                 res_ord = okx_real.place_market_order(ts, "buy", round(trang_thai_vi["so_du"], 2))
