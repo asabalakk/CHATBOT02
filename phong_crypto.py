@@ -525,12 +525,25 @@ def chay_chu_ky_giao_dich():
             if trang_thai_vi["so_du"] > vc:
                 trang_thai_vi["thang"] += 1
             lr = trang_thai_vi["so_du"] - vc
+            kn = trang_thai_vi.setdefault("kinh_nghiem", {"nguong_diem": 0.85, "uy_tin": {}, "bai_hoc": 0})
+            uy_tin = kn.setdefault("uy_tin", {})
+            kn["bai_hoc"] = kn.get("bai_hoc", 0) + 1
+            if lr > 0:
+                kn["nguong_diem"] = max(0.65, round(kn.get("nguong_diem", 0.85) - 0.02, 3))
+                uy_tin[s] = round(min(0.5, uy_tin.get(s, 0.0) + 0.15), 3)
+                bai_hoc_txt = f"AI Hoc: Thang {s} -> Uy tin {uy_tin[s]:+.2f}, nguong {kn['nguong_diem']:.2f}"
+            elif lr < 0:
+                kn["nguong_diem"] = min(1.80, round(kn.get("nguong_diem", 0.85) + 0.04, 3))
+                uy_tin[s] = round(max(-0.8, uy_tin.get(s, 0.0) - 0.25), 3)
+                bai_hoc_txt = f"AI Hoc: Lo {s} -> Uy tin {uy_tin[s]:+.2f}, siet nguong {kn['nguong_diem']:.2f}"
+            else:
+                bai_hoc_txt = f"AI Hoc: Hoa von {s} -> Giu nguong {kn.get('nguong_diem', 0.85):.2f}"
             tg_giu = fmt_duration(now_ts - trang_thai_vi.get("ts_vao", now_ts))
             gv = trang_thai_vi.get("gio_vao", "--")
             trang_thai_vi["lich_su"].append(f"• {s} | {gv} → {gio_str} ({tg_giu})\n  {ld}: {lr:+.4f} USDT ({tl*100:+.2f}%) | Vốn: {trang_thai_vi['so_du']:.4f}")
             trang_thai_vi.update({"dang_giu": None, "gia_mua": 0.0, "so_luong": 0.0, "gio_vao": "", "ts_vao": 0, "last_sl_ts": now_ts if lr < 0 else 0})
             luu_gh(trang_thai_vi)
-            return f"🔔 KHỚP BÁN - {ld}\n• Cặp: {s} @ {ght}\n• Thời gian: {gv} → {gio_str} ({tg_giu})\n• Lãi/Lỗ lệnh: {lr:+.4f} USDT ({tl*100:+.2f}%)\n• Vốn mới: {trang_thai_vi['so_du']:.4f} USDT"
+            return f"🔔 KHỚP BÁN - {ld}\n• Cặp: {s} @ {ght}\n• Thời gian: {gv} → {gio_str} ({tg_giu})\n• Lãi/Lỗ lệnh: {lr:+.4f} USDT ({tl*100:+.2f}%)\n• Vốn mới: {trang_thai_vi['so_du']:.4f} USDT\n• {bai_hoc_txt}"
     else:
         cands = [x for x in mt if x[4] >= 0.20 and 25.0 <= x[3] <= 75.0]; ts, tg, tv, tr, tvl = cands[0] if cands else mt[0]
         btc_info = next(((v, r) for sym_i, _, v, r, _ in mt if sym_i == "BTC-USDT"), (0.55, 50.0))
@@ -539,8 +552,11 @@ def chay_chu_ky_giao_dich():
         la_mo_phong = not trang_thai_vi.get("real_mode", False)
         # Chấm điểm xu hướng lên: ưu tiên Vec tăng mạnh + RSI vùng đang lên đẹp (30-68) + Vol hỗ trợ
         diem_rsi = 1.2 if (35.0 <= tr <= 65.0) else (0.7 if tr < 35.0 else (0.3 if tr <= 76.0 else -1.0))
-        diem_co_hoi = (tv * 2.5) + (tvl * 1.2) + diem_rsi
-        xu_dang_len_tot = (tv >= 0.15 and tr <= 76.0 and diem_co_hoi >= 0.8)
+        kn = trang_thai_vi.get("kinh_nghiem", {"nguong_diem": 0.85, "uy_tin": {}})
+        diem_uy_tin = kn.get("uy_tin", {}).get(ts, 0.0)
+        nguong_hoc = kn.get("nguong_diem", 0.85)
+        diem_co_hoi = (tv * 2.5) + (tvl * 1.2) + diem_rsi + diem_uy_tin
+        xu_dang_len_tot = (tv >= 0.15 and tr <= 76.0 and diem_co_hoi >= nguong_hoc)
         dieu_kien_an_toan = True if la_mo_phong else ((not dang_gio_bao_vn()) and btc_khoe and het_nguoi and kiem_tra_15m_an_toan(ts))
         if trang_thai_vi.get("auto_buy", True) and trang_thai_vi.get("so_du", 0) > 0 and (xu_dang_len_tot if la_mo_phong else (dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20)):
             vsp = trang_thai_vi["so_du"] * ((1 - PHI_SAN) if trang_thai_vi.get("real_mode") else 1.0)
