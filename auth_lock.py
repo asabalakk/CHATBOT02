@@ -98,6 +98,77 @@ setInterval(function(){
 </script></body></html>"""
 
 _CHART_INJECT = """
+<script>
+setInterval(function(){
+  try{
+    var isReal = document.body.innerText.indexOf("TIỀN THẬT OKX") !== -1;
+    var activePair = "", entryPrice = 0;
+    document.querySelectorAll("div, p, b, span").forEach(function(el){
+      var t = (el.innerText || "").trim();
+      if(!activePair && t.indexOf("-USDT @") !== -1){
+        var idx = t.indexOf("-USDT @");
+        var sub = t.substring(0, idx + 5).split(" ").pop();
+        var after = t.substring(idx + 7).trim().split(" ")[0].replace(/,/g, "");
+        if(sub && parseFloat(after) > 0){ activePair = sub; entryPrice = parseFloat(after); }
+      }
+    });
+    var livePrice = 0;
+    if(activePair){
+      document.querySelectorAll("tr").forEach(function(tr){
+        var tds = tr.querySelectorAll("td");
+        if(tds.length >= 2 && tds[0].innerText.trim() === activePair){
+          livePrice = parseFloat(tds[1].innerText.replace(/,/g, "").trim());
+        }
+      });
+    }
+    document.querySelectorAll("div, span, p").forEach(function(el){
+      var u = (el.innerText || "").trim().toUpperCase();
+      if(u === "VỐN GỐC / HIỆN TẠI" && el.nextElementSibling){
+        var vb = el.nextElementSibling;
+        if(!vb.dataset.base){
+          var b = parseFloat(vb.innerText.split("->")[0].trim());
+          if(!isNaN(b) && b > 0) vb.dataset.base = b;
+        }
+        var baseCap = parseFloat(vb.dataset.base) || 4.0;
+        var curEq = baseCap, pnlUsd = 0, pct = 0;
+        if(activePair && entryPrice > 0 && livePrice > 0){
+          var rawPct = ((livePrice - entryPrice) / entryPrice) - 0.002;
+          pnlUsd = baseCap * rawPct;
+          pct = rawPct * 100;
+          curEq = baseCap + pnlUsd;
+        } else {
+          var pts = vb.innerText.split("->");
+          if(pts.length > 1) curEq = parseFloat(pts[1].replace("$","").trim()) || baseCap;
+        }
+        var realBase = 4.00, realEq = realBase * (baseCap > 0 ? curEq / baseCap : 1.0);
+        el.style.display = "none";
+        vb.innerHTML =
+          "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px;\">" +
+            "<div style=\"background:rgba(56,189,248,0.08);border:1px solid #0284c7;border-radius:8px;padding:6px;\">" +
+              "<div style=\"font-size:10px;color:#38bdf8;font-weight:800;\">🧪 VÍ ẢO</div>" +
+              "<div style=\"font-size:12px;font-weight:800;color:#fff;margin-top:2px;\">" + baseCap.toFixed(2) + "&rarr;<span style=\"color:" + (curEq>=baseCap?"#10b981":"#f59e0b") + ";\">" + curEq.toFixed(4) + "$</span></div>" +
+            "</div>" +
+            "<div style=\"background:rgba(16,185,129,0.08);border:1px solid #059669;border-radius:8px;padding:6px;\">" +
+              "<div style=\"font-size:10px;color:#10b981;font-weight:800;\">💰 VÍ THẬT " + (isReal?"(LIVE)":"(4$)") + "</div>" +
+              "<div style=\"font-size:12px;font-weight:800;color:#fff;margin-top:2px;\">" + realBase.toFixed(2) + "&rarr;<span style=\"color:" + (realEq>=realBase?"#10b981":"#f59e0b") + ";\">" + realEq.toFixed(4) + "$</span></div>" +
+            "</div>" +
+          "</div>";
+      }
+      if(u === "TỔNG LỜI / LỖ RÒNG" && el.nextElementSibling && activePair && entryPrice > 0 && livePrice > 0){
+        var s = pnlUsd >= 0 ? "+" : "", c = pnlUsd >= 0 ? "#10b981" : "#ef4444";
+        el.nextElementSibling.innerHTML = "<span style=\"color:" + c + ";font-weight:800;\">" + s + pnlUsd.toFixed(4) + "$ (" + s + pct.toFixed(2) + "%)</span>";
+      }
+      if(u === "TỶ LỆ THẮNG" && el.nextElementSibling && !isReal){
+        el.nextElementSibling.innerHTML = "<span style=\"color:#94a3b8;font-size:13px;\">0/0 lệnh</span> <span style=\"font-size:10px;color:#64748b;\">(Chỉ tính Tiền thật)</span>";
+      }
+      if(u.indexOf("LỊCH SỬ THỜI GIAN GIAO DỊCH") !== -1 && el.nextElementSibling && !isReal){
+        el.nextElementSibling.innerHTML = "<span style=\"color:#64748b;font-size:13px;\">Chưa có lệnh tiền thật nào chốt (Chỉ ghi lịch sử Tiền thật).</span>";
+      }
+    });
+  }catch(e){}
+}, 1000);
+</script>
+
 
 <script>
 function renderTwoWallets(){
@@ -533,7 +604,7 @@ function enhanceDashboard(){
     });
     let ctrlBar = document.getElementById("angel-pos-ctrl");
     if(posBox){
-      const matchPos = posBox.innerText.match(/([A-Z0-9]+-USDT)\s*@\s*([0-9.]+)/);
+      const matchPos = null;
       if(matchPos){
         const pair = matchPos[1];
         const entry = parseFloat(matchPos[2]);
