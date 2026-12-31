@@ -623,7 +623,7 @@ setInterval(function(){
         const tf = btn.getAttribute("data-tf");
         tfBar.querySelectorAll("button[data-tf]").forEach(b => { b.style.background="transparent"; b.style.color="#94a3b8"; });
         btn.style.background="#334155"; btn.style.color="#fff";
-        const r = await fetch("" + ("https://" + "www." + "okx." + "com/api/v5/market/") + "" + (window.activeChartCoin || "BTC-USDT") + "&bar=" + tf + "&limit=100");
+        const r = await fetch("https://" + "www." + "okx." + "com/api/v5/market/candles?instId=" + (window.activeChartCoin || "BTC-USDT") + "&bar=" + tf + "&limit=100");
         const j = await r.json();
         if (j.data && typeof candleSeries !== "undefined") {
           const bars = j.data.reverse().map(d => ({ time: Math.floor(parseInt(d[0])/1000)+7*3600, open: +d[1], high: +d[2], low: +d[3], close: +d[4] }));
@@ -658,7 +658,7 @@ setInterval(function(){
     async function upRep() {
       try {
         const sym = window.activeChartCoin || "BTC-USDT";
-        const r = await fetch("" + ("https://" + "www." + "okx." + "com/api/v5/market/") + "" + sym);
+        const r = await fetch("https://" + "www." + "okx." + "com/api/v5/market/ticker?instId=" + sym);
         const j = await r.json();
         if (!j.data || !j.data[0]) return;
         const d = j.data[0];
