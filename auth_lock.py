@@ -106,13 +106,16 @@ let holdStartMs = null;
 let lastStartLabel = "";
 
 setInterval(function() {
-    document.querySelectorAll("div, span, p, h1, h2, h3, strong, b").forEach(function(el) {
-        if (el.innerText && el.innerText.indexOf("giữ ") !== -1 && el.innerText.length < 120 && el.querySelectorAll("div, p, h1, h2, h3").length === 0 && el.innerText.indexOf("từ ") !== -1) {
-            const raw = el.innerText;
-            const idxTu = raw.indexOf("từ ");
-            const idxPipe = raw.indexOf("|", idxTu);
-            if (idxTu !== -1 && idxPipe !== -1) {
-                const startLabel = raw.slice(idxTu + 3, idxPipe).trim();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+        const val = node.nodeValue;
+        if (val && val.indexOf("giữ ") !== -1 && val.indexOf("từ ") !== -1) {
+            const idxTu = val.indexOf("từ ");
+            const idxPipe = val.indexOf("|", idxTu);
+            const idxEnd = val.indexOf(")", idxPipe);
+            if (idxTu !== -1 && idxPipe !== -1 && idxEnd !== -1) {
+                const startLabel = val.slice(idxTu + 3, idxPipe).trim();
                 if (startLabel !== lastStartLabel) {
                     lastStartLabel = startLabel;
                     const parts = startLabel.split(" ");
@@ -127,12 +130,13 @@ setInterval(function() {
                     const hh = String(Math.floor(diffSec / 3600)).padStart(2, "0");
                     const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
                     const ss = String(diffSec % 60).padStart(2, "0");
-                    const prefix = raw.slice(0, raw.indexOf("(từ "));
-                    el.innerText = prefix + "(từ " + startLabel + " | giữ " + hh + "h " + mm + "m " + ss + "s)";
+                    const before = val.slice(0, idxTu);
+                    const after = val.slice(idxEnd);
+                    node.nodeValue = before + "từ " + startLabel + " | giữ " + hh + "h " + mm + "m " + ss + "s" + after;
                 }
             }
         }
-    });
+    }
 }, 1000);
 
 setInterval(async function() {
