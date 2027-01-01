@@ -169,7 +169,7 @@ if BOT_TOKEN:
                         bot.send_message(ADMIN_ID, tb, reply_markup=kb())
             except Exception:
                 pass
-            time.sleep(45)
+            time.sleep(10)
 
     threading.Thread(target=loop, daemon=True).start()
 def run_poll():
