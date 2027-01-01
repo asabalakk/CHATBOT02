@@ -516,10 +516,10 @@ def chay_chu_ky_giao_dich():
         tl = (gtb - von_lenh) / von_lenh
         max_tl = max(trang_thai_vi.get("max_tl", tl), tl)
         trang_thai_vi["max_tl"] = max_tl
-        truot_dinh = (max_tl >= 0.010 and (max_tl - tl) >= 0.004)
+        truot_dinh = (max_tl >= 0.010 and (max_tl - tl) >= 0.002)
         chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 7200 and -0.003 <= tl <= 0.004)
         sl_dong = -0.012 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else -0.010
-        tp_dong = 0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else 0.012
+        tp_dong = 0.018 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else 0.015
         bao_hiem_hoa_von = (max_tl >= 0.006 and tl <= 0.0015)
         btc_bat_on = False
         for m_item in mt:
@@ -584,7 +584,7 @@ def chay_chu_ky_giao_dich():
                 if not res_ord.get("ok"):
                     return None
                 sl_p = tg * (1 - (0.016 if ts in ("SUI-USDT","DOGE-USDT","SOL-USDT") else 0.010))
-                tp_p = tg * (1 + (0.036 if ts in ("SUI-USDT","DOGE-USDT","SOL-USDT") else TAKE_PROFIT))
+                tp_p = tg * (1 + (0.036 if ts in ("SUI-USDT","DOGE-USDT","SOL-USDT") else 0.015))
                 okx_real.place_algo_tp_sl(ts, round(vsp / tg, 6), tp_p, sl_p)
             trang_thai_vi.update({"dang_giu": ts, "gia_mua": tg, "so_luong": vsp / tg, "gio_vao": gio_str, "ts_vao": now_ts, "max_tl": 0.0})
             luu_gh(trang_thai_vi)
