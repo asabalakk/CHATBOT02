@@ -542,7 +542,7 @@ def chay_chu_ky_giao_dich():
             pass
         truot_dinh = (max_tl >= 0.008 and (max_tl - tl) >= do_tre_dinh)
         chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 7200 and -0.003 <= tl <= 0.004)
-        sl_dong = -0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else -0.012
+        sl_dong = -0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else -0.010
         tp_dong = 0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else 0.012
         bao_hiem_hoa_von = (max_tl >= 0.006 and tl <= 0.0025)
         bao_hiem_hoa_von = bao_hiem_hoa_von or ban_khan_cap_tt
