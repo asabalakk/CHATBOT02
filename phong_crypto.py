@@ -576,7 +576,7 @@ def chay_chu_ky_giao_dich():
         xu_dang_len_tot = (vung_an_toan and diem_co_hoi >= nguong_hoc)
         dieu_kien_an_toan = True if la_mo_phong else ((not dang_gio_bao_vn()) and btc_khoe and het_nguoi and kiem_tra_15m_an_toan(ts))
         if trang_thai_vi.get("auto_buy", True) and trang_thai_vi.get("so_du", 0) > 0 and (xu_dang_len_tot if la_mo_phong else (dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.20)):
-            von_lenh = round(trang_thai_vi["so_du"] * 0.30, 4)
+            ty_le_von = 0.80 if trang_thai_vi["so_du"] < 15.0 else 0.30; von_lenh = round(trang_thai_vi["so_du"] * ty_le_von, 4)
             trang_thai_vi["von_lenh"] = von_lenh
             vsp = von_lenh * ((1 - PHI_SAN) if trang_thai_vi.get("real_mode") else 1.0)
             if trang_thai_vi.get("real_mode") and okx_real.has_keys():
