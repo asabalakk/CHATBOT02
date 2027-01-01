@@ -516,11 +516,36 @@ def chay_chu_ky_giao_dich():
         tl = (gtb - von_lenh) / von_lenh
         max_tl = max(trang_thai_vi.get("max_tl", tl), tl)
         trang_thai_vi["max_tl"] = max_tl
-        truot_dinh = (max_tl >= 0.008 and (max_tl - tl) >= 0.0035)
+        # === BO NAO DOC THI TRUONG THOI GIAN THUC ===
+        do_tre_dinh = 0.0035
+        ban_khan_cap_tt = False
+        try:
+            # Lay du lieu ma tran thi truong neu co san trong bien cuc bo/toan cuc
+            _mt = locals().get("ma_tran") or globals().get("ma_tran") or locals().get("du_lieu_san") or globals().get("du_lieu_san") or {}
+            _coin = _mt.get(s, {}) if isinstance(_mt, dict) else {}
+            _btc = _mt.get("BTC-USDT", {}) if isinstance(_mt, dict) else {}
+            _rsi = float(_coin.get("rsi", _coin.get("RSI", 50)))
+            _vol = float(_coin.get("vol", _coin.get("Vol", 0.5)))
+            _btc_rsi = float(_btc.get("rsi", _btc.get("RSI", 50)))
+            # 1. Canh bao bao tu BTC (BTC qua yeu -> thu hep SL & chot som)
+            if _btc_rsi < 25:
+                sl_dong = max(sl_dong, -0.008)
+                if tl >= 0.005:
+                    ban_khan_cap_tt = True
+            # 2. Can kiet luc mua (Lai > 0.8% ma RSI >= 70 hoac Vol tut < 0.25 -> Ban sat dinh)
+            if tl >= 0.008 and (_rsi >= 70 or _vol < 0.25):
+                ban_khan_cap_tt = True
+            # 3. Song khoe (Vol >= 1.2x va RSI 50-68 -> Noi rong truot dinh de gong lai dai)
+            if _vol >= 1.2 and 50 <= _rsi <= 68:
+                do_tre_dinh = 0.005
+        except Exception:
+            pass
+        truot_dinh = (max_tl >= 0.008 and (max_tl - tl) >= do_tre_dinh)
         chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 7200 and -0.003 <= tl <= 0.004)
         sl_dong = -0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else -0.012
         tp_dong = 0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else 0.012
         bao_hiem_hoa_von = (max_tl >= 0.006 and tl <= 0.0025)
+        bao_hiem_hoa_von = bao_hiem_hoa_von or ban_khan_cap_tt
         btc_bat_on = False
         for m_item in mt:
             if m_item[0] == "BTC-USDT" and (m_item[2] < 0.22 or m_item[3] < 30.0):
