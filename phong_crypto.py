@@ -516,11 +516,11 @@ def chay_chu_ky_giao_dich():
         tl = (gtb - von_lenh) / von_lenh
         max_tl = max(trang_thai_vi.get("max_tl", tl), tl)
         trang_thai_vi["max_tl"] = max_tl
-        truot_dinh = (max_tl >= 0.005 and (max_tl - tl) >= 0.0015)
+        truot_dinh = (max_tl >= 0.008 and (max_tl - tl) >= 0.0035)
         chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 7200 and -0.003 <= tl <= 0.004)
-        sl_dong = -0.008 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else -0.007
-        tp_dong = 0.010 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else 0.008
-        bao_hiem_hoa_von = (max_tl >= 0.004 and tl <= 0.001)
+        sl_dong = -0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else -0.012
+        tp_dong = 0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else 0.012
+        bao_hiem_hoa_von = (max_tl >= 0.006 and tl <= 0.0025)
         btc_bat_on = False
         for m_item in mt:
             if m_item[0] == "BTC-USDT" and (m_item[2] < 0.22 or m_item[3] < 30.0):
