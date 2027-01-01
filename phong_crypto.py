@@ -585,6 +585,7 @@ def chay_chu_ky_giao_dich():
                 break
         coin_bat_on = (vmap.get(s, 0.5) < 0.24 or rmap.get(s, 50.0) >= 72.0 or btc_bat_on)
         chot_bat_on = (tl >= 0.0035 and coin_bat_on)
+        if tl <= -0.015: bao_hiem_hoa_von = True
         ld = "⚡ CHỐT LỜI BẤT ỔN" if chot_bat_on else ("🎯 CHỐT LỜI" if tl >= tp_dong else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if bao_hiem_hoa_von else ("BAO_HIEM_HOA_VON" if tl <= sl_dong else ("📉 ĐẢO CHIỀU" if ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 180 and vmap.get(s, 0.5) < 0.85) else None)))))
         if ld:
             vc = trang_thai_vi["so_du"]
