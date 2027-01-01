@@ -536,7 +536,7 @@ def chay_chu_ky_giao_dich():
             if tl >= 0.008 and (_rsi >= 70 or _vol < 0.25):
                 ban_khan_cap_tt = True
             # 3. Song khoe (Vol >= 1.2x va RSI 50-68 -> Noi rong truot dinh de gong lai dai)
-            if _vol >= 1.2 and 50 <= _rsi <= 68:
+            if _vol >= 1.2 and 50 <= _rsi <= 58.0:
                 do_tre_dinh = 0.005
         except Exception:
             pass
