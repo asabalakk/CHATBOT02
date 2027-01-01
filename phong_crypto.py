@@ -285,7 +285,26 @@ def xem_bao_cao_nhanh():
     if trang_thai_vi["dang_giu"]:
         s, gm = trang_thai_vi["dang_giu"], trang_thai_vi["gia_mua"]
         gtb = trang_thai_vi["so_luong"] * gmap.get(s, gm) * (1 - PHI_SAN)
-        von_lenh = trang_thai_vi["so_luong"] * gm
+        # Chia von thong minh 10% -> 80% (Luon khoa cung it nhat 20% lam von du phong)
+        _so_du_hien_tai = float(trang_thai_vi)
+        _vol_von = 0.9
+        try:
+            _mt_v = locals().get("ma_tran") or globals().get("ma_tran") or locals().get("du_lieu_san") or globals().get("du_lieu_san") or {}
+            _c_v = _mt_v.get(s, {}) if isinstance(_mt_v, dict) else {}
+            _vol_von = float(_c_v.get("vol", _c_v.get("Vol", 0.9)))
+        except Exception:
+            pass
+        _song_manh = (_vol_von >= 1.5)
+        if _so_du_hien_tai < 10.0:
+            _ty_le_von = 0.80 if _song_manh else 0.60
+        elif _so_du_hien_tai < 20.0:
+            _ty_le_von = 0.60 if _song_manh else 0.40
+        elif _so_du_hien_tai < 50.0:
+            _ty_le_von = 0.35 if _song_manh else 0.20
+        else:
+            _ty_le_von = 0.20 if _song_manh else 0.10
+        _ty_le_von = min(_ty_le_von, 0.80)  # Tran cung 80%, tuyet doi khong dung 20% du phong
+        von_lenh = round(_so_du_hien_tai * _ty_le_von, 4)
         lai_lenh = gtb - von_lenh
         pct_lenh = (lai_lenh / von_lenh) * 100 if von_lenh > 0 else 0
         tg_giu = fmt_duration(time.time() - trang_thai_vi.get("ts_vao", int(time.time())))
