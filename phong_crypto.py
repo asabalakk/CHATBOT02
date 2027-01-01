@@ -543,7 +543,20 @@ def chay_chu_ky_giao_dich():
         truot_dinh = (max_tl >= 0.008 and (max_tl - tl) >= do_tre_dinh)
         chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 7200 and -0.003 <= tl <= 0.004)
         sl_dong = -0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else -0.010
-        tp_dong = 0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else 0.012
+        # Bot tu dong chon % chot loi (1.0% -> 1.8%) theo suc manh thi truong
+        try:
+            _mt_tp = locals().get("ma_tran") or globals().get("ma_tran") or locals().get("du_lieu_san") or globals().get("du_lieu_san") or {}
+            _c_tp = _mt_tp.get(s, {}) if isinstance(_mt_tp, dict) else {}
+            _v_tp = float(_c_tp.get("vol", _c_tp.get("Vol", 0.9)))
+            _r_tp = float(_c_tp.get("rsi", _c_tp.get("RSI", 50)))
+            if _v_tp >= 1.8 and _r_tp <= 52:
+                tp_dong = 0.018
+            elif _v_tp >= 1.2:
+                tp_dong = 0.0135
+            else:
+                tp_dong = 0.010
+        except Exception:
+            tp_dong = 0.012
         bao_hiem_hoa_von = (max_tl >= 0.006 and tl <= 0.0025)
         bao_hiem_hoa_von = bao_hiem_hoa_von or ban_khan_cap_tt
         btc_bat_on = False
