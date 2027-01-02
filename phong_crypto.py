@@ -571,7 +571,7 @@ def _xu_ly_giao_dich_an_toan():
         except Exception:
             pass
         truot_dinh = (max_tl >= 0.008 and (max_tl - tl) >= do_tre_dinh)
-        chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 7200 and -0.003 <= tl <= 0.004)
+        chon_von = ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 7200 and -0.005 <= tl <= 0.006)
         sl_dong = -0.015 if s in ("SUI-USDT", "DOGE-USDT", "SOL-USDT") else -0.010
         # Bot tu dong chon % chot loi (1.0% -> 1.8%) theo suc manh thi truong
         try:
@@ -584,7 +584,7 @@ def _xu_ly_giao_dich_an_toan():
             elif _v_tp >= 1.2:
                 tp_dong = 0.0135
             else:
-                tp_dong = 0.010
+                tp_dong = 0.0085
         except Exception:
             tp_dong = 0.012
         bao_hiem_hoa_von = (max_tl >= 0.006 and tl <= 0.0025)
