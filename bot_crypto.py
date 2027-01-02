@@ -27,10 +27,17 @@ def home():
     tg_chay = phong_crypto.fmt_duration(time.time() - vi.get("bat_dau_ts", int(time.time())))
     if vi["dang_giu"]:
         s, gm = vi["dang_giu"], vi["gia_mua"]
-        gtb = vi["so_luong"] * gmap.get(s, gm) * (1 - phong_crypto.PHI_SAN)
+        gia_ht = gmap.get(s)
+        if not gia_ht:
+            gia_ht, _, _, _ = phong_crypto.lay_okx(s)
+        gia_ht = gia_ht or gm
+        gtb = vi["so_luong"] * gia_ht * (1 - phong_crypto.PHI_SAN)
         tong_lai = gtb - vg
+        tl_pt = (tong_lai / vg * 100) if vg > 0 else 0.0
+        mau_pnl = "#10b981" if tong_lai >= 0 else "#ef4444"
+        dau_pnl = "+" if tong_lai >= 0 else ""
         tg_giu = phong_crypto.fmt_duration(time.time() - vi.get("ts_vao", int(time.time())))
-        tt_str = f"{s} @ {gm} (từ {vi.get('gio_vao','--')} | giữ {tg_giu})"
+        tt_str = f"{s} @ {gm} (từ {vi.get('gio_vao','--')} | giữ {tg_giu}) <span style='color:{mau_pnl};margin-left:6px;'>[{dau_pnl}{tong_lai:.4f}$ ({dau_pnl}{tl_pt:.2f}%)]</span>"
     else:
         tong_lai = sd - vg
         tt_str = "Đang cầm USDT (Chờ tín hiệu)"
