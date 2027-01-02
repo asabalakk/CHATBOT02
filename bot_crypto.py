@@ -32,8 +32,9 @@ def home():
             gia_ht, _, _, _ = phong_crypto.lay_okx(s)
         gia_ht = gia_ht or gm
         gtb = vi["so_luong"] * gia_ht * (1 - phong_crypto.PHI_SAN)
-        tong_lai = gtb - vg
-        tl_pt = (tong_lai / vg * 100) if vg > 0 else 0.0
+        vl = vi.get("von_lenh") or vg
+        tong_lai = gtb - vl
+        tl_pt = (tong_lai / vl * 100) if vl > 0 else 0.0
         mau_pnl = "#10b981" if tong_lai >= 0 else "#ef4444"
         dau_pnl = "+" if tong_lai >= 0 else ""
         tg_giu = phong_crypto.fmt_duration(time.time() - vi.get("ts_vao", int(time.time())))
