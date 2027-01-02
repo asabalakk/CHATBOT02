@@ -599,7 +599,7 @@ def _xu_ly_giao_dich_an_toan():
         if tl >= 0.010: bao_hiem_hoa_von = True
         if tl >= 0.022: tp_dong = 0.022
         if tl <= -0.010: sl = -0.010
-        ld = "⚡ CHỐT LỜI BẤT ỔN" if chot_bat_on else ("🎯 CHỐT LỜI" if tl >= tp_dong else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if bao_hiem_hoa_von else ("BAO_HIEM_HOA_VON" if tl <= sl_dong else ("📉 ĐẢO CHIỀU" if ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 180 and vmap.get(s, 0.5) < 0.85) else None)))))
+        ld = "⚡ CHỐT LỜI BẤT ỔN" if chot_bat_on else ("🎯 CHỐT LỜI" if tl >= tp_dong else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if bao_hiem_hoa_von else ("BAO_HIEM_HOA_VON" if (tl <= sl_dong or chon_von) else ("📉 ĐẢO CHIỀU" if ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 180 and vmap.get(s, 0.5) < 0.85) else None)))))
         if ld:
             vc = trang_thai_vi["so_du"]
             von_lenh = trang_thai_vi.get("von_lenh") or vc
