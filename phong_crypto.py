@@ -517,6 +517,15 @@ _CYCLE_CNT = 0
 def chay_chu_ky_giao_dich():
     global _CYCLE_CNT
     _CYCLE_CNT += 1
+    if globals().get("_IS_PROCESSING", False):
+        return None
+    globals()["_IS_PROCESSING"] = True
+    try:
+        return _xu_ly_giao_dich_an_toan()
+    finally:
+        globals()["_IS_PROCESSING"] = False
+
+def _xu_ly_giao_dich_an_toan():
     if _CYCLE_CNT % 60 == 0:
         import gc
         gc.collect()
@@ -642,7 +651,15 @@ def chay_chu_ky_giao_dich():
             trang_thai_vi["von_lenh"] = von_lenh
             vsp = von_lenh * ((1 - PHI_SAN) if trang_thai_vi.get("real_mode") else 1.0)
             if trang_thai_vi.get("real_mode") and okx_real.has_keys():
-                res_ord = okx_real.place_market_order(ts, "buy", round(von_lenh, 2))
+                res_ord = {}
+                for _thu in range(3):
+                    try:
+                        res_ord = okx_real.place_market_order(ts, "buy", round(von_lenh, 2))
+                        if res_ord.get("ok"):
+                            break
+                    except Exception:
+                        pass
+                    time.sleep(0.5)
                 if not res_ord.get("ok"):
                     return None
                 sl_p = tg * (1 - (0.016 if ts in ("SUI-USDT","DOGE-USDT","SOL-USDT") else 0.010))
