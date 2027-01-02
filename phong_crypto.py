@@ -303,7 +303,7 @@ def xem_bao_cao_nhanh():
             _ty_le_von = 0.35 if _song_manh else 0.20
         else:
             _ty_le_von = 0.20 if _song_manh else 0.10
-        _ty_le_von = min(_ty_le_von, 0.80)  # Tran cung 80%, tuyet doi khong dung 20% du phong
+        _ty_le_von = min(_ty_le_von, 0.50)  # Tran cung 80%, tuyet doi khong dung 20% du phong
         von_lenh = round(_so_du_hien_tai * _ty_le_von, 4)
         lai_lenh = gtb - von_lenh
         pct_lenh = (lai_lenh / von_lenh) * 100 if von_lenh > 0 else 0
@@ -587,8 +587,9 @@ def chay_chu_ky_giao_dich():
                 break
         coin_bat_on = (vmap.get(s, 0.5) < 0.24 or rmap.get(s, 50.0) >= 72.0 or btc_bat_on)
         chot_bat_on = (tl >= 0.0035 and coin_bat_on)
-        if tl >= 0.015: tp_dong = 0.015
-        if tl <= -0.015: sl = -0.015
+        if tl >= 0.010: bao_hiem_hoa_von = True
+        if tl >= 0.022: tp_dong = 0.022
+        if tl <= -0.010: sl = -0.010
         ld = "⚡ CHỐT LỜI BẤT ỔN" if chot_bat_on else ("🎯 CHỐT LỜI" if tl >= tp_dong else ("CHOT_LOI_DUOI_DINH" if truot_dinh else ("🛡️ CẮT LỖ" if bao_hiem_hoa_von else ("BAO_HIEM_HOA_VON" if tl <= sl_dong else ("📉 ĐẢO CHIỀU" if ((now_ts - trang_thai_vi.get("ts_vao", now_ts)) >= 180 and vmap.get(s, 0.5) < 0.85) else None)))))
         if ld:
             vc = trang_thai_vi["so_du"]
@@ -632,12 +633,12 @@ def chay_chu_ky_giao_dich():
         if kn.get("nguong_diem", 0.90) > 1.15:
             kn["nguong_diem"] = 0.90
         diem_uy_tin = max(-0.85, kn.get("uy_tin", {}).get(ts, 0.0))
-        nguong_hoc = kn.get("nguong_diem", 0.90)
+        nguong_hoc = max(kn.get("nguong_diem", 1.10), 1.10)
         diem_co_hoi = (tv * 2.5) + (tvl * 1.0) + diem_rsi + diem_uy_tin
         xu_dang_len_tot = (vung_an_toan and diem_co_hoi >= nguong_hoc)
         dieu_kien_an_toan = True if la_mo_phong else ((not dang_gio_bao_vn()) and btc_khoe and het_nguoi and kiem_tra_15m_an_toan(ts))
         if trang_thai_vi.get("auto_buy", True) and trang_thai_vi.get("so_du", 0) > 0 and (xu_dang_len_tot if la_mo_phong else (dieu_kien_an_toan and tv >= lay_nguong_coin(ts)[0] and tr <= lay_nguong_coin(ts)[3] and tvl >= 0.85)):
-            ty_le_von = 0.80 if trang_thai_vi["so_du"] < 15.0 else 0.30; von_lenh = round(trang_thai_vi["so_du"] * ty_le_von, 4)
+            ty_le_von = 0.50 if trang_thai_vi["so_du"] < 15.0 else 0.30; von_lenh = round(trang_thai_vi["so_du"] * ty_le_von, 4)
             trang_thai_vi["von_lenh"] = von_lenh
             vsp = von_lenh * ((1 - PHI_SAN) if trang_thai_vi.get("real_mode") else 1.0)
             if trang_thai_vi.get("real_mode") and okx_real.has_keys():
